@@ -1,13 +1,14 @@
 # 客户端令牌与会话生命周期
 
-状态：**设计基线，待实现验证**  
+状态：**机器客户端首版已正式采用，D1 保留设计基线**
+
 维护日期：2026-12-02
 
 ## 1. 设计依据与对象边界
 
 机器客户端首版为 M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用。其输入为 DuckLake 的[SDK 令牌提供器](https://github.com/dusdong/Du.DuckLake.Client/blob/5050e8576a9e4453d71378ae39e04d32c6f1357a/src/Du.DuckLake.Client/V2/Auth/ClientCredentialsAccessTokenProvider.cs)和[Onboarding 提供器](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/src/Du.DuckLake.Onboarding/Adapters/OAuthClientCredentialsTokenProvider.cs)。本页第 3–8 节保留为 D1 桌面能力与 PocketTenant 跨产品采用的设计，不是 M1/M2 的完成前提。
 
-D1 的研究输入为 PocketTenant 现有[协议实现](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentityProtocol.cs)、[会话状态机](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentitySession.cs)和[持久化协议](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/Hosting/PocketTenant.Lifecycle/DesktopSessions/NativeDesktopSessionStore.cs)。当前 M1、M2、D1 均未开始，本仓没有运行时代码、组件测试或实际采用。
+D1 尚待实施，其研究输入来自 PocketTenant 的协议、会话状态机和持久化实现。 [协议实现](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentityProtocol.cs) · [会话状态机](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentitySession.cs) · [持久化协议](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/Hosting/PocketTenant.Lifecycle/DesktopSessions/NativeDesktopSessionStore.cs)
 
 需要区分四类状态：
 
@@ -20,7 +21,7 @@ D1 用于隔离异步操作的“会话操作代次”与安装/profile 的资�
 
 ## 2. M1/M2：机器客户端令牌生命周期
 
-先接入 SDK 的 `ClientCredentialsAccessTokenProvider`，再接入 Onboarding。公共机制处理请求、响应、到期和并发；产品保留凭据来源、允许的 scope、客户端认证方式及业务授权。当前两处都是自行编写的 HTTP 请求，内部协议实现由 M1 明确评估，不预设 Duende。
+SDK 的 `ClientCredentialsAccessTokenProvider` 使用公共 Basic 路径处理请求、响应、到期和并发。Onboarding 通过公共表单路径发送每次请求，产品适配器负责读取凭据、校验精确 scope 并计算绝对到期时间。两个入口的业务授权均由产品负责。 [机器客户端正式采用](../development/machine-client.md#m2-正式采用)
 
 机器客户端行为包括：
 

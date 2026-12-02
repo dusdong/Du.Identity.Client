@@ -1,13 +1,14 @@
 # 凭据、会话存储与 PortableLocal 边界
 
-状态：**设计基线，待实现验证**  
+状态：**机器客户端首版已正式采用，D1 保留设计基线**
+
 维护日期：2026-12-02
 
 ## 1. 目标与现状
 
 机器客户端首版为 M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用，重点是受控凭据读取与访问令牌缓存；长期用户会话和桌面存储归后续 D1。基础 Client 不强制 Keychain，也不要求为取机器令牌建立用户登录会话。
 
-D1 的长期会话需要显式选择存储后端。用户不应通过手工打开系统密码库取得产品登录所需凭据；关闭可选密码库集成后的产品流程，仍需要按完整跨平台合同实现和验收。当前 M1、M2、D1 均未开始，无运行时代码、组件测试或实际采用。
+D1 的长期会话需要显式选择存储后端。用户不应通过手工打开系统密码库取得产品登录所需凭据。关闭可选密码库集成后的产品流程仍需按完整跨平台合同实施和验收。 [机器客户端正式采用](../development/machine-client.md#m2-正式采用)
 
 当前 PocketTenant 的桌面工厂在 macOS 选择 Keychain，Du.Identity 的 Development 身份工厂也选择 Keychain/X509Store。公共客户端提取不自动改变这两条产品路径。[桌面工厂](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/Hosting/PocketTenant.Lifecycle/DesktopSessions/NativeDesktopSecrets.cs) · [身份工厂](https://github.com/dusdong/Du.Identity/blob/bad807fe8abd4f9cca8b6c7e69f6bacfca85956c/src/Du.Identity.Core/NativeIdentityStores.cs)
 
@@ -18,7 +19,7 @@ PortableLocal 已有原型研究输入，尚不能据此认定本仓存在可用
 | 材料或状态 | 主要责任 | 客户端组件边界 |
 | --- | --- | --- |
 | 机器 Client Secret | 产品的受控配置与凭据提供方 | M1/M2 按用途读取，不由公共库隐式创建或轮换 |
-| 机器访问令牌缓存 | Client 机器令牌机制 | M1/M2 按配置和授权范围隔离，过期重新申请 |
+| 机器访问令牌缓存 | Client Basic 机器令牌机制 | SDK 按配置和授权范围隔离，过期重新申请。Onboarding 每次重新申请 |
 | 单次登录 state、nonce、PKCE verifier | 客户端协议与浏览器操作 | D1 按一次操作关联和终止，不当作长期会话 |
 | 用户 Refresh Token 与恢复记录 | Client 会话机制、产品所选后端 | D1 受保护保存、隔离、更新和注销 |
 | Web Client Secret | Web 产品的受控凭据提供方 | 随实际 Web 接入评估，不赋予桌面 public Client |

@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-M1 已完成，DuckLake SDK 已正式采用公共 Basic 机器客户端。Workspace 的 W-R 和 W-A 均通过 18/18。M1 的直接平台验收覆盖 Barn Linux ARM64 和 macOS ARM64 客体，两边均验证公共源码、两份冻结包的安装字节及受信 HTTPS 取令牌。M2 的表单认证公共候选已实现，等待 SDK 新包、Onboarding 接入和正式组合采用。[M1 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) · [公开 API 与验证命令](../development/machine-client.md)
+机器客户端首版 **M1 + M2 已完成**。DuckLake SDK `0.1.0-preview.23` 与 Onboarding 两个管理面正式采用公共 Client `0.1.0-preview.2`。本轮 Workspace W-R 和 W-A 均通过 18/18，Barn Linux ARM64 和 macOS ARM64 客体均通过同包受信 HTTPS 验证。D1 和跨产品采用待后续实施。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [M1 历史回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) · [公开 API 与包输入](../development/machine-client.md)
 
 ## 当前实施基线
 
@@ -23,7 +23,7 @@ M1 已完成，DuckLake SDK 已正式采用公共 Basic 机器客户端。Worksp
 | --- | --- | --- | --- | --- |
 | D0 文档基线 | 明确当前范围、职责和后续能力 | Client 仓 | 导航、设计和实施安排一致，历史决策可追溯 | 已完成 |
 | M1 公共机制与 SDK 接入 | 提取机器令牌请求、有效期、缓存和并发机制，立即回接 SDK | Client 子仓 + DuckLake SDK，由 DuckLake Workspace 联合开发 | 独立构建与行为测试；SDK 保持接口和授权语义，完成真实取令牌及 API 调用 | 已完成，SDK 已正式采用 |
-| M2 Onboarding 与机器客户端首版采用 | 用第二种调用约束检验公共实现，并完成首版组合采用 | Client + DuckLake Workspace / Onboarding | 凭据读取、认证方式、scope 和错误语义明确；独立消费成立，完成新组合适用的采用验证 | 公共候选已实现，组合采用待完成 |
+| M2 Onboarding 与机器客户端首版采用 | 用第二种调用约束检验公共实现，并完成首版组合采用 | Client + DuckLake Workspace / Onboarding | 凭据读取、认证方式、scope 和错误语义明确；独立消费成立，完成新组合适用的采用验证 | 已完成，DuckLake 两个入口已正式采用 |
 | D1 桌面能力与 PocketTenant 跨产品采用 | 提取交互式协议、浏览器与持久会话并回接真实产品 | Client / Desktop + PocketTenant | 实际登录、业务准入、刷新、重启恢复、注销和声明平台流程通过 | 未开始 |
 
 机器客户端首版的最小实现出口是 **M1 + M2**。M1 中公共提取与 SDK 回接按行为交替推进，不先完成所有抽象。M2 的 SDK/Onboarding 两个入口属于同一产品；D1 或其他产品实际采用后，才声明跨产品复用。
@@ -32,7 +32,7 @@ Web 首次登录、Cookie/票据和 API Bearer 验证保持各自宿主职责。
 
 ## 下一项工作
 
-M2 后续按 Onboarding 的独立凭据与 scope 规则验证两个管理面的表单认证，并完成正式组合采用。桌面能力与 PocketTenant 接入归 D1。
+D1 按 PocketTenant 的实际接入验证交互式登录、桌面会话与跨产品复用。 [PocketTenant 接入](../integration/pockettenant.md)
 
 ## 与既有产品工作的衔接
 

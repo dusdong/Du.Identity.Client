@@ -1,10 +1,10 @@
 # 客户端验收范围与完成标准
 
-日期：2026-12-02。状态：**设计基线，待实现验证。**
+更新日期：2026-12-02。本文维护各阶段的验收标准和证据入口。
 
 当前按 [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)以 Du.DuckLake.Workspace 为主实施工作区，先完成机器客户端能力。阶段为 D0 文档、M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用、D1 桌面能力与 PocketTenant 跨产品采用；**首版出口是 M1 + M2**。当前状态仅在[路线图](../product/roadmap.md)维护，执行安排见[首版实施计划](../development/first-implementation-plan.md)。
 
-本轮是文档修订，Client 源码与运行结果仍待实现。旧服务、SDK、产品或 PortableLocal 原型的证据保留原输入含义，不转记为新组件已通过。
+DuckLake 已完成机器客户端首版正式采用。早期服务、SDK、产品与 PortableLocal 原型的证据继续绑定各自的原输入。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md)
 
 ## 1. 验证分工
 
@@ -39,7 +39,7 @@ SDK 的访问令牌提供接口及业务 API 行为由 SDK/产品适配保持。
 
 ## 3. M2：Onboarding 适配与机器首版出口
 
-Onboarding 当前使用凭据读取器、精确 scope 集合和 PostBody 客户端认证。应在复用公共机制时验证这些差异，不整体复制 SDK 的默认配置。
+Onboarding 的 Identity Admin 和 DuckLake Provisioner 已接入公共表单认证。产品适配器分别读取两个管理面的凭据、执行精确 scope 集合校验并保留自己的到期策略。
 
 | 范围 | 必要场景 | 可观察的通过条件 |
 |---|---|---|
@@ -47,7 +47,7 @@ Onboarding 当前使用凭据读取器、精确 scope 集合和 PostBody 客户�
 | 精确 scope | 请求集合与配置相同、不同及含重复项 | 保留本入口的明确集合规则，不能因 SDK 规范化逻辑而放宽 Onboarding 的授权限制 |
 | 认证方式 | 显式 PostBody 请求及错误凭据 | 按本入口配置发送，不被公共层默认 Basic 覆盖 |
 | 有效期差异 | 缺失、非法或极短 `expires_in` | 在实现变更中明确现有默认值/修正规则保留或调整的决定，并验证变化；不能在提取时静默套用另一入口行为 |
-| 请求和缓存策略 | 现有逐次请求，与本轮若明确采用的缓存策略 | 行为由本入口显式选择；若变化，验证凭据变更、scope 及取消语义，不隐式继承 SDK 缓存 |
+| 请求和缓存策略 | 连续请求、两套凭据与一次换密 | 每次读取对应凭据并发送请求，保留配置 scope 顺序和调用方取消语义 |
 | 产品路径 | 受影响的实际 Onboarding 操作、失败返回和重试路径 | 原业务约束与可诊断结果保留；不扩大为重写整个 Saga 或全部产品验收 |
 
 首版还应有一个只引用基础 Client 的独立消费示例，连接明确版本的独立 Du.Identity Host，完成机器取令牌及适用的验证。该示例不能引用 DuckLake SDK、产品模型、身份数据库或同进程 `UseLocalServer()`；可复用 DuckLake 的服务组合与受控配置。
@@ -55,6 +55,8 @@ Onboarding 当前使用凭据读取器、精确 scope 集合和 PostBody 客户�
 M1 + M2 可交付需要：基础组件独立构建和测试；SDK 与 Onboarding 的声明路径实际采用；独立 Client/Host 对照成立；所声明平台的机器能力有实际结果。这里只确认机器客户端首版，不包含浏览器登录、长期用户会话或跨产品桌面采用。
 
 声明 DuckLake 正式采用时，还应按其现有适用流程为选定的新组合取得采用结果。局部组件或接入测试用于开发判断，不能替代该组合要求的正式验证；无需因此新增其他工作区的全量验收门槛。
+
+当前采用组合的公共包、SDK 包、源码提交与平台证据集中登记在[机器客户端正式采用](../development/machine-client.md#m2-正式采用)。
 
 ## 4. D1：保留的桌面与长期会话规则
 

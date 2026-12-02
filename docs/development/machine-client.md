@@ -1,6 +1,6 @@
 # 机器客户端开发与消费
 
-目标框架为 .NET 10。M1 的提取输入为 DuckLake SDK `f2f2c7699766a704160053746a56a213e8f777e0`，对应 `0.1.0-preview.1`。M2 的公共组件候选 `0.1.0-preview.2` 增加逐次表单认证。协议使用 BCL HttpClient 和 System.Text.Json。
+目标框架为 .NET 10。M1 的提取输入为 DuckLake SDK `f2f2c7699766a704160053746a56a213e8f777e0`，对应公共包 `0.1.0-preview.1`。M2 的公共包 `0.1.0-preview.2` 增加逐次表单认证，已随 SDK 和 Onboarding 完成正式组合采用。协议使用 BCL HttpClient 和 System.Text.Json。
 
 ## 固定身份与 Basic
 
@@ -40,7 +40,20 @@ dotnet run --project samples/MachineClient --no-restore -- https://identity.inva
 dotnet run --project samples/MachineClient --no-restore -- --post-body https://identity.invalid/connect/token example-client example.read
 ```
 
-Onboarding 两管理面与正式组合采用的进度见[路线图](../product/roadmap.md)。
+## M2 正式采用
+
+DuckLake SDK 延续 Basic 认证、scope 规范化和缓存。Onboarding 的 Identity Admin 与 DuckLake Provisioner 使用同一个公共表单接口，各自按次读取对应凭据并校验精确 scope 集合。两个管理面按配置顺序发送 scope，收到响应后由 Onboarding 根据有效期计算绝对到期时间。
+
+| 冻结包 | 打包源码提交 | SHA-256 |
+| --- | --- | --- |
+| `Du.Identity.Client 0.1.0-preview.2` | `d5abbc769c8f74a3308d4e7c0c00138f623c70c5` | `4586f1bff675599fd8d23f99689d5e0e406655a25423c22dbe4c26478177c74b` |
+| `Du.DuckLake.Client 0.1.0-preview.23` | `d4ea089929fb41f7b7f53bb83ecab1c5ab14419c` | `a52417ce898290c4fa0b92aff423b86ef0fd61c9ccc4a35f3d2a1f0cae69d1bc` |
+
+SDK 包精确依赖公共包 `[0.1.0-preview.2]`。Workspace 的 gitlink 固定两份打包源码，隔离安装核对两份原始包的字节。SDK 的独立交付回执保存在后续提交 `d7c293c6c2745b09403fe164f4f6006fee0d8350`。 [SDK 独立交付回执](https://github.com/dusdong/Du.DuckLake.Client/blob/d7c293c6c2745b09403fe164f4f6006fee0d8350/docs/releases/ducklake-client-0.1.0-preview.23.md)
+
+正式 W-R 与 W-A 均通过 18/18，Onboarding 专项通过 83/83。受测 Workspace 检查点为 `f91fbcf732894471cf5a1fbd997c2c5c79a17393`，正式证据提交为 `7d89b20dbcba6fdcd811aa2738146533fca1bee0`，默认分支采用回执见 `3efa6028aa36a9e4e958596b0245d07c3aff9c55`。 [正式验收与采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [正式采用声明](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/eng/identity-service-adoption.json)
+
+Barn Linux ARM64 和 macOS ARM64 客体各通过公共源码 34/34 和受信 HTTPS 5/5，并核对两份安装包摘要。Windows NTFS 的 69 个适用用例用于正式 W-A 的独立平台校验。Windows 机器令牌路径仍待独立验证。 [Barn 平台回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-candidate/README.md#barn) · [独立原件等价性](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/independent-input-equivalence.json)
 
 ## M1 正式采用
 

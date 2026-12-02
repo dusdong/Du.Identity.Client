@@ -1,6 +1,7 @@
 # 客户端架构与职责边界
 
-状态：**设计基线，待实现验证**  
+状态：**机器客户端首版已正式采用，D1 保留设计基线**
+
 维护日期：2026-12-02
 
 ## 1. 目标与源码归属
@@ -9,9 +10,9 @@ Du.Identity.Client 负责可复用的身份消费能力。公共源码、组件�
 
 “在 DuckLake 工作区实施”表示联合修改 Client 子仓与产品适配，公共代码直接写在本仓。各产品固定采用本仓的具体提交；增加 submodule 不会使所有消费者自动采用新实现。独立 Host 与隔离消费入口的验证融入实际接入；DuckLake 环境已经满足时，无需再重复整套 Du.Identity.Workspace 验证。
 
-M1 的 Basic 机器客户端已形成 .NET 10 实现候选，公开类型、固定配置与包消费入口见[机器客户端](../development/machine-client.md)。后续阶段及正式采用状态见[路线图](../product/roadmap.md)。
+SDK 的 Basic 认证和 Onboarding 的按次表单认证都已正式采用公共组件。公开类型、固定配置和包消费入口见[机器客户端](../development/machine-client.md)，阶段状态见[路线图](../product/roadmap.md)。
 
-## 2. 已核对的实现基础
+## 2. 首版提取前的实现基础
 
 | 层次 | 已存在的职责 | 对首版的启示 |
 | --- | --- | --- |
@@ -79,4 +80,4 @@ M1/M2 的结果应能区分协议拒绝、取消、超时和凭据读取失败�
 
 机器凭据提供与令牌缓存、单次交互协议状态、长期用户会话分别建模。基础 Client 不强制 Keychain；D1 的 Native 与 PortableLocal 后端由产品显式装配。PortableLocal 的服务端和 PocketTenant 采用可以独立并行，不等待机器、Web、桌面能力全部完成。服务端初始化秘密、签名与加密私钥、Data Protection 和 HTTPS 材料仍由服务端及宿主管理，详见[凭据存储](credential-storage.md)。
 
-目标是 macOS、Windows、Linux 原生运行，不以 Docker、Kubernetes 或虚拟机作为部署前提。M1/M2 验证实际机器客户端范围；D1 才验证真实浏览器、回调与长期会话。[客户端生命周期](client-lifecycle.md)与[验收标准](../quality/acceptance.md)按阶段定义行为，当前均无实现或通过记录。
+目标是 macOS、Windows、Linux 原生运行。机器客户端的实际平台覆盖见[固定采用结果](../development/machine-client.md#m2-正式采用)。D1 的真实浏览器、回调和长期会话按各自行为另行验证。 [客户端生命周期](client-lifecycle.md) · [验收标准](../quality/acceptance.md)

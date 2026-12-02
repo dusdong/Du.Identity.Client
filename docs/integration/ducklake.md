@@ -1,22 +1,22 @@
 # DuckLake 首版机器客户端接入
 
-> M1 已进入真实 SDK 联调；受测源码与包身份见[机器客户端](../development/machine-client.md)。M2 待实施。
+DuckLake SDK 和 Onboarding 已正式采用机器客户端首版。SDK 使用 Basic 认证，Onboarding 的 Identity Admin 与 DuckLake Provisioner 使用逐次表单认证。 [固定源码与包](../development/machine-client.md#m2-正式采用) · [正式采用回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md)
 
 Du.DuckLake.Workspace 是第一版的主实施工作区，DuckLake 是首个产品消费者。公共源码、测试和公开 API 从第一天归独立 Du.Identity.Client 仓库；工作区负责实际接入和组合验证。先接 SDK 的 Client Credentials 提供器，再接 Onboarding 的提供器，按 [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md) 分阶段实施。
 
-首版出口是 M1 与 M2 完成。SDK 和 Onboarding 是同一个产品的两个调用点；后续 D1 完成 PocketTenant 实际采用，或其他产品完成实际接入后，才可记录相应的跨产品采用。当前交付仍只有 D0 文档基线。
+SDK 和 Onboarding 是 DuckLake 的两个调用点。跨产品采用待 PocketTenant 或其他产品完成实际接入后确认。下文第 1–3 节保留接入前的固定源码观察与实施安排。
 
 ## 1. 已核对的组合
 
 本轮源码分析使用旧组合 Du.DuckLake.Workspace [`b4262e74`](https://github.com/dusdong/Du.DuckLake.Workspace/tree/b4262e748ef8e822e2600adce9afedbaf11231e2)，固定服务端 `308121e34f7e1cbee6dfb3e0da4f7f42a5331b43`、Client SDK `5050e8576a9e4453d71378ae39e04d32c6f1357a` 和 Du.Identity `ad609e6ea66caaaca88c58cd33473561833803a4`。[旧组合说明](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/README.md)
 
-Workspace 已通过子模块引用 Du.Identity，业务运行时通过 OIDC、JWT/JWKS 和受控 Admin API 消费独立身份服务。新 Client 的加入仍是待实施计划。[子模块声明](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/.gitmodules) · [独立服务消费](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/docs/architecture/independent-identity-service-consumption.md)
+该旧组合已通过子模块引用 Du.Identity，业务运行时通过 OIDC、JWT/JWKS 和受控 Admin API 消费独立身份服务。当时公共 Client 仍处于接入规划。 [子模块声明](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/.gitmodules) · [独立服务消费](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/docs/architecture/independent-identity-service-consumption.md)
 
 12 月 1 日的发布条件复核保留了旧受测组合的通过事实，同时确认变动后的树不能直接套用原正式采用结果；另一个四子仓升级候选停在依赖还原阶段，尚未完成后续构建、测试和采用。[发布条件复核](https://github.com/dusdong/Du.DuckLake.Workspace/blob/7a0b928cef0c6b168bd316ac32086a0b6d17b5f2/docs/codebase/CONCERNS.md) · [升级候选还原阻断](https://github.com/dusdong/Du.DuckLake.Workspace/blob/2cf7c9b2532cad2e2d5c16f1a5ac0fb85493b608/docs/acceptance/submodule-masters-20261201/README.md)
 
 新 Client 应选择并记录隔离候选输入。全子仓升级、发布或重跑全部旧工作区测试不作为实现开工前置；宣布 DuckLake 正式采用时，仍按消费者实际要求验证选定组合。
 
-## 2. 两个现有取令牌入口
+## 2. 接入前的两个取令牌入口
 
 | 入口 | 已有机制 | 接入时需要保留的差异 |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Workspace 已通过子模块引用 Du.Identity，业务运行时通过 OIDC、JW
 
 这里的“刷新缓存”表示重新执行 Client Credentials 获取 Access Token，不能与人类用户的 Refresh Token 流程混为一谈。机器客户端不应承担桌面浏览器、用户会话或 loopback 依赖。
 
-## 3. M1 与 M2 实施顺序
+## 3. M1 与 M2 原定实施顺序
 
 | 阶段 | 实施内容 | 本阶段出口 |
 | --- | --- | --- |

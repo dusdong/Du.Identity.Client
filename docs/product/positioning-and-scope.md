@@ -14,7 +14,7 @@ Client 与 Du.Identity 服务端分别维护代码和版本。共享代码不意
 
 ## 2. 要解决的问题
 
-DuckLake SDK 与 Onboarding 分别维护机器取令牌流程，包含共同的协议处理，也存在不同的凭据、scope、认证方式与缓存约束。PocketTenant 则提供后续桌面登录、浏览器回调、用户刷新会话和持久化的提取输入。
+DuckLake SDK 与 Onboarding 接入前分别维护机器取令牌流程。首版统一公共协议处理，保留两处不同的凭据、scope、认证方式与缓存约束。PocketTenant 提供后续桌面登录、浏览器回调、用户刷新会话和持久化的提取输入。
 
 公共组件要达到三个结果：
 
@@ -48,7 +48,7 @@ DuckLake SDK 与 Onboarding 分别维护机器取令牌流程，包含共同的�
 
 `Du.Identity.Client.Desktop` 在 D1 按实际浏览器与回调需求建立。Web 专属扩展按真实共性评估，不预建没有消费者的空项目。
 
-DuckLake 现有两个机器入口自行构造 HTTP 请求。第一阶段以保留已验证的协议行为为准；是否使用 `Duende.IdentityModel` 作为内部实现由首个实现变更明确评估。PocketTenant 的 `Duende.IdentityModel.OidcClient` 是后续桌面阶段的来源，不构成机器客户端首版既有依赖。公开类型由实现确定，本页不是已发布 API 清单。
+DuckLake 两个机器入口已采用使用 BCL `HttpClient` 和 `System.Text.Json` 的公共协议实现。PocketTenant 的 `Duende.IdentityModel.OidcClient` 属于后续桌面阶段的研究输入。 [机器客户端用法与正式采用](../development/machine-client.md)
 
 ## 5. 公共机制与产品判断
 
