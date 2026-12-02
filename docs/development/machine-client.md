@@ -25,3 +25,17 @@ dotnet run --project samples/MachineClient --no-restore -- https://identity.inva
 ```
 
 M2 将验证逐次读取凭据、PostBody、精确 scope、无缓存和缺失 expires_in 时的产品行为。阶段进度见[路线图](../product/roadmap.md)。
+
+## 2026-12-02 候选回读
+
+| 输入 | 实际版本或提交 |
+| --- | --- |
+| 公共库打包源码 | `ef90ae5aae1867ad3e5c9ebd0e62b3ae391d3034` |
+| 公共库包 SHA-256 | `93fdee3c836fb308aa09b97504105ccc6bb399e6f0fd630bc6899979c235f755` |
+| 首个消费 SDK | `2c455a40d43ed13088a6e03bcbd0ae69b969998b` |
+| Identity Host | `c7ff8d0a0e3dc727853e8905f002bd469a825620` |
+| Workspace 受测输入 | `01a2dc594e794f21845cbf0fe3728f4944a41d2d` |
+
+物理 macOS ARM64 的独立测试通过 10/10。Linux ARM64 容器在无外网环境中通过 10/10，并从隔离源安装此包，以容器内临时受信 CA 完成 HTTPS 取令牌。SDK 经真实 Identity Host 调用 DuckLake Provisioning API 通过 1/1。Linux、Windows 物理机结果待补。此文档回填在打包之后。
+
+[Workspace 采用记录](https://github.com/dusdong/Du.DuckLake.Workspace/tree/codex/m1-machine-client/docs/acceptance/machine-client-m1)

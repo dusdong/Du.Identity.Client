@@ -9,7 +9,7 @@ Du.Identity.Client 负责可复用的身份消费能力。公共源码、组件�
 
 “在 DuckLake 工作区实施”表示联合修改 Client 子仓与产品适配，公共代码直接写在本仓。各产品固定采用本仓的具体提交；增加 submodule 不会使所有消费者自动采用新实现。独立 Host 与隔离消费入口的验证融入实际接入；DuckLake 环境已经满足时，无需再重复整套 Du.Identity.Workspace 验证。
 
-本轮仅更新 D0 文档基线；M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用、D1 桌面能力与 PocketTenant 跨产品采用均未开始。首版出口为 M1 + M2。尚无运行时代码、组件测试或实际采用；阶段安排见[路线图](../product/roadmap.md)和[ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)。
+M1 的 Basic 机器客户端已形成 .NET 10 实现候选，公开类型、固定配置与包消费入口见[机器客户端](../development/machine-client.md)。后续阶段及正式采用状态见[路线图](../product/roadmap.md)。
 
 ## 2. 已核对的实现基础
 

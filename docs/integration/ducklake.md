@@ -1,6 +1,6 @@
 # DuckLake 首版机器客户端接入
 
-> 状态：设计基线，待实现与接入；本轮未运行代码测试。维护日期：2026-12-02。
+> M1 已进入真实 SDK 联调；受测源码与包身份见[机器客户端](../development/machine-client.md)。M2 待实施。
 
 Du.DuckLake.Workspace 是第一版的主实施工作区，DuckLake 是首个产品消费者。公共源码、测试和公开 API 从第一天归独立 Du.Identity.Client 仓库；工作区负责实际接入和组合验证。先接 SDK 的 Client Credentials 提供器，再接 Onboarding 的提供器，按 [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md) 分阶段实施。
 
