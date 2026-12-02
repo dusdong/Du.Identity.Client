@@ -2,7 +2,7 @@
 
 为 .NET 产品提供可复用的 OAuth 2.0 / OpenID Connect 客户端能力，按机器客户端、交互式登录与桌面会话分阶段建设。
 
-M1 候选提供 .NET 10 机器令牌客户端及独立包消费示例。[使用与验证](docs/development/machine-client.md) · [阶段状态](docs/product/roadmap.md)
+M1 的 .NET 10 机器令牌客户端已由 DuckLake SDK 正式采用。M2 Onboarding 尚未开始，D1 桌面能力留待后续实施。[正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) · [使用与验证](docs/development/machine-client.md) · [阶段状态](docs/product/roadmap.md)
 
 源码主仓：[dusdong/Du.Identity.Client](https://github.com/dusdong/Du.Identity.Client)。公共源码、组件测试和客户端契约归本仓；Du.Identity 继续维护身份服务端，双方通过公开协议协作。
 
@@ -21,8 +21,8 @@ M1 候选提供 .NET 10 机器令牌客户端及独立包消费示例。[使用�
 ## 首版安排
 
 - **Du.DuckLake.Workspace** 是主实施工作区，DuckLake 是首个产品消费者。公共代码从第一次修改起就写入独立 Client 仓。
-- 先提取并回接 **DuckLake SDK** 的 Client Credentials 机制，再接入 **Onboarding**，验证不同凭据来源、认证方式与 scope 约束。
-- 第一阶段先建立 **`Du.Identity.Client`** 基础项目，交付机器取令牌、有效期、缓存、并发、取消和错误处理。独立构建与独立 Host 消费验证融入这条主线。
+- **DuckLake SDK** 已接入公共 Client Credentials 机制。后续由 **Onboarding** 验证不同凭据来源、认证方式与 scope 约束。
+- M1 已在 **`Du.Identity.Client`** 中交付机器取令牌、有效期、缓存、并发、取消和错误处理，并通过独立构建与隔离包消费验证。
 - **PocketTenant** 是后续桌面阶段的主要消费者；`Du.Identity.Client.Desktop` 在该阶段按实际需求建立。
 - **Du.Identity.Workspace** 按需要提供独立身份服务对照与回归。DuckLake 现有独立 Host 能满足验证时，直接复用其环境。
 

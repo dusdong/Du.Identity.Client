@@ -24,9 +24,15 @@ dotnet restore samples/MachineClient --source "$PWD/artifacts/feed" --packages a
 dotnet run --project samples/MachineClient --no-restore -- https://identity.invalid/connect/token example-client example.read
 ```
 
-M2 将验证逐次读取凭据、PostBody、精确 scope、无缓存和缺失 expires_in 时的产品行为。阶段进度见[路线图](../product/roadmap.md)。
+M2 尚未开始，将验证 Onboarding 逐次读取凭据、PostBody、精确 scope、无缓存和缺失 `expires_in` 时的产品行为。桌面能力与 PocketTenant 接入归后续 D1。阶段进度见[路线图](../product/roadmap.md)。
 
-## 2026-12-02 候选回读
+## M1 正式采用
+
+DuckLake SDK `0.1.0-preview.22` 已正式采用独立公共包 `Du.Identity.Client 0.1.0-preview.1`，复用下节记录的公共包原件。受测 Workspace 为 `fd1c857bfaa017aef4306f107f14339be6f80c25`，W-R 18/18、适用源码测试 1124/1124，W-A 回读 18/18。固定组合的 SDK 经受信 HTTPS 向真实 Identity Host 取令牌，再调用 DuckLake API，双 Origin 用例通过 1/1。[正式验收与采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md)
+
+Barn Linux ARM64 和 macOS ARM64 客体各通过公共源码测试 10/10 和 HTTPS 机器令牌测试 2/2，两份安装包均与正式采用原件一致。Windows NTFS 回执用于 W-A 的独立平台覆盖。[Barn 平台原始回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-review-fix/barn/evidence.json)
+
+## 2026-12-02 初版候选回读
 
 | 输入 | 实际版本或提交 |
 | --- | --- |
@@ -38,4 +44,4 @@ M2 将验证逐次读取凭据、PostBody、精确 scope、无缓存和缺失 ex
 
 物理 macOS ARM64 的独立测试通过 10/10。Linux ARM64 容器在无外网环境中通过 10/10，并从隔离源安装此包，以容器内临时受信 CA 完成 HTTPS 取令牌。SDK 经真实 Identity Host 调用 DuckLake Provisioning API 通过 1/1。Linux、Windows 物理机结果待补。此文档回填在打包之后。
 
-[Workspace 采用记录](https://github.com/dusdong/Du.DuckLake.Workspace/tree/codex/m1-machine-client/docs/acceptance/machine-client-m1)
+[Workspace 初版候选记录](https://github.com/dusdong/Du.DuckLake.Workspace/blob/13efe88f9e5ace736733d84f31fb9ab3d53866e3/docs/acceptance/machine-client-m1/README.md)

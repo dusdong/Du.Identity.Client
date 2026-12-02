@@ -4,8 +4,7 @@
 
 ## 当前状态
 
-M1 已形成 Basic 机器客户端和 DuckLake SDK 适配候选。独立组件测试在物理 macOS ARM64 通过。物理 Linux、Windows 及正式采用结果由 Workspace 记录。M2 未开始，D1 后续实施。[公开 API 与验证命令](../development/machine-client.md)
-
+M1 已完成，DuckLake SDK 已正式采用公共 Basic 机器客户端。Workspace 的 W-R 和 W-A 均通过 18/18。M1 的直接平台验收覆盖 Barn Linux ARM64 和 macOS ARM64 客体，两边均验证公共源码、两份冻结包的安装字节及受信 HTTPS 取令牌。M2 未开始，D1 后续实施。[正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) · [公开 API 与验证命令](../development/machine-client.md)
 
 ## 当前实施基线
 
@@ -23,7 +22,7 @@ M1 已形成 Basic 机器客户端和 DuckLake SDK 适配候选。独立组件�
 | 阶段 | 目标 | 主要位置 | 可观察出口 | 状态 |
 | --- | --- | --- | --- | --- |
 | D0 文档基线 | 明确当前范围、职责和后续能力 | Client 仓 | 导航、设计和实施安排一致，历史决策可追溯 | 已完成 |
-| M1 公共机制与 SDK 接入 | 提取机器令牌请求、有效期、缓存和并发机制，立即回接 SDK | Client 子仓 + DuckLake SDK，由 DuckLake Workspace 联合开发 | 独立构建与行为测试；SDK 保持接口和授权语义，完成真实取令牌及 API 调用 | 候选验证中 |
+| M1 公共机制与 SDK 接入 | 提取机器令牌请求、有效期、缓存和并发机制，立即回接 SDK | Client 子仓 + DuckLake SDK，由 DuckLake Workspace 联合开发 | 独立构建与行为测试；SDK 保持接口和授权语义，完成真实取令牌及 API 调用 | 已完成，SDK 已正式采用 |
 | M2 Onboarding 与机器客户端首版采用 | 用第二种调用约束检验公共实现，并完成首版组合采用 | Client + DuckLake Workspace / Onboarding | 凭据读取、认证方式、scope 和错误语义明确；独立消费成立，完成新组合适用的采用验证 | 未开始 |
 | D1 桌面能力与 PocketTenant 跨产品采用 | 提取交互式协议、浏览器与持久会话并回接真实产品 | Client / Desktop + PocketTenant | 实际登录、业务准入、刷新、重启恢复、注销和声明平台流程通过 | 未开始 |
 
@@ -33,7 +32,7 @@ Web 首次登录、Cookie/票据和 API Bearer 验证保持各自宿主职责。
 
 ## 下一项工作
 
-Workspace 按固定输入完成 M1 组合验证后，使用 Onboarding 的独立凭据与 scope 规则推进 M2。
+下一阶段为 M2，按 Onboarding 的独立凭据与 scope 规则验证第二种调用约束。桌面能力与 PocketTenant 接入归后续 D1。
 
 ## 与既有产品工作的衔接
 
