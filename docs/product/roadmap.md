@@ -4,20 +4,8 @@
 
 ## 当前状态
 
-**文档基线已按 DuckLake 优先方案修订，运行实现尚未开始。** 本次调整主实施工作区、首版能力范围和验收安排；未创建运行项目、接入消费者或执行协议测试。
+M1 已形成 Basic 机器客户端和 DuckLake SDK 适配候选。独立组件测试在物理 macOS ARM64 通过。物理 Linux、Windows 及正式采用结果由 Workspace 记录。M2 未开始，D1 后续实施。[公开 API 与验证命令](../development/machine-client.md)
 
-| 对象 | 当前状态 |
-| --- | --- |
-| 独立 Git 仓库和文档体系 | 已建立，已修订 DuckLake 优先安排 |
-| `Du.Identity.Client` 基础项目、公共 API 与组件测试 | 待实现 |
-| DuckLake SDK 与 Onboarding 接入 | 待实施 |
-| 独立消费入口与独立 Host 验证 | 待执行，融入机器客户端阶段 |
-| `Du.Identity.Client.Desktop` 与 PocketTenant 桌面采用 | 后续 D1，未开始 |
-| Web 专属扩展 | 后续按实际共性评估 |
-| 三平台原生能力验证 | 待执行，按机器与桌面能力分别声明 |
-| NuGet、Release、Tag 或生产发布 | 未开展 |
-
-其他仓库既有实现、原型和验收记录仅作为设计输入，不转记为 Client 的代码、测试或采用结果。
 
 ## 当前实施基线
 
@@ -35,7 +23,7 @@
 | 阶段 | 目标 | 主要位置 | 可观察出口 | 状态 |
 | --- | --- | --- | --- | --- |
 | D0 文档基线 | 明确当前范围、职责和后续能力 | Client 仓 | 导航、设计和实施安排一致，历史决策可追溯 | 已完成 |
-| M1 公共机制与 SDK 接入 | 提取机器令牌请求、有效期、缓存和并发机制，立即回接 SDK | Client 子仓 + DuckLake SDK，由 DuckLake Workspace 联合开发 | 独立构建与行为测试；SDK 保持接口和授权语义，完成真实取令牌及 API 调用 | 未开始 |
+| M1 公共机制与 SDK 接入 | 提取机器令牌请求、有效期、缓存和并发机制，立即回接 SDK | Client 子仓 + DuckLake SDK，由 DuckLake Workspace 联合开发 | 独立构建与行为测试；SDK 保持接口和授权语义，完成真实取令牌及 API 调用 | 候选验证中 |
 | M2 Onboarding 与机器客户端首版采用 | 用第二种调用约束检验公共实现，并完成首版组合采用 | Client + DuckLake Workspace / Onboarding | 凭据读取、认证方式、scope 和错误语义明确；独立消费成立，完成新组合适用的采用验证 | 未开始 |
 | D1 桌面能力与 PocketTenant 跨产品采用 | 提取交互式协议、浏览器与持久会话并回接真实产品 | Client / Desktop + PocketTenant | 实际登录、业务准入、刷新、重启恢复、注销和声明平台流程通过 | 未开始 |
 
@@ -45,9 +33,7 @@ Web 首次登录、Cookie/票据和 API Bearer 验证保持各自宿主职责。
 
 ## 下一项工作
 
-按[首版实施计划](../development/first-implementation-plan.md)建立明确的机器客户端实现变更，在 DuckLake 工作区选定固定组合，联合开发 Client 与 SDK 适配。公共代码从第一次修改起就写入独立 Client 仓，消费方固定实际采用提交。
-
-起步时核对各仓远端、gitlink 和本地已有改动。研究中的固定提交用于解释来源；选择新组合时记录其实际输入。组件提取与无关子仓升级分别管理，原回执继续只证明原组合。
+Workspace 按固定输入完成 M1 组合验证后，使用 Onboarding 的独立凭据与 scope 规则推进 M2。
 
 ## 与既有产品工作的衔接
 

@@ -2,7 +2,7 @@
 
 为 .NET 产品提供可复用的 OAuth 2.0 / OpenID Connect 客户端能力，按机器客户端、交互式登录与桌面会话分阶段建设。
 
-**当前状态：文档基线已更新，客户端实现尚未开始。** 本仓尚未提供可用程序集、NuGet 包或发布版本。项目、接口和消费路径均为待实施设计，实际状态统一记录在[路线图](docs/product/roadmap.md)。
+M1 候选提供 .NET 10 机器令牌客户端及独立包消费示例。[使用与验证](docs/development/machine-client.md) · [阶段状态](docs/product/roadmap.md)
 
 源码主仓：[dusdong/Du.Identity.Client](https://github.com/dusdong/Du.Identity.Client)。公共源码、组件测试和客户端契约归本仓；Du.Identity 继续维护身份服务端，双方通过公开协议协作。
 
