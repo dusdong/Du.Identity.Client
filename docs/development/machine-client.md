@@ -1,6 +1,8 @@
 # 机器客户端开发与消费
 
-目标框架为 .NET 10。提取输入为 DuckLake SDK `f2f2c7699766a704160053746a56a213e8f777e0`。首个包版本为 `0.1.0-preview.1`。协议使用 BCL HttpClient 和 System.Text.Json。
+目标框架为 .NET 10。M1 的提取输入为 DuckLake SDK `f2f2c7699766a704160053746a56a213e8f777e0`，对应 `0.1.0-preview.1`。M2 的公共组件候选 `0.1.0-preview.2` 增加逐次表单认证。协议使用 BCL HttpClient 和 System.Text.Json。
+
+## 固定身份与 Basic
 
 ```csharp
 using Du.Identity.Client;
@@ -15,16 +17,30 @@ var token = await client.GetAccessTokenAsync(["ducklake.provision"], cancellatio
 
 MachineAuthenticationException 提供可空的 StatusCode、Error 和 ErrorDescription。超时转换为认证异常，调用方取消传播 OperationCanceledException。标准 OAuth 拒绝码可读，端点提供的描述统一替换为 [REDACTED]。宿主不得记录请求凭据或令牌。
 
-从独立仓根执行以下命令。示例只引用本地包。传入已经登记的测试身份并在宿主设置 MACHINE_CLIENT_SECRET，示例只输出到期时间。
+## 逐次读取凭据与表单认证
+
+```csharp
+var response = await MachineTokenClient.RequestWithPostBodyAsync(
+    httpClient, tokenEndpoint, clientId, currentClientSecret, configuredScopes, cancellationToken);
+```
+
+传入配置为禁用自动重定向且没有默认 Authorization 的 HttpClient，由宿主负责传输、凭据来源、scope 集合校验和客户端释放。每次调用都会以 `client_secret_post` 请求令牌，保留传入的 scope 顺序，不缓存或合并调用。结果的 `Value` 是原始令牌，`ExpiresInSeconds` 保留响应中的整型秒数，缺失时为 `null`。由消费方决定如何使用这些秒数。缺失或空白令牌、无效有效期、端点拒绝、网络失败和超时均使用脱敏的 `MachineAuthenticationException`。HTTP 拒绝仅报告状态码。调用方取消继续传播取消语义。
+
+如需限制收到响应头之后的读取时间，为整个调用设置带截止时间的取消令牌。
+
+## 独立验证
+
+从独立仓根执行以下命令。示例只引用隔离包源中的固定版本。传入已经登记的测试身份并在宿主设置 `MACHINE_CLIENT_SECRET`，示例的成功输出仅涉及有效期。
 
 ```sh
 dotnet test Du.Identity.Client.slnx -c Release
 dotnet pack src/Du.Identity.Client -c Release -o artifacts/feed
 dotnet restore samples/MachineClient --source "$PWD/artifacts/feed" --packages artifacts/sample-cache
 dotnet run --project samples/MachineClient --no-restore -- https://identity.invalid/connect/token example-client example.read
+dotnet run --project samples/MachineClient --no-restore -- --post-body https://identity.invalid/connect/token example-client example.read
 ```
 
-M2 尚未开始，将验证 Onboarding 逐次读取凭据、PostBody、精确 scope、无缓存和缺失 `expires_in` 时的产品行为。桌面能力与 PocketTenant 接入归后续 D1。阶段进度见[路线图](../product/roadmap.md)。
+Onboarding 两管理面与正式组合采用的进度见[路线图](../product/roadmap.md)。
 
 ## M1 正式采用
 
