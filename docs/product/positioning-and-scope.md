@@ -1,71 +1,79 @@
 # 定位与范围
 
-日期：2026-12-01。状态：设计基线，待实现验证。
+维护日期：2026-12-02。状态：设计基线，待实现验证。
 
 ## 1. 产品定位
 
-Du.Identity.Client 是独立维护的 .NET 客户端公共组件。它统一多个产品消费 OAuth 2.0 / OpenID Connect 身份服务时需要的协议接入和会话机制，使公共修复可以在一处完成，并由各产品明确采用。
+Du.Identity.Client 是独立维护的 .NET 客户端公共组件，统一多个产品消费 OAuth 2.0 / OpenID Connect 身份服务时需要的公共机制。长期覆盖机器客户端、交互式登录和客户端会话，按真实消费者分阶段建设。
 
-首版面向当前 .NET 10 产品环境，以 PocketTenant 的桌面和 Web 客户端实现为主要提取输入。macOS、Windows、Linux 原生运行是目标；不把 Docker、Kubernetes 或虚拟机作为运行或验收前提。本轮不增加 .NET 6/8、多种 UI 框架或其他平台的支持承诺。
+首版面向当前 .NET 10 产品环境，由 Du.DuckLake.Workspace 联合实施，先服务 DuckLake SDK 与 Onboarding 的机器客户端路径。目标为 macOS、Windows、Linux 原生运行；不把 Docker、Kubernetes 或虚拟机作为运行或验收前提，不新增 .NET 6/8 或其他 UI 框架支持承诺。
 
-Du.Identity.Client 与 Du.Identity 服务端分别维护代码和版本。共享代码不等于共享账号、数据库、Issuer 或登录会话；不同安装的状态继续按各自身份配置隔离。普通协议消费者仍可使用其他语言或客户端库，无须引用本组件。
+Client 与 Du.Identity 服务端分别维护代码和版本。共享代码不意味着共享账号、数据库、Issuer 或登录会话；不同消费者仍按自己的身份配置隔离。普通协议消费者可以使用其他语言或客户端库，无须引用本组件。
 
-既有服务消费模型与产品源码见[研究索引](../references/source-review-20261201.md)。
+当前实施决定见 [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)，历史源码事实见[研究索引](../references/source-review-20261201.md)。
 
 ## 2. 要解决的问题
 
-PocketTenant 的桌面和 Web 分别维护 Discovery、刷新、结果约束及业务准入衔接；DuckLake SDK 和 Onboarding 也分别维护机器取令牌流程。这些代码中既有通用机制，也有必须由产品持有的授权和生命周期规则。
+DuckLake SDK 与 Onboarding 分别维护机器取令牌流程，包含共同的协议处理，也存在不同的凭据、scope、认证方式与缓存约束。PocketTenant 则提供后续桌面登录、浏览器回调、用户刷新会话和持久化的提取输入。
 
-本组件要达到三个结果：
+公共组件要达到三个结果：
 
-1. 通用身份机制有唯一维护位置，消费方可以固定版本采用。
-2. 客户端可以独立构建与测试，不把服务端、数据库或某个业务产品作为运行依赖。
-3. 在提取和升级过程中保留真实行为，尤其是刷新并发、重启恢复、注销失效与业务准入。
+1. 通用机制由一个仓库维护，消费方明确固定版本采用。
+2. 组件可以独立构建和测试，不以服务端、身份数据库或某个业务产品作为运行依赖。
+3. 提取时保留实际协议和产品行为，以真实接入确认复用价值。
 
-## 3. 主要使用者
+## 3. 使用者与能力阶段
 
-| 使用者 | 所需能力 | 仍由其拥有的内容 |
+| 使用者 | 本轮定位 | 继续由其拥有的内容 |
 | --- | --- | --- |
-| 桌面产品 | 浏览器登录、令牌刷新、恢复与注销 | 产品 UI、profile、服务状态和业务准入 |
-| Web 产品 | 可复用协议请求与结果处理 | Web 认证方案、Cookie/票据装配和业务身份投影 |
-| 机器客户端与 SDK | Client Credentials 请求、凭据接入及缓存协调 | Client 身份、允许的 scope、业务 API 调用 |
-| 身份联调工作区 | 用独立 Host 验证协议消费 | 服务启动、客户端登记与联调输入准备 |
+| DuckLake SDK | M1 首个接入点：机器取令牌、缓存和并发协调 | SDK 公开接口、业务 API、允许的 scope 与客户端配置 |
+| DuckLake Onboarding | M2 同一产品内的第二个调用位置 | 凭据读取、exact scope 约束、错误映射与接入 Saga |
+| PocketTenant 桌面 | D1 后续桌面主要消费者 | 产品 UI、profile、业务准入与运行生命周期 |
+| Web 产品 | 按实际重复代码评估后续扩展 | OIDC/Cookie 装配、业务身份投影与导航 |
+| 身份联调工作区 | 按需要提供独立 Host 与服务侧回归 | 服务启动、客户端登记与测试输入 |
 
-机器客户端使用自身凭据获取访问令牌；访问令牌过期后重新申请，不与交互用户的 Refresh Token 会话混为同一机制。
+阶段状态以[路线图](roadmap.md)为准。SDK 和 Onboarding 都属于 DuckLake，不能据此声明两个产品已采用。
 
-## 4. 首版范围
+## 4. 机器客户端首版范围
 
-计划建立两个项目：
+第一阶段先建立 `Du.Identity.Client` 基础项目及必要的组件测试和隔离消费入口，提供：
 
-- `Du.Identity.Client`：公共配置、结果与错误；协议接入、刷新和会话机制；显式存储接口。
-- `Du.Identity.Client.Desktop`：系统浏览器、loopback 回调及桌面适配。
+- Token Endpoint、ClientId、scope 等必要配置与明确的凭据提供边界。
+- Client Credentials 请求、响应处理和当前调用者需要的客户端认证方式。
+- 访问令牌有效期、有限缓存及并发获取协调，保持身份配置隔离。
+- 取消、超时、协议与传输错误，以及不泄漏秘密的诊断信息。
+- SDK 薄适配与 Onboarding 的实际采用，连接独立身份服务并调用真实 API。
 
-首版主线是在 PocketTenant 中提取并实际采用这些能力，再通过一条独立 Host 场景验证组件可脱离 PocketTenant 使用。DuckLake 的机器客户端紧接着提供第二个产品采用场景。详细阶段见[路线图](roadmap.md)。
+机器访问令牌到期后重新执行 Client Credentials 请求，不引入用户 Refresh Token 会话。第一阶段不实现长期用户会话持久化；机器秘密由受控宿主提供，令牌缓存的边界和清理语义必须明确。
 
-初版保留已经使用的 Duende 客户端协议实现。公共 API 使用本组件自己的类型；具体方法与类型名由首个实现变更确定，当前文档不构成已发布 API 清单。
+`Du.Identity.Client.Desktop` 在 D1 按实际浏览器与回调需求建立。Web 专属扩展按真实共性评估，不预建没有消费者的空项目。
 
-## 5. 公共机制和产品判断
+DuckLake 现有两个机器入口自行构造 HTTP 请求。第一阶段以保留已验证的协议行为为准；是否使用 `Duende.IdentityModel` 作为内部实现由首个实现变更明确评估。PocketTenant 的 `Duende.IdentityModel.OidcClient` 是后续桌面阶段的来源，不构成机器客户端首版既有依赖。公开类型由实现确定，本页不是已发布 API 清单。
+
+## 5. 公共机制与产品判断
 
 | 事项 | 公共组件责任 | 消费方责任 |
 | --- | --- | --- |
-| 协议配置 | 验证配置结构、执行可信端点策略 | 提供 Issuer、ClientId、回调和允许的 scope |
-| 身份结果 | 保持可信 Issuer/Subject，检查协议与令牌结果 | 将身份绑定到本地业务用户 |
-| 授权 | 提供经过验证的身份与令牌信息 | 角色映射、实例/资源权限、业务访问资格 |
-| 会话 | 刷新协调、恢复/注销语义、存储协议 | 隔离上下文、后端选择、产品接受会话的时机 |
-| HTTP 与浏览器 | 协议调用和回调约束 | 产品资源归属、生命周期装配和用户表达 |
+| 协议配置 | 校验必要配置并执行明确的端点策略 | 提供端点、ClientId、允许的 scope 和客户端认证方式 |
+| 凭据 | 使用显式提供的凭据并避免泄漏 | 凭据存储、读取授权、用途隔离与轮换安排 |
+| 机器令牌 | 请求、响应、有效期、缓存与并发协调 | 业务 API 调用及业务授权 |
+| 交互会话（D1） | 登录、刷新、恢复、注销和迟到结果处理 | 业务准入、安装/profile、UI 和所选会话后端 |
+| HTTP 与诊断 | 取消、错误分类、秘密脱敏及明确的资源生命周期 | 宿主装配、产品审计和用户表达 |
 
-公共库不引用 PocketTenant.Admin.Sdk、PocketTenant 业务模型、Avalonia UI 或 Du.Identity 服务端 Core。业务登录、刷新和恢复后的准入检查由产品适配层执行，抽取不得将其删除。
+基础 Client 不引用 PocketTenant SDK、DuckLake 业务 SDK、业务模型、Avalonia、Du.Identity 服务端 Core、EF Core 或身份数据库。产品对协议成功后的授权判断继续保留。
 
-## 6. 本组件的边界
+## 6. 服务端、API 与存储边界
 
-身份服务端仍拥有用户、密码、角色与客户端登记、令牌签发、身份数据库、服务端签名和加密材料。资源 API 的访问令牌验证是另一种集成职责，不强制所有 API 引用桌面客户端或采用 `UseLocalServer()`。
+Du.Identity 继续拥有账号、密码、角色和客户端登记、令牌签发、身份数据库、签名和加密材料。资源 API 的访问令牌验证由资源服务负责，不因引入客户端库强制改为 `UseLocalServer()`。
 
-PocketTenant 实例权限、DuckLake ResourceGrant 和 Onboarding Saga 继续属于各产品。PocketEngine/PocketBase 租户数据面的认证不因本组件建设而自动迁移。
+PocketTenant 实例权限、DuckLake ResourceGrant 与 Onboarding Saga 留在产品。PocketEngine/PocketBase 租户认证不因本组件建设自动迁移。
 
-PortableLocal 的客户端会话后端可与本组件协同实现；完整解除产品 Keychain 强依赖仍覆盖服务端秘密、私钥、Data Protection 和 TLS。详见[存储设计](../architecture/credential-storage.md)。
+PortableLocal 的服务端工作和 PocketTenant 产品采用可以并行推进，不必等待 Client 各阶段完成。完整解除 Keychain 强依赖涉及初始化秘密、私钥、Data Protection、TLS 和实际会话接入，机器客户端首版不能代替这些结果。详见[存储边界](../architecture/credential-storage.md)。
 
 ## 7. 成功标准
 
-首版成功体现为：公共代码由本仓独立维护，PocketTenant 已真实采用，独立 Host 联调能够运行，并对实际声明的平台和流程提供验证。组件测试通过不自动表示所有产品已采用；文档建立也不表示运行能力已经交付。
+机器客户端首版完成 M1 与 M2：公共组件可独立构建和测试，DuckLake SDK 与 Onboarding 固定并采用公共实现，独立 Host 与真实 API 路径按声明范围验证，消费者适用的正式采用要求得到满足。未验证的平台和路径明确列出。
+
+D1 完成后，才根据 PocketTenant 的真实接入结果扩大桌面与跨产品声明。NuGet、Release 与生产交付分别记录，不由源码接入自动推导。
 
 [文档导航](../README.md) · [首版实施计划](../development/first-implementation-plan.md)

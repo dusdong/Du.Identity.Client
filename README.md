@@ -1,33 +1,39 @@
 # Du.Identity.Client
 
-为 .NET 产品提供可复用的 OAuth 2.0 / OpenID Connect 客户端、桌面登录与会话生命周期能力。
+为 .NET 产品提供可复用的 OAuth 2.0 / OpenID Connect 客户端能力，按机器客户端、交互式登录与桌面会话分阶段建设。
 
-**当前状态：文档基线已建立，客户端实现尚未开始。** 本仓尚未提供可用程序集、NuGet 包或发布版本。文档中的项目、接口与消费路径均为规划，实际实现和采用状态统一记录在[路线图](docs/product/roadmap.md)。
+**当前状态：文档基线已更新，客户端实现尚未开始。** 本仓尚未提供可用程序集、NuGet 包或发布版本。项目、接口和消费路径均为待实施设计，实际状态统一记录在[路线图](docs/product/roadmap.md)。
 
-源码主仓：[dusdong/Du.Identity.Client](https://github.com/dusdong/Du.Identity.Client)。本仓独立维护客户端公共实现；Du.Identity 继续维护身份服务端。两者通过标准协议协作，客户端不访问身份数据库。
+源码主仓：[dusdong/Du.Identity.Client](https://github.com/dusdong/Du.Identity.Client)。公共源码、组件测试和客户端契约归本仓；Du.Identity 继续维护身份服务端，双方通过公开协议协作。
 
 ## 从这里开始
 
 | 你的任务 | 阅读入口 |
 | --- | --- |
-| 了解组件做什么、哪些事情由产品负责 | [定位与范围](docs/product/positioning-and-scope.md) |
+| 了解组件职责与分阶段范围 | [定位与范围](docs/product/positioning-and-scope.md) |
 | 查看当前进度与下一步 | [路线图与状态](docs/product/roadmap.md) |
-| 开始首版实现 | [首版实施计划](docs/development/first-implementation-plan.md) |
-| 理解模块、运行时与依赖方向 | [架构总览](docs/architecture/overview.md) |
-| 接入具体产品 | [PocketTenant](docs/integration/pockettenant.md) · [Identity.Workspace](docs/integration/identity-workspace.md) · [DuckLake](docs/integration/ducklake.md) |
+| 理解为什么改为 DuckLake 优先 | [ADR 0002](docs/decisions/0002-ducklake-first-and-phased-client-scope.md) |
+| 开始机器客户端首版实现 | [首版实施计划](docs/development/first-implementation-plan.md) |
+| 理解模块与依赖方向 | [架构总览](docs/architecture/overview.md) |
+| 接入具体工作区 | [DuckLake](docs/integration/ducklake.md) · [PocketTenant](docs/integration/pockettenant.md) · [Identity.Workspace](docs/integration/identity-workspace.md) |
 | 查阅全部文档与维护规则 | [docs 导航](docs/README.md) · [文档维护约定](docs/maintenance.md) |
 
 ## 首版安排
 
-- 公共源码、组件测试和客户端契约归本仓。
-- 在 **PocketTenant 工作区**联合开发，把本仓作为拟新增的 `components/Du.Identity.Client` 子模块，完成首个真实产品接入。
-- 由 **Du.Identity.Workspace** 提供最小的独立身份 Host 联调，验证客户端可以离开 PocketTenant 使用。
-- **Du.DuckLake.Workspace** 随后提供第二个产品场景，优先采用一条 Client Credentials 路径。
+- **Du.DuckLake.Workspace** 是主实施工作区，DuckLake 是首个产品消费者。公共代码从第一次修改起就写入独立 Client 仓。
+- 先提取并回接 **DuckLake SDK** 的 Client Credentials 机制，再接入 **Onboarding**，验证不同凭据来源、认证方式与 scope 约束。
+- 第一阶段先建立 **`Du.Identity.Client`** 基础项目，交付机器取令牌、有效期、缓存、并发、取消和错误处理。独立构建与独立 Host 消费验证融入这条主线。
+- **PocketTenant** 是后续桌面阶段的主要消费者；`Du.Identity.Client.Desktop` 在该阶段按实际需求建立。
+- **Du.Identity.Workspace** 按需要提供独立身份服务对照与回归。DuckLake 现有独立 Host 能满足验证时，直接复用其环境。
 
-计划先建立 `Du.Identity.Client` 和 `Du.Identity.Client.Desktop` 两个 .NET 项目。首批保留现有 Duende 客户端协议实现；业务用户映射、实例权限、产品 UI 和安装生命周期留在各产品。选择依据见[架构决策](docs/decisions/0001-independent-repository-and-consumption.md)。
+DuckLake SDK 与 Onboarding 是同一产品中的两个调用位置；跨产品采用需在 PocketTenant 或其他产品真实接入后确认。Web 专属扩展按实际共性评估，不设为机器客户端与桌面阶段之间的必经任务。
+
+第一阶段保留 DuckLake 已验证的协议行为，内部协议库选择由实现明确评估。PocketTenant 现有 Duende / OidcClient 使用情况属于后续桌面提取输入。独立仓库决定仍有效，实施顺序与首版范围由 [ADR 0002](docs/decisions/0002-ducklake-first-and-phased-client-scope.md)调整。
 
 ## 与 PortableLocal 的关系
 
-客户端将通过显式存储边界支持会话后端选择。客户端公共化与 PortableLocal 可以协同推进；身份初始化、OIDC 服务端私钥、Data Protection 密钥环和 HTTPS 私钥仍由相应服务与产品负责。不能以 Client 完成代替整个产品解除 Keychain 强依赖。详见[凭据与会话存储](docs/architecture/credential-storage.md)。
+PortableLocal 的服务端设计和 PocketTenant 产品采用可以独立并行推进，不必等待机器客户端、Web 或 Desktop 全部完成。机器客户端首版先明确凭据提供与令牌缓存边界；长期用户会话存储在对应阶段实施。
 
-本轮整理日期：2026-12-01。源码依据与版本边界见[研究索引](docs/references/source-review-20261201.md)。
+身份初始化秘密、OIDC 服务端私钥、Data Protection 密钥环和 HTTPS 私钥仍由相应服务与产品负责。详见[凭据与会话存储](docs/architecture/credential-storage.md)。
+
+维护日期：2026-12-02。历史源码依据与本次修订说明见[研究索引](docs/references/source-review-20261201.md)。

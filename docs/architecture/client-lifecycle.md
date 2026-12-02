@@ -1,21 +1,39 @@
-# 客户端会话生命周期
+# 客户端令牌与会话生命周期
 
 状态：**设计基线，待实现验证**  
-维护日期：2026-12-01
+维护日期：2026-12-02
 
 ## 1. 设计依据与对象边界
 
-本页规定首版提取需要保留的行为，不声明本仓已经实现会话类或存储接口。主要输入是 PocketTenant 现有[协议实现](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentityProtocol.cs)、[会话状态机](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentitySession.cs)和[持久化协议](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/Hosting/PocketTenant.Lifecycle/DesktopSessions/NativeDesktopSessionStore.cs)。这些是提取输入，不是新组件已经通过的证据。
+机器客户端首版为 M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用。其输入为 DuckLake 的[SDK 令牌提供器](https://github.com/dusdong/Du.DuckLake.Client/blob/5050e8576a9e4453d71378ae39e04d32c6f1357a/src/Du.DuckLake.Client/V2/Auth/ClientCredentialsAccessTokenProvider.cs)和[Onboarding 提供器](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/src/Du.DuckLake.Onboarding/Adapters/OAuthClientCredentialsTokenProvider.cs)。本页第 3–8 节保留为 D1 桌面能力与 PocketTenant 跨产品采用的设计，不是 M1/M2 的完成前提。
 
-需要区分三类状态：
+D1 的研究输入为 PocketTenant 现有[协议实现](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentityProtocol.cs)、[会话状态机](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentitySession.cs)和[持久化协议](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/Hosting/PocketTenant.Lifecycle/DesktopSessions/NativeDesktopSessionStore.cs)。当前 M1、M2、D1 均未开始，本仓没有运行时代码、组件测试或实际采用。
 
-- **单次协议操作状态**：一次登录的 state、nonce、PKCE verifier 和回调关联，操作完成或取消后终止。
+需要区分四类状态：
+
+- **机器凭据与令牌缓存**：受控读取 Client Secret，按客户端配置和 scope 申请、缓存访问令牌，不是用户登录会话。
+- **单次交互协议状态**：一次登录的 state、nonce、PKCE verifier 和回调关联，操作完成或取消后终止。
 - **长期客户端会话**：主体、访问令牌、刷新令牌、有效期和恢复所需信息，按明确后端保存。
 - **产品业务状态**：业务用户是否有效、资源权限、当前 profile 和产品 UI，由消费者维护。
 
-用于隔离异步操作的“会话操作代次”也与安装/profile 的资源代次不同。切换、注销或销毁操作实例后，旧操作的结果不得写回新会话。
+D1 用于隔离异步操作的“会话操作代次”与安装/profile 的资源代次不同。切换、注销或销毁操作实例后，旧操作的结果不得写回新会话。
 
-## 2. 登录
+## 2. M1/M2：机器客户端令牌生命周期
+
+先接入 SDK 的 `ClientCredentialsAccessTokenProvider`，再接入 Onboarding。公共机制处理请求、响应、到期和并发；产品保留凭据来源、允许的 scope、客户端认证方式及业务授权。当前两处都是自行编写的 HTTP 请求，内部协议实现由 M1 明确评估，不预设 Duende。
+
+机器客户端行为包括：
+
+- 从产品提供的受控入口取得凭据，按当前客户端配置向可信服务请求令牌。
+- 保留 SDK 的 scope 规范化、到期前重取和并发合并语义；保留 Onboarding 的严格 scope 校验。不同策略不能在合并时被无意放宽。
+- 缓存仅属于明确的服务、客户端身份和授权范围；配置或凭据变化后，旧请求结果不得混入新上下文。
+- 令牌过期后重新执行 Client Credentials 申请，不引入用户 Refresh Token、浏览器或长期登录恢复。
+- 明确处理取消、超时、协议拒绝和无效响应，错误及默认字符串表示不泄露凭据、令牌和原始响应。
+- 获取新令牌不授权公共库自动重放任意业务请求；资源 API 继续执行自己的业务授权。
+
+隔离消费入口连接明确版本的独立 Host，融入 M1/M2 的实际接入；DuckLake 环境满足时无需重复整套 Identity.Workspace 验证。首版出口按 M1 + M2 判断，不要求先通过下面的 D1 桌面场景。
+
+## 3. D1：登录
 
 1. 产品提供可信 Issuer、ClientId、精确回调、scope、隔离上下文和浏览器适配。
 2. 公共客户端取得并检查协议元数据，创建一次性的关联状态，按 Code + S256 PKCE 发起登录。
@@ -26,7 +44,7 @@
 
 桌面 public Client 不持有客户端秘密。Web confidential 和机器客户端使用各自受控凭据入口，不能通过一个隐含模式将秘密交给桌面应用。身份结果、凭据和原始协议响应不进入普通日志或 UI 调试输出。
 
-## 3. 浏览器与回调生命周期
+## 4. D1：浏览器与回调生命周期
 
 桌面模块可以复用现有 Kestrel loopback 机制，但监听器、取消源和浏览器操作必须有明确的宿主生命周期。接收器只处理本次允许的路径和有限请求，拒绝错误关联、重复回调以及非预期响应形式。监听失败不能显示为登录成功。
 
@@ -34,9 +52,9 @@ loopback 的本机 HTTP 回调与身份服务的 HTTPS Issuer 是不同用途。
 
 正常完成、取消、超时、窗口关闭和应用退出都应释放对应监听资源。可恢复的产品会话与一次登录监听器分别处理；关闭监听器不能被解释为远端退出成功。
 
-## 4. 刷新与并发
+## 5. D1：刷新与并发
 
-刷新以当前会话和隔离上下文为边界。同一会话需要协调并发请求，避免多个调用方同时消费可轮换的刷新令牌。首版保留现有串行刷新及持久化协调语义，具体公开类型由实现阶段确定。
+刷新以当前会话和隔离上下文为边界。同一会话需要协调并发请求，避免多个调用方同时消费可轮换的刷新令牌。D1 提取保留现有串行刷新及持久化协调语义，具体公开类型由该阶段确定。
 
 刷新过程须满足：
 
@@ -48,7 +66,7 @@ loopback 的本机 HTTP 回调与身份服务的 HTTPS Issuer 是不同用途。
 
 机器 Client Credentials 的到期续用是重新申请访问令牌，不与用户 Refresh Token 会话混为一体。缓存只能在明确的客户端配置和授权范围内共享。产品 API 调用也不能因获取新令牌而被公共库不加区分地自动重放。
 
-## 5. 重启恢复
+## 6. D1：重启恢复
 
 恢复从显式存储后端读取候选会话，并检查产品/安装隔离、profile、Issuer、ClientId、Subject 和期限。不同上下文之间不得仅凭相同邮箱或文件名恢复。
 
@@ -56,15 +74,15 @@ loopback 的本机 HTTP 回调与身份服务的 HTTPS Issuer 是不同用途。
 
 缺失根密钥、存储损坏、撤销标记、上下文不匹配和无法确认的持久化状态必须给出明确结果。普通恢复不得自动创建新根密钥、初始化身份服务、重建账号或猜测另一个 profile。[存储契约](credential-storage.md)
 
-## 6. 注销、关闭与迟到结果
+## 7. D1：注销、关闭与迟到结果
 
 注销首先使本机当前会话不可用并隔离旧异步操作；随后按明确顺序持久化注销状态和清理会话材料，再处理适用的远端退出。清理和远端退出分别报告结果，远端失败不得恢复本机授权态。
 
-如果持久化注销失败，必须报告未完成的部分，不能同时承诺“下次启动绝不会恢复”。实现应提供可验证的失败关闭处理，使未确认状态不会静默当作有效会话。现有撤销标记、分片清理及操作代次机制是首版提取的重要输入。
+如果持久化注销失败，必须报告未完成的部分，不能同时承诺“下次启动绝不会恢复”。实现应提供可验证的失败关闭处理，使未确认状态不会静默当作有效会话。现有撤销标记、分片清理及操作代次机制是 D1 提取的重要输入。
 
 正常关闭应用可以按产品合同保留恢复材料，但须停止当前操作和监听资源。显式注销与正常关闭具有不同含义。本地注销也不等于撤销所有设备、所有客户端或所有已签发访问令牌；远端会话与令牌失效仍遵循服务端契约。
 
-## 7. 必须保留的行为检查
+## 8. D1：必须保留的行为检查
 
 | 场景 | 可观察结果 |
 | --- | --- |
@@ -76,4 +94,4 @@ loopback 的本机 HTTP 回调与身份服务的 HTTPS Issuer 是不同用途。
 | 注销后重启 | 已完成的注销状态不能恢复为授权会话 |
 | 回调取消、超时或进程退出 | 释放对应监听，不遗留可接受旧响应的入口 |
 
-三平台原生接入与测试证据按[验收标准](../quality/acceptance.md)登记。本文不替代产品 API 每次访问的业务授权，也不据现有原型结果宣告新 Client 通过。实现顺序见[路线图](../product/roadmap.md)，产品接入见[PocketTenant 指南](../integration/pockettenant.md)。
+上表用于 D1 的三平台原生桌面接入；M1/M2 按机器客户端范围验证，详见[验收标准](../quality/acceptance.md)。本文不替代产品 API 每次访问的业务授权，也不据现有原型结果宣告新 Client 通过。实现顺序见[路线图](../product/roadmap.md)与[ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)，桌面接入见[PocketTenant 指南](../integration/pockettenant.md)。

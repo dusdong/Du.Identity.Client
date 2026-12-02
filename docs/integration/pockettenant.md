@@ -1,8 +1,10 @@
-# PocketTenant 首个产品接入
+# PocketTenant 后续桌面与跨产品接入
 
-> 状态：设计基线，待接入。维护日期：2026-12-01。
+> 状态：D1 设计基线，待实现与接入；本轮未运行代码测试。维护日期：2026-12-02。
 
-PocketTenant 是 Du.Identity.Client 第一版的主实施工作区和首个真实消费者。公共实现从第一天直接写入独立 Client 仓库；PocketTenant 负责装配、业务准入和实际产品流程。本文中的新增子模块与项目均为计划，尚未构成已完成的采用。
+PocketTenant 是后续 D1 桌面能力的主要源码来源和跨产品采用对象。机器客户端首版先在 DuckLake 完成 M1/M2；D1 再从 PocketTenant 提取交互登录、浏览器和会话机制。公共实现仍归独立 Client 仓库，PocketTenant 负责装配、业务准入和实际产品流程。[阶段调整决策](../decisions/0002-ducklake-first-and-phased-client-scope.md)
+
+本页完整保留桌面提取地图。新增子模块、项目和产品采用均未实施；Web 相关入口用于后续按需评估，不作为机器客户端首版与桌面接入之间的强制阶段。
 
 ## 1. 已核对的输入
 
@@ -26,16 +28,16 @@ PocketTenant 是 Du.Identity.Client 第一版的主实施工作区和首个真�
 
 不能原样搬走整个协议类。当前桌面和 Web 代码都在协议成功之后查询 PocketTenant 业务用户；抽取后，登录、刷新和恢复仍须经过产品的业务准入，才能进入可用会话状态。
 
-## 3. 拟议接入方式
+## 3. D1 拟议接入方式
 
 1. 在 PocketTenant 工作区新增 `components/Du.Identity.Client` 子模块，远端为本独立仓库。
-2. 公共源码写入 Client 子仓；首批引用计划中的 `Du.Identity.Client` 与 `Du.Identity.Client.Desktop` 项目。
+2. 在 M1/M2 建立的 Client 基础上，按 D1 实际需要新增 `Du.Identity.Client.Desktop`，公共源码写入 Client 子仓；M1/M2 不提前创建空桌面项目。
 3. PocketTenant 通过薄适配层提供 Issuer、ClientId、scope、精确回调、隔离上下文、存储后端和业务准入。
 4. 公共实现提交并远端可达后，父仓用 gitlink 固定实际采用版本，记录本轮 Client 与服务端的组合。
 
-公共客户端不得引用 PocketTenant SDK、Avalonia、产品路径或身份服务端 Core。首批保留现用 Duende 协议实现，避免同时改变提取边界和协议引擎。Web 首次登录仍可由 ASP.NET Core OIDC 处理器负责；优先复用已确认的请求和校验逻辑。[当前依赖](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/src/Directory.Packages.props)
+公共客户端不得引用 PocketTenant SDK、Avalonia、产品路径或身份服务端 Core。D1 提取桌面协议时，优先保留 PocketTenant 现用 Duende 实现，避免同时改变提取边界和协议引擎；这一选择不描述 DuckLake 的手写 HTTP 基线。Web 首次登录可继续由 ASP.NET Core OIDC 处理器负责，相关公共化单独按需求安排。[已核对的 PocketTenant 依赖](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/src/Directory.Packages.props)
 
-## 4. 接入验证
+## 4. D1 接入验证
 
 产品主流程为：登录、调用业务 API、刷新、退出应用、重启恢复、注销、再次启动不恢复。定向验证同时覆盖错误回调、取消、超时、并发刷新、切换 profile 和注销后的迟到响应。
 
@@ -49,10 +51,12 @@ PocketTenant 是 Du.Identity.Client 第一版的主实施工作区和首个真�
 
 验证沿用已有有效行为测试，并补充抽取边界。公共组件通过与 PocketTenant 实际采用通过分别记录；不因本次提取重写历史候选的结论。
 
-首版最小实现出口还包括 Client 仓库独立构建与测试，以及一条独立身份 Host 对照场景。DuckLake 的第二产品采用紧接着推进，不作为这条桌面闭环的前置条件；完成之前不能宣称公共组件已经跨产品采用。
+Client 独立构建与组件测试继续适用；独立 Host 对照按 D1 新增的交互行为补充受影响场景。M1/M2 的 DuckLake SDK 与 Onboarding 属于同一产品，D1 完成 PocketTenant 实际采用后才形成跨产品采用证据。机器客户端首版无需等待本阶段全部桌面流程完成。
 
 ## 5. 与 PortableLocal 的衔接
 
 存储后端由产品显式选择，公共会话机制不在内部隐式强制 Keychain。PortableLocal 接入需覆盖完整的保存、恢复、注销和隔离行为；客户端通过并不代表服务端初始化秘密、OIDC 私钥、Data Protection 或 HTTPS 私钥已完成改造。
+
+PocketTenant 主计划中的 PortableLocal 产品合同和实现可以独立并行，不必等待 M1/M2 或全部 D1 公共化完成。后续提取应以产品已选定的存储合同为输入，避免重复实现或重新引入隐式原生后端依赖。
 
 下一步见[首版实施计划](../development/first-implementation-plan.md)与[验收范围](../quality/acceptance.md)。公共边界见[架构总览](../architecture/overview.md)，阶段状态只在[路线图](../product/roadmap.md)维护，固定来源见[源码阅读记录](../references/source-review-20261201.md)。

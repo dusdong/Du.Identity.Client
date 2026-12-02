@@ -1,82 +1,82 @@
 # 客户端架构与职责边界
 
 状态：**设计基线，待实现验证**  
-维护日期：2026-12-01
+维护日期：2026-12-02
 
 ## 1. 目标与源码归属
 
-Du.Identity.Client 负责可复用的身份消费能力：连接身份服务、完成客户端协议、管理客户端会话，并向产品提供清晰的接入边界。公共源码、组件测试和客户端契约由本仓唯一维护。PocketTenant 是首版实施主工作区和首个真实消费者；Du.Identity.Workspace 提供独立身份 Host 联调；DuckLake 提供第二个产品场景。
+Du.Identity.Client 负责可复用的身份消费能力。公共源码、组件测试和客户端契约由本仓唯一维护。**Du.DuckLake.Workspace 是主实施工作区，DuckLake 是首个产品消费者**：先提取 SDK 的 Client Credentials 公共机制，再接入 Onboarding。PocketTenant 的桌面能力和跨产品采用安排在后续 D1。
 
-“在 PocketTenant 工作区实施”表示联合修改 Client 子仓与产品适配，不表示先把公共代码写进 PocketTenant 私有目录。各产品固定采用本仓的具体提交；增加 submodule 不会使所有消费者自动采用新实现。
+“在 DuckLake 工作区实施”表示联合修改 Client 子仓与产品适配，公共代码直接写在本仓。各产品固定采用本仓的具体提交；增加 submodule 不会使所有消费者自动采用新实现。独立 Host 与隔离消费入口的验证融入实际接入；DuckLake 环境已经满足时，无需再重复整套 Du.Identity.Workspace 验证。
 
-本页描述计划结构。下列项目尚未创建，当前文档不构成可引用的 API、已发布包或产品采用证明。总体安排见[路线图](../product/roadmap.md)。
+本轮仅更新 D0 文档基线；M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用、D1 桌面能力与 PocketTenant 跨产品采用均未开始。首版出口为 M1 + M2。尚无运行时代码、组件测试或实际采用；阶段安排见[路线图](../product/roadmap.md)和[ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)。
 
 ## 2. 已核对的实现基础
 
 | 层次 | 已存在的职责 | 对首版的启示 |
 | --- | --- | --- |
 | Du.Identity 服务端 | 组合 ASP.NET Core Identity 与 OpenIddict，提供账号、协议端点、管理和服务端生命周期 | Client 通过公开协议消费，不访问身份数据库 |
-| PocketTenant 桌面 | OIDC 登录、刷新、退出、浏览器回调、会话恢复和产品业务准入 | 从实际行为提取，保留产品判断 |
-| PocketTenant Web.Admin | ASP.NET Core OIDC 初始登录，IdentityModel 协议刷新和业务用户投影 | 共享协议共性，保留 Web 宿主及产品投影 |
-| DuckLake 客户端 | 独立服务消费、Client Credentials 请求、缓存和凭据读取 | 检验公共接口是否包含 PocketTenant 假设 |
+| DuckLake SDK | 自行通过 HTTP 请求 Client Credentials，包含缓存和并发协调 | M1 首个提取输入和实际接入 |
+| DuckLake Onboarding | 受控凭据读取、严格 scope 约束及另一套 HTTP 请求 | M2 第二条机器客户端路径，保留产品策略 |
+| PocketTenant 桌面 | OIDC 登录、刷新、退出、浏览器回调、会话恢复和产品业务准入 | D1 从实际行为提取，保留产品判断 |
+| PocketTenant Web.Admin | ASP.NET Core OIDC 初始登录，IdentityModel 协议刷新和业务用户投影 | 后续按真实共性评估，不作为机器首版前置条件 |
 
-主要依据为 PocketTenant 的[桌面协议实现](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentityProtocol.cs)、[Web 刷新实现](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/src/PocketTenant.Web.Admin/Infrastructure/Auth/WebIdentityProtocolClient.cs)，以及 Du.Identity 的[运行时注册](https://github.com/dusdong/Du.Identity/blob/bad807fe8abd4f9cca8b6c7e69f6bacfca85956c/src/Du.Identity.Core/ServiceCollectionExtensions.cs)。固定来源与版本解释见[源码研究记录](../references/source-review-20261201.md)。
+首版输入为 DuckLake 的[SDK 令牌提供器](https://github.com/dusdong/Du.DuckLake.Client/blob/5050e8576a9e4453d71378ae39e04d32c6f1357a/src/Du.DuckLake.Client/V2/Auth/ClientCredentialsAccessTokenProvider.cs)与[Onboarding 提供器](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/src/Du.DuckLake.Onboarding/Adapters/OAuthClientCredentialsTokenProvider.cs)。PocketTenant 的[桌面协议](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentityProtocol.cs)和[Web 刷新](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/src/PocketTenant.Web.Admin/Infrastructure/Auth/WebIdentityProtocolClient.cs)保留为后续研究输入。固定来源与版本解释见[源码研究记录](../references/source-review-20261201.md)。
 
 ## 3. 首批项目与依赖方向
 
 | 拟建项目 | 首批职责 | 依赖约束 |
 | --- | --- | --- |
-| `Du.Identity.Client` | 公共选项、协议结果、错误、令牌请求、刷新协调、会话机制与存储接口 | 不引用产品 SDK、UI、服务端 Core、EF Core 或 SQLite |
-| `Du.Identity.Client.Desktop` | 系统浏览器、loopback 接收和桌面生命周期适配 | 引用 Client；桌面监听所需依赖留在本项目 |
+| `Du.Identity.Client` | M1/M2 的公共选项、凭据接入、Client Credentials 请求、缓存、并发协调和错误处理 | 不引用产品 SDK、UI、服务端 Core、EF Core 或 SQLite |
 
-以下为拟议的程序集依赖方向，箭头表示“引用”，不表示 HTTP 请求顺序。
+首版仅建立基础 Client 项目。`Du.Identity.Client.Desktop` 在 D1 的真实需求明确后建立；浏览器、loopback 和长期用户会话不进入机器客户端首版范围。Web 集成按后续实际共性评估，不设置必须先完成的中间阶段。
+
+以下为拟议的代码依赖方向，不表示 HTTP 请求顺序。末端是内部协议实现选择，不预设一个新的独立程序集。
 
 ```mermaid
 flowchart TB
-    P["PocketTenant 桌面适配"] --> D["Du.Identity.Client.Desktop"]
-    W["Web 产品适配"] --> C["Du.Identity.Client"]
-    M["机器客户端适配"] --> C
-    D --> C
-    C --> L["现有 OIDC / OAuth 客户端库"]
+    S["DuckLake SDK 适配"] --> C["Du.Identity.Client"]
+    O["DuckLake Onboarding 适配"] --> C
+    C --> L["内部协议请求实现（待选择）"]
 ```
 
-首版保留现有 Duende 协议实现；公共 API 使用本组件自己的必要类型，避免向产品暴露供应商专有请求和结果对象。该封装仍会分发相应依赖，不能描述为已经移除 Duende。以后评估 OpenIddict.Client 时，单独验证宿主、回调和状态处理变化，不同时维护两套协议后端。
+DuckLake 的上述输入是自行编写的 HTTP 协议请求，并未使用 Duende。M1 应结合实际行为明确选择保留合适的 HTTP 实现或采用成熟协议库，记录选择依据；不把 PocketTenant 的 Duende 依赖预设为机器首版方案。公共 API 使用必要的自有类型，不暴露供应商专有结果。D1 再评估 OidcClient 等桌面实现，不为本次提取同时建设多套协议后端。
 
 现有 `Du.Identity.Core` 带有账号存储、EF Core、SQLite 和服务端协议依赖，不能作为客户端轻量契约层。[服务端 Core 项目](https://github.com/dusdong/Du.Identity/blob/bad807fe8abd4f9cca8b6c7e69f6bacfca85956c/src/Du.Identity.Core/Du.Identity.Core.csproj)
 
 ## 4. 公共机制与产品策略
 
-| 公共组件维护 | 产品显式提供或保留 |
-| --- | --- |
-| Discovery、协议端点约束、PKCE、state、nonce 和协议结果处理 | Issuer、ClientId、回调、允许的 scope 与端点策略 |
-| 刷新、到期、会话恢复、注销及迟到结果隔离 | 登录、刷新、恢复后的业务准入判断 |
-| 浏览器回调接收、取消、超时和监听释放 | 产品窗口、导航、提示文案、运行资源所有权 |
-| 会话存储协议与后端接入边界 | 安装/profile 隔离上下文、路径和选定存储模式 |
-| 机器取令牌、有限缓存和并发协调 | 受控凭据来源、允许的 scope、客户端认证方式 |
-| 身份错误分类与脱敏事件 | 产品日志输出、业务审计及用户表达 |
+| 适用阶段 | 公共组件维护 | 产品显式提供或保留 |
+| --- | --- | --- |
+| M1/M2 | 机器取令牌、有效期、有限缓存和并发协调 | 受控凭据来源、允许的 scope、客户端认证方式 |
+| M1/M2，后续复用 | 协议配置约束、错误分类与脱敏事件 | 可信服务地址、产品日志输出和业务审计 |
+| D1 | Discovery、PKCE、state、nonce 和协议结果处理 | Issuer、ClientId、回调与允许的 scope |
+| D1 | 用户会话刷新、恢复、注销及迟到结果隔离 | 登录、刷新、恢复后的业务准入判断 |
+| D1 | 浏览器回调、取消、超时和监听释放 | 产品窗口、导航、文案和运行资源所有权 |
+| D1 | 长期会话存储协议与后端接入 | 安装/profile 隔离上下文、路径和存储模式 |
 
 PocketTenant 的实例权限、DuckLake 的资源授权和 Onboarding Saga 均留在对应产品。共享代码也不意味着共享账户库、服务实例、Issuer 或跨产品会话。普通协议消费者仍可使用其他语言和标准客户端；本仓提供可选的 .NET 公共实现。
 
-现有桌面协议类调用 `PocketTenant.Admin.Sdk` 检查业务用户。提取时保留这一产品步骤，由产品适配层在协议成功后执行；公共库不得反向引用该 SDK。详细接线见[PocketTenant 接入](../integration/pockettenant.md)。
+现有桌面协议类调用 `PocketTenant.Admin.Sdk` 检查业务用户。D1 提取时保留这一产品步骤，由产品适配层在协议成功后执行；公共库不得反向引用该 SDK。详细接线见[PocketTenant 接入](../integration/pockettenant.md)。
 
 ## 5. API 验证与客户端 SDK 的区别
 
 资源 API 验证访问令牌，与客户端申请令牌是两个职责。PocketTenant 当前在内嵌宿主中调用 `OpenIddictValidationService`，随后执行控制面约束；DuckLake 使用独立身份服务和 JWT/OIDC 元数据验证。不能把 `UseLocalServer()` 变成所有消费者的要求。
 
-首版保留产品的薄验证适配，提取确有重复的策略。以后若独立 API 需要共同验证模块，可建立轻量的 ASP.NET Core 验证项目；它不应使桌面 SDK 引入身份服务端。Web 专属 Cookie/票据集成也在实际共性稳定后再拆项目，不预先建立空模块。
+首版不提取各产品整套认证和资源 API 验证。以后若独立 API 需要共同验证模块，可按实际共性建立轻量项目；它不应使客户端引入身份服务端。Web 专属 Cookie/票据集成也在实际共性稳定后评估。
 
 ## 6. 独立消费合同
 
-客户端的普通启动和登录不读取 Git 状态、不执行身份服务初始化，也不要求调用方提供服务端源码目录。来源版本属于构建与采用信息，运行时需要的是协议配置和经过授权的凭据。库内不保存某个产品的固定端口、角色集合、首页地址或业务数据库标识。
+客户端的普通运行不读取 Git 状态、不执行身份服务初始化，也不要求调用方提供服务端源码目录。来源版本属于构建与采用信息，运行时需要的是协议配置和经过授权的凭据。库内不保存某个产品的固定端口、角色集合、首页地址或业务数据库标识。
 
-公开配置按一次有效上下文使用；修改 Issuer、ClientId、profile 或隔离标识时，应由产品明确切换会话，不能让正在刷新的操作无声采用另一套配置。HTTP 资源、浏览器适配、时钟和存储的创建与释放责任需要在实现时写清楚，避免公共库重复创建宿主已拥有的常驻资源。
+公开配置按明确的客户端上下文使用；机器令牌缓存不得跨越不同服务、客户端身份或授权范围。配置或凭据发生变化时，旧请求不能无声写入新上下文。HTTP 资源和时钟的创建与释放责任需写清楚；D1 再落实浏览器、profile 切换和持久会话的对应责任。
 
-对外结果应能区分协议拒绝、取消、超时、持久化失败和产品拒绝，且不把原始令牌、服务端响应体或凭据写入默认字符串表示。产品可以据此给出自己的操作提示。日志脱敏不能依赖消费者记得逐处隐藏敏感字段。
+M1/M2 的结果应能区分协议拒绝、取消、超时和凭据读取失败；D1 再处理长期会话持久化失败及产品业务准入拒绝。原始令牌、服务端响应体和凭据不写入默认字符串表示。产品据此给出操作提示，日志脱敏不依赖消费者逐处隐藏敏感字段。
 
-组件测试和最小消费样例归本仓，可以连接明确指定的测试服务；真实服务组合仍由现有 Workspace 提供。首个独立 Host 场景用于发现组件的产品耦合，不能替代 PocketTenant 安装包中的浏览器和会话验收。后续 DuckLake 采用时，优先验证一个真实 Client Credentials 入口，再扩展其他能力。
+组件测试和最小消费样例归本仓，真实服务组合由现有 Workspace 提供。隔离消费入口连接明确版本的独立 Host，融入 M1/M2 用于发现产品耦合；DuckLake 环境满足时不重复整套 Identity.Workspace 验证，也不另设强制中间门。D1 的 PocketTenant 浏览器和会话行为仍按实际采用验证。
 
 ## 7. 存储、平台与完成判断
 
-协议操作、长期会话和存储后端分别建模。Native 与 PortableLocal 由产品显式装配，Client 不在内部根据操作系统强制选择 Keychain。服务端初始化秘密、签名与加密私钥、Data Protection 和 HTTPS 材料仍由服务端及宿主管理，详见[凭据存储](credential-storage.md)。
+机器凭据提供与令牌缓存、单次交互协议状态、长期用户会话分别建模。基础 Client 不强制 Keychain；D1 的 Native 与 PortableLocal 后端由产品显式装配。PortableLocal 的服务端和 PocketTenant 采用可以独立并行，不等待机器、Web、桌面能力全部完成。服务端初始化秘密、签名与加密私钥、Data Protection 和 HTTPS 材料仍由服务端及宿主管理，详见[凭据存储](credential-storage.md)。
 
-目标是 macOS、Windows、Linux 原生运行。组件测试应可独立执行；桌面接入需要真实浏览器和本机回调验证，不以 Docker、Kubernetes 或虚拟机作为部署前提。组件、独立 Host 联调、产品采用分别记录，不能用其中一项替代另一项。[会话生命周期](client-lifecycle.md)与[验收标准](../quality/acceptance.md)给出首版需要保留的行为。
+目标是 macOS、Windows、Linux 原生运行，不以 Docker、Kubernetes 或虚拟机作为部署前提。M1/M2 验证实际机器客户端范围；D1 才验证真实浏览器、回调与长期会话。[客户端生命周期](client-lifecycle.md)与[验收标准](../quality/acceptance.md)按阶段定义行为，当前均无实现或通过记录。
