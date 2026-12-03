@@ -59,6 +59,81 @@ public sealed class PostBodyTokenTests
 
         Assert.AreEqual(expected, token.ExpiresInSeconds);
         Assert.AreEqual(" token-bytes ", token.Value);
+        Assert.AreEqual("Bearer", token.TokenType);
+        Assert.IsNull(token.Scope);
+        Assert.IsTrue(token.HasRefreshToken);
+    }
+
+    [TestMethod]
+    [DataRow("", false, DisplayName = "缺失 refresh_token")]
+    [DataRow(",\"refresh_token\":null", true, DisplayName = "空值 refresh_token")]
+    [DataRow(",\"refresh_token\":\"\"", true, DisplayName = "空字符串 refresh_token")]
+    [DataRow(",\"refresh_token\":{}", true, DisplayName = "对象 refresh_token")]
+    public async Task Post_body_returns_raw_scope_and_reports_refresh_field_presence(string refresh, bool present)
+    {
+        using var client = new HttpClient(new Handler((_, _) =>
+            Task.FromResult(Response($$"""{"access_token":"sample","token_type":"bEaReR","scope":"z a z"{{refresh}}}"""))));
+
+        var token = await RequestAsync(client);
+
+        Assert.AreEqual("bEaReR", token.TokenType);
+        Assert.AreEqual("z a z", token.Scope);
+        Assert.AreEqual(present, token.HasRefreshToken);
+    }
+
+    [TestMethod]
+    [DataRow(1)]
+    [DataRow(80_001)]
+    public async Task Post_body_reads_at_most_one_byte_beyond_limit_without_content_length(int extraBytes)
+    {
+        const string prefix = """{"access_token":"sample","extension":""" + "\"";
+        const string suffix = "\"}";
+        var body = prefix + new string('a', 65_536 - prefix.Length - suffix.Length) + suffix;
+        using var accepted = new ChunkedBody(body);
+        using var rejected = new ChunkedBody(body + new string(' ', extraBytes));
+        var requests = 0;
+        using var client = new HttpClient(new Handler((_, _) => Task.FromResult(
+            new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(requests++ == 0 ? accepted : rejected) })));
+
+        Assert.AreEqual("sample", (await RequestAsync(client)).Value);
+        Assert.AreEqual(65_536, accepted.BytesRead);
+        Assert.IsFalse(accepted.CanRead);
+
+        var error = await Assert.ThrowsExactlyAsync<MachineAuthenticationException>(() => RequestAsync(client));
+        Assert.AreEqual(HttpStatusCode.OK, error.StatusCode);
+        Assert.AreEqual(65_537, rejected.BytesRead);
+        Assert.IsFalse(rejected.CanRead);
+        AssertRedacted(error);
+    }
+
+    [TestMethod]
+    public async Task Post_body_expected_status_is_checked_before_reading_even_for_another_2xx()
+    {
+        using var body = new UnreadableContent();
+        using var client = new HttpClient(new Handler((_, _) => Task.FromResult(
+            new HttpResponseMessage(HttpStatusCode.Created) { Content = body })));
+
+        var error = await Assert.ThrowsExactlyAsync<MachineAuthenticationException>(() =>
+            MachineTokenClient.RequestWithPostBodyAsync(client, Endpoint, "example", DiagnosticMarker, [],
+                CancellationToken.None, HttpStatusCode.OK));
+
+        Assert.AreEqual(HttpStatusCode.Created, error.StatusCode);
+        Assert.IsFalse(body.Read);
+        Assert.IsTrue(body.Disposed);
+        AssertRedacted(error);
+    }
+
+    [TestMethod]
+    public async Task Post_body_accepts_other_success_status_when_call_site_does_not_require_one()
+    {
+        using var client = new HttpClient(new Handler((_, _) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.Created) { Content = new StringContent("""{"access_token":"sample"}""") })));
+
+        var token = await RequestAsync(client);
+
+        Assert.AreEqual("sample", token.Value);
+        Assert.IsNull(token.TokenType);
+        Assert.IsFalse(token.HasRefreshToken);
     }
 
     [TestMethod]
@@ -73,6 +148,15 @@ public sealed class PostBodyTokenTests
     [DataRow("{\"access_token\":\"synthetic-diagnostic-marker\",\"expires_in\":\"30\"}", DisplayName = "字符串 expires_in")]
     [DataRow("{\"access_token\":\"synthetic-diagnostic-marker\",\"expires_in\":30.5}", DisplayName = "小数 expires_in")]
     [DataRow("{\"access_token\":\"synthetic-diagnostic-marker\",\"expires_in\":2147483648}", DisplayName = "越界 expires_in")]
+    [DataRow("""{"access_token":"synthetic-diagnostic-marker","access_token":"other"}""", DisplayName = "重复 access_token")]
+    [DataRow("""{"access_token":"synthetic-diagnostic-marker","sc\u006Fpe":"","scope":"read"}""", DisplayName = "转义字段名重复")]
+    [DataRow("""{"access_token":"synthetic-diagnostic-marker","extension":1,"extension":2}""", DisplayName = "重复扩展字段")]
+    [DataRow("""{"access_token":"synthetic-diagnostic-marker","refresh_token":null,"refresh_token":""}""", DisplayName = "重复 refresh_token")]
+    [DataRow("""{"access_token":"synthetic-diagnostic-marker","token_type":null}""", DisplayName = "空值 token_type")]
+    [DataRow("""{"access_token":"synthetic-diagnostic-marker","token_type":123}""", DisplayName = "非字符串 token_type")]
+    [DataRow("""{"access_token":"synthetic-diagnostic-marker","scope":null}""", DisplayName = "空值 scope")]
+    [DataRow("""{"access_token":"synthetic-diagnostic-marker","scope":["read"]}""", DisplayName = "非字符串 scope")]
+    [DataRow("""{"access_token":"sample","scope":"synthetic-diagnostic-marker\uD800"}""", DisplayName = "无效 Unicode scope")]
     public async Task Post_body_rejects_invalid_success_response_without_leaking_payload(string body)
     {
         using var client = new HttpClient(new Handler((_, _) => Task.FromResult(Response(body))));
@@ -221,6 +305,19 @@ public sealed class PostBodyTokenTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             send(request, cancellationToken);
+    }
+
+    private sealed class ChunkedBody(string body) : MemoryStream(System.Text.Encoding.ASCII.GetBytes(body))
+    {
+        public override bool CanSeek => false;
+        public int BytesRead { get; private set; }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            var read = await base.ReadAsync(buffer[..Math.Min(buffer.Length, 127)], cancellationToken);
+            BytesRead += read;
+            return read;
+        }
     }
 
     private sealed class UnreadableContent : HttpContent

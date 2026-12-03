@@ -36,46 +36,45 @@ var response = await MachineTokenClient.RequestWithPostBodyAsync(
     httpClient, tokenEndpoint, clientId, currentClientSecret, configuredScopes, cancellationToken);
 ```
 
-传入配置为禁用自动重定向且没有默认 Authorization 的 HttpClient，由宿主负责传输、凭据来源、scope 集合校验和客户端释放。每次调用都会以 `client_secret_post` 请求令牌，保留传入的 scope 顺序，不缓存或合并调用。结果的 `Value` 是原始令牌，`ExpiresInSeconds` 保留响应中的整型秒数，缺失时为 `null`。由消费方决定如何使用这些秒数。缺失或空白令牌、无效有效期、端点拒绝、网络失败和超时均使用脱敏的 `MachineAuthenticationException`。HTTP 拒绝仅报告状态码。调用方取消继续传播取消语义。
+每次调用使用调用方提供的凭据，以 `client_secret_post` 提交并保留 scope 顺序。调用方提供禁用自动重定向且没有默认 Authorization 的 HttpClient，负责传输、凭据来源、scope 准入和客户端释放。调用之间没有缓存或并发合并。
 
-当端点约定使用 `client_secret_post` 且调用方需要按次传入凭据时，使用此静态入口。DuckLake Onboarding 在一次命令运行中为两个管理面各创建一个 Provider，每次取令牌时读取该管理面的凭据。Identity Admin 校验由 `identity.admin.clients.read` 和 `identity.admin.clients.write` 组成的一个固定集合，DuckLake Provisioner 校验由 `ducklake.provision` 组成的一个固定集合。公共样例的 `--post-body` 模式也只调用此入口一次。
+从 `0.1.0-preview.4` 开始，PostBody 只读取最多 65,537 字节；成功正文最大为 65,536 字节，顶层字段必须唯一。访问令牌 `Value` 保持原样，`ExpiresInSeconds` 保留原始整数，缺失时为 `null`。可选 `TokenType` 和 `Scope` 存在时必须为字符串。只通过 `HasRefreshToken` 报告 `refresh_token` 字段是否存在，字段值不返回。DuckLake 按原规则使用可选秒数；PocketTenant 另外校验令牌、Bearer、scope、正有效期和 refresh_token 字段缺失。
 
-如需限制收到响应头之后的读取时间，为整个调用设置带截止时间的取消令牌。
+普通 PostBody 重载接收成功 HTTP 状态；PocketTenant 使用传入 `HttpStatusCode.OK` 的重载，在读取正文前拒绝其他状态。解析、HTTP 拒绝、网络和超时错误均使用脱敏的 `MachineAuthenticationException`。HTTP 拒绝只报告状态，调用方取消保留取消语义。Basic 缓存入口继续采用原有效期和认证规则。
 
-## 独立验证
+PocketTenant 候选 B 的两份已验收开发包从本仓固定提交的普通 Git 归档重建。归档内的机器包 README 保留最初打包的字节。针对这两份开发包，程序集和 NuGet 内嵌的源码元数据继续使用原打包基线 `6f66088797ae2a06335424b8bcb178a10a849c50`。实际冻结的源码提交与打包基线分别由产品来源记录登记。
 
-### 本地源码开发
+调用前将 `client_root` 指向解开的归档，将 `candidate` 指向新建的仓外私有绝对目录。机器包用 .NET SDK 10.0.404，桌面包用 .NET SDK 10.0.401。可通过各自的 `global.json` 确定命令执行目录的 SDK。检查 `dotnet --version` 后运行相应的打包命令。
 
-从独立仓根构建或运行组件测试。本地 pack 可检查当前源码的产物和版本布局，输出放在独立的开发包目录。
+```bash
+base=6f66088797ae2a06335424b8bcb178a10a849c50
+machine=Du.Identity.Client.0.1.0-preview.4.nupkg
+desktop=Du.Identity.Client.Desktop.0.1.0-preview.2.nupkg
+mkdir "$candidate/feed"
 
-```sh
-dotnet test Du.Identity.Client.slnx -c Release
-dotnet pack src/Du.Identity.Client -c Release -o artifacts/dev-feed
+# SDK 10.0.404
+dotnet pack "$client_root/src/Du.Identity.Client/Du.Identity.Client.csproj" -c Release \
+  -p:UseArtifactsOutput=true "-p:ArtifactsPath=$candidate/machine" \
+  -p:ContinuousIntegrationBuild=true \
+  "-p:CustomBeforeMicrosoftCommonTargets=$client_root/eng/PackArchive.targets" \
+  "-p:ArchiveRoot=$client_root" "-p:SourceRevisionId=$base" "-p:RepositoryCommit=$base" \
+  "-p:PathMap=$client_root=/_/source%2C$candidate/machine=/_/build" -o "$candidate/machine-raw"
+
+# SDK 10.0.401
+dotnet pack "$client_root/src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj" -c Release \
+  -warnaserror -p:UseArtifactsOutput=true "-p:ArtifactsPath=$candidate/desktop" \
+  "-p:CustomBeforeMicrosoftCommonTargets=$client_root/eng/PackArchive.targets" \
+  "-p:ArchiveRoot=$client_root" "-p:SourceRevisionId=$base" "-p:RepositoryCommit=$base" \
+  "-p:PathMap=$candidate/desktop=/_/build" -o "$candidate/desktop-raw"
+
+python3 -B "$client_root/eng/normalize-desktop-package.py" --package-id Du.Identity.Client \
+  "$candidate/machine-raw/$machine" "$candidate/feed/$machine"
+python3 -B "$client_root/eng/normalize-desktop-package.py" \
+  "$candidate/desktop-raw/$desktop" "$candidate/feed/$desktop"
+shasum -a 256 "$candidate/feed/$machine" "$candidate/feed/$desktop"
 ```
 
-### 隔离消费 M2 冻结包
-
-M2 使用 `Du.Identity.Client 0.1.0-preview.2`，打包源码为 `d5abbc769c8f74a3308d4e7c0c00138f623c70c5`，冻结 SHA-256 为 `4586f1bff675599fd8d23f99689d5e0e406655a25423c22dbe4c26478177c74b`。从本轮归档后验收保全原件取得，或取 SDK 固定打包提交随仓保存的逐字节副本。两种来源均按同一摘要验收。冻结交付使用原件字节，本地重打的同版本包仅用于开发。[归档后固定组合](https://github.com/dusdong/Du.DuckLake.Workspace/blob/5cf7edc3d3ec661a47cd3cecae18004b69a23520/docs/acceptance/machine-client-m2-postarchive-20261202/README.md) · [SDK 固定树中的公共包副本](https://github.com/dusdong/Du.DuckLake.Client/blob/d4ea089929fb41f7b7f53bb83ecab1c5ab14419c/tests/fixtures/frozen-identity-client/Du.Identity.Client.0.1.0-preview.2.nupkg)
-
-从独立仓根执行。将 `frozen_identity_client` 设为已取得原件的路径。样例项目精确引用 `[0.1.0-preview.2]`，下列命令使用新建本地源和缓存，分别校验源文件和实际还原的包。 实际样例将 `identity.invalid` 和示例身份替换为已获授权的测试端点和注册项，由宿主提供 `MACHINE_CLIENT_SECRET`。成功输出仅包含有效期。[样例项目](../../samples/MachineClient/MachineClient.csproj)
-
-```sh
-(
-  set -eu
-  preview_test_root="$(mktemp -d)"
-  trap 'rm -rf -- "$preview_test_root"' EXIT
-  mkdir "$preview_test_root/feed"
-  package_name='Du.Identity.Client.0.1.0-preview.2.nupkg'
-  expected_sha256='4586f1bff675599fd8d23f99689d5e0e406655a25423c22dbe4c26478177c74b'
-  cp "$frozen_identity_client" "$preview_test_root/feed/$package_name"
-  printf '%s  %s\n' "$expected_sha256" "$preview_test_root/feed/$package_name" | shasum -a 256 -c
-  dotnet restore samples/MachineClient --source "$preview_test_root/feed" --packages "$preview_test_root/cache" --no-http-cache
-  installed="$preview_test_root/cache/du.identity.client/0.1.0-preview.2/du.identity.client.0.1.0-preview.2.nupkg"
-  printf '%s  %s\n' "$expected_sha256" "$installed" | shasum -a 256 -c
-  dotnet run --project samples/MachineClient --no-restore -- https://identity.invalid/connect/token example-client example.read
-  dotnet run --project samples/MachineClient --no-restore -- --post-body https://identity.invalid/connect/token example-client example.read
-)
-```
+机器包的 SHA-256 为 `3dc41d194a1d05a2a34b05badcdf2945a128a39c1dbfefe3978ef54cf186bff8`，桌面包为 `d3980150cf2218fa36e6a52fef7bdd7a8a2dfe3cc11906ba3df986e5e7b27bf8`。
 
 ## M2 正式采用
 

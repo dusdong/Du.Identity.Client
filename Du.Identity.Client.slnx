@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Du.Identity.Client/Du.Identity.Client.csproj" />
+    <Project Path="src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj" />
+    <Project Path="tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj" />
   </Folder>
 </Solution>

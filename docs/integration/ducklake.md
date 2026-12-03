@@ -6,6 +6,10 @@ Du.DuckLake.Workspace 是第一版的主实施工作区，DuckLake 是首个产�
 
 SDK 和 Onboarding 是 DuckLake 的两个调用点。跨产品采用待 PocketTenant 或其他产品完成实际接入后确认。下文第 1–3 节保留接入前的固定源码观察与实施安排。
 
+### PostBody 开发回归
+
+`Du.Identity.Client 0.1.0-preview.4` 的开发候选采用有界正文和严格字段解析。Onboarding 仍按次读取两个管理面的凭据、按照适配器配置顺序提交 scope，并保留缺失有效期默认 300 秒、零或负数至少 1 秒的策略。DuckLake SDK 自己的机器入口仍使用 Basic。开发回归用隔离副本中的原消费者源码精确引用此包，公开采用对象仍以首版固定记录为准。
+
 ## 1. 已核对的组合
 
 本轮源码分析使用旧组合 Du.DuckLake.Workspace [`b4262e74`](https://github.com/dusdong/Du.DuckLake.Workspace/tree/b4262e748ef8e822e2600adce9afedbaf11231e2)，固定服务端 `308121e34f7e1cbee6dfb3e0da4f7f42a5331b43`、Client SDK `5050e8576a9e4453d71378ae39e04d32c6f1357a` 和 Du.Identity `ad609e6ea66caaaca88c58cd33473561833803a4`。[旧组合说明](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/README.md)

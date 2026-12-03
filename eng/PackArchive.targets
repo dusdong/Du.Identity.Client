@@ -1,0 +1,15 @@
+<Project>
+  <ItemGroup>
+    <SourceRoot Include="$(ArchiveRoot)/">
+      <SourceControl>git</SourceControl>
+      <RevisionId>$(SourceRevisionId)</RevisionId>
+      <RepositoryUrl>https://github.com/dusdong/Du.Identity.Client.git</RepositoryUrl>
+      <SourceLinkUrl>https://raw.githubusercontent.com/dusdong/Du.Identity.Client/$(SourceRevisionId)/*</SourceLinkUrl>
+    </SourceRoot>
+  </ItemGroup>
+  <Target Name="EmbedArchiveBuildFiles" BeforeTargets="CoreCompile" DependsOnTargets="BeforeCompile">
+    <ItemGroup>
+      <EmbeddedFiles Include="@(Compile)" Condition="$([System.String]::Copy('%(Compile.FullPath)').StartsWith('$(ArtifactsPath)/'))" />
+    </ItemGroup>
+  </Target>
+</Project>

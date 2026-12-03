@@ -9,6 +9,8 @@ namespace Du.Identity.Client;
 /// <summary>使用固定客户端身份取令牌，每个实例独立缓存。</summary>
 public sealed class MachineTokenClient
 {
+    private const int MaximumPostBodyResponseBytes = 65_536;
+
     private readonly Func<HttpClient> createClient;
     private readonly Uri endpoint;
     private readonly string basicCredentials;
@@ -41,13 +43,34 @@ public sealed class MachineTokenClient
     /// <param name="clientSecret">本次请求使用的凭据。</param>
     /// <param name="scopes">本次请求使用的 scope。</param>
     /// <param name="cancellationToken">取消本次请求。</param>
-    public static async Task<MachineTokenResponse> RequestWithPostBodyAsync(
+    public static Task<MachineTokenResponse> RequestWithPostBodyAsync(
         HttpClient httpClient,
         Uri endpoint,
         string clientId,
         string clientSecret,
         IReadOnlyCollection<string> scopes,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        RequestWithPostBodyCoreAsync(httpClient, endpoint, clientId, clientSecret, scopes, null, cancellationToken);
+
+    /// <summary>使用 client_secret_post，并在读取正文前要求指定的成功状态码。</summary>
+    public static Task<MachineTokenResponse> RequestWithPostBodyAsync(
+        HttpClient httpClient,
+        Uri endpoint,
+        string clientId,
+        string clientSecret,
+        IReadOnlyCollection<string> scopes,
+        CancellationToken cancellationToken,
+        HttpStatusCode expectedStatusCode) =>
+        RequestWithPostBodyCoreAsync(httpClient, endpoint, clientId, clientSecret, scopes, expectedStatusCode, cancellationToken);
+
+    private static async Task<MachineTokenResponse> RequestWithPostBodyCoreAsync(
+        HttpClient httpClient,
+        Uri endpoint,
+        string clientId,
+        string clientSecret,
+        IReadOnlyCollection<string> scopes,
+        HttpStatusCode? expectedStatusCode,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(httpClient);
         ValidateEndpoint(endpoint);
@@ -70,35 +93,62 @@ public sealed class MachineTokenClient
         ]);
 
         var (document, statusCode) = await SendTokenRequestAsync(
-            httpClient, request, readEndpointError: false, cancellationToken).ConfigureAwait(false);
+            httpClient, request, readEndpointError: false, cancellationToken, expectedStatusCode).ConfigureAwait(false);
         using (document)
         {
-            var root = document.RootElement;
-            string? tokenValue;
-            try
+            return ReadPostBodyToken(document.RootElement, statusCode);
+        }
+    }
+
+    private static MachineTokenResponse ReadPostBodyToken(JsonElement root, HttpStatusCode statusCode)
+    {
+        try
+        {
+            if (!TryGetNonEmptyString(root, "access_token", out var tokenValue))
             {
-                if (!TryGetNonEmptyString(root, "access_token", out tokenValue))
+                throw new MachineAuthenticationException("Token Endpoint 成功响应缺少有效的 access_token。", statusCode);
+            }
+
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in root.EnumerateObject())
+            {
+                if (!names.Add(property.Name))
                 {
-                    throw new MachineAuthenticationException("Token Endpoint 成功响应缺少有效的 access_token。", statusCode);
+                    throw new MachineAuthenticationException("Token Endpoint 成功响应包含重复字段。", statusCode);
                 }
             }
-            catch (InvalidOperationException)
+
+            int? expiresIn = null;
+            if (root.TryGetProperty("expires_in", out var expires))
             {
-                throw new MachineAuthenticationException("Token Endpoint 成功响应包含无效的 access_token。", statusCode);
+                if (expires.ValueKind != JsonValueKind.Number || !expires.TryGetInt32(out var seconds))
+                {
+                    throw new MachineAuthenticationException("Token Endpoint 成功响应包含无效的 expires_in。", statusCode);
+                }
+                expiresIn = seconds;
             }
 
-            if (!root.TryGetProperty("expires_in", out var expires))
-            {
-                return new MachineTokenResponse(tokenValue!, null);
-            }
-
-            if (expires.ValueKind != JsonValueKind.Number || !expires.TryGetInt32(out var expiresIn))
-            {
-                throw new MachineAuthenticationException("Token Endpoint 成功响应包含无效的 expires_in。", statusCode);
-            }
-
-            return new MachineTokenResponse(tokenValue!, expiresIn);
+            return new MachineTokenResponse(tokenValue!, expiresIn,
+                ReadOptionalString(root, "token_type", statusCode), ReadOptionalString(root, "scope", statusCode),
+                root.TryGetProperty("refresh_token", out _));
         }
+        catch (InvalidOperationException)
+        {
+            throw new MachineAuthenticationException("Token Endpoint 成功响应包含无效字段。", statusCode);
+        }
+    }
+
+    private static string? ReadOptionalString(JsonElement root, string name, HttpStatusCode statusCode)
+    {
+        if (!root.TryGetProperty(name, out var property))
+        {
+            return null;
+        }
+        if (property.ValueKind != JsonValueKind.String)
+        {
+            throw new MachineAuthenticationException("Token Endpoint 成功响应包含无效字段。", statusCode);
+        }
+        return property.GetString();
     }
 
     public async ValueTask<MachineAccessToken> GetAccessTokenAsync(
@@ -192,20 +242,23 @@ public sealed class MachineTokenClient
         HttpClient client,
         HttpRequestMessage request,
         bool readEndpointError,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        HttpStatusCode? expectedStatusCode = null)
     {
         try
         {
             using var response = await client.SendAsync(request,
                 readEndpointError ? HttpCompletionOption.ResponseContentRead : HttpCompletionOption.ResponseHeadersRead,
                 cancellationToken).ConfigureAwait(false);
-            if (!readEndpointError && !response.IsSuccessStatusCode)
+            if (!readEndpointError && (!response.IsSuccessStatusCode ||
+                expectedStatusCode is { } expected && response.StatusCode != expected))
             {
                 throw new MachineAuthenticationException(
                     $"Token Endpoint 拒绝客户端，HTTP {(int)response.StatusCode}。", response.StatusCode);
             }
 
-            var document = await ReadResponseAsync(response, cancellationToken).ConfigureAwait(false);
+            var document = await ReadResponseAsync(response, limitBody: !readEndpointError, cancellationToken)
+                .ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
                 using (document)
@@ -233,12 +286,30 @@ public sealed class MachineTokenClient
 
     private static async Task<JsonDocument> ReadResponseAsync(
         HttpResponseMessage response,
+        bool limitBody,
         CancellationToken cancellationToken)
     {
         try
         {
             await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-            return await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+            if (!limitBody)
+            {
+                return await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+            }
+
+            var bytes = new byte[MaximumPostBodyResponseBytes + 1];
+            var length = 0;
+            while (length < bytes.Length)
+            {
+                var read = await stream.ReadAsync(bytes.AsMemory(length), cancellationToken).ConfigureAwait(false);
+                if (read == 0)
+                {
+                    return JsonDocument.Parse(bytes.AsMemory(0, length));
+                }
+                length += read;
+            }
+
+            throw new MachineAuthenticationException("Token Endpoint 响应超过允许的大小。", response.StatusCode);
         }
         catch (JsonException)
         {

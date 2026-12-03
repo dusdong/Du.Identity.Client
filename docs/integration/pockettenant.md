@@ -1,16 +1,12 @@
 # PocketTenant 后续桌面与跨产品接入
 
-> 状态：D1 设计基线，待实现与接入；本轮未运行代码测试。维护日期：2026-12-02。
+> D1 桌面协议、浏览器和会话协调通过同一开发包回接。维护日期 2026-12-04。
 
-PocketTenant 是后续 D1 桌面能力的主要源码来源和跨产品采用对象。机器客户端首版先在 DuckLake 完成 M1/M2；D1 再从 PocketTenant 提取交互登录、浏览器和会话机制。公共实现仍归独立 Client 仓库，PocketTenant 负责装配、业务准入和实际产品流程。[阶段调整决策](../decisions/0002-ducklake-first-and-phased-client-scope.md)
+PocketTenant 从实际桌面入口消费 `Du.Identity.Client.Desktop 0.1.0-preview.2`。机器客户端继续服务 DuckLake M1/M2。公共源码归本独立仓，PocketTenant 负责装配、业务准入和凭据绑定。 [阶段调整决策](../decisions/0002-ducklake-first-and-phased-client-scope.md)
 
-本页完整保留桌面提取地图。新增子模块、项目和产品采用均未实施；Web 相关入口用于后续按需评估，不作为机器客户端首版与桌面接入之间的强制阶段。
+## 1. 实施输入
 
-## 1. 已核对的输入
-
-本轮阅读基线为 PocketTenant [`f692de74`](https://github.com/dusdong/PocketTenant/tree/f692de74f42c2bebbafb5561464c34200e9b399c)，其身份组件输入为 Du.Identity [`bad807fe`](https://github.com/dusdong/Du.Identity/tree/bad807fe8abd4f9cca8b6c7e69f6bacfca85956c)。后续源码评审候选 [`fec0cdf5`](https://github.com/dusdong/PocketTenant/commit/fec0cdf5c3e8e642bb15c3f714ae36496dc2c18c) 是另一个输入；实施前应明确采用哪一组提交。
-
-现有桌面代码已经包含协议登录、浏览器回调、刷新和会话管理。产品正式验收仍按原候选记账，不能把已有实现或旧测试结果直接计为新 Client 的通过证据。[产品任务账本](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/openspec/changes/adopt-audited-identity-baseline-pockettenant/tasks.md)
+产品工作树起点为 `fadbe081d25217ffe840dd291fcd049532d18236`，N2 消费者为 `e6c5ef3c1802ea67e8372639859bdbfe2b713c80`。产品 Du.Identity 服务固定为 `082072b09c964616baa9e51bddf9218e0908e32e`，共同 Framework 为 `287bb3136fba7b25aaa83a1688c8377d7dbec464`。本仓基线为 `6f66088797ae2a06335424b8bcb178a10a849c50`。下表的旧提交链接用于定位原型；开发候选的实包摘要、运行命令和结果随产品本批交接登记。
 
 ## 2. 代码提取地图
 
@@ -28,14 +24,13 @@ PocketTenant 是后续 D1 桌面能力的主要源码来源和跨产品采用对
 
 不能原样搬走整个协议类。当前桌面和 Web 代码都在协议成功之后查询 PocketTenant 业务用户；抽取后，登录、刷新和恢复仍须经过产品的业务准入，才能进入可用会话状态。
 
-## 3. D1 拟议接入方式
+## 3. D1 接入
 
-1. 在 PocketTenant 工作区新增 `components/Du.Identity.Client` 子模块，远端为本独立仓库。
-2. 在 M1/M2 建立的 Client 基础上，按 D1 实际需要新增 `Du.Identity.Client.Desktop`，公共源码写入 Client 子仓；M1/M2 不提前创建空桌面项目。
-3. PocketTenant 通过薄适配层提供 Issuer、ClientId、scope、精确回调、隔离上下文、存储后端和业务准入。
-4. 公共实现提交并远端可达后，父仓用 gitlink 固定实际采用版本，记录本轮 Client 与服务端的组合。
-
-公共客户端不得引用 PocketTenant SDK、Avalonia、产品路径或身份服务端 Core。D1 提取桌面协议时，优先保留 PocketTenant 现用 Duende 实现，避免同时改变提取边界和协议引擎；这一选择不描述 DuckLake 的手写 HTTP 基线。Web 首次登录可继续由 ASP.NET Core OIDC 处理器负责，相关公共化单独按需求安排。[已核对的 PocketTenant 依赖](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/src/Directory.Packages.props)
+1. 产品的 `DesktopIdentityController` 构造 `DesktopIdentityProtocol` 适配层。适配层把产品上已校验的 Issuer、ClientId、scope、三个预期端点和两个回调传给 `DesktopOidcClient`，把本机 HTTPS 策略传给协议，把现有产品提示传给 `DesktopLoopbackBrowser`。
+2. 公共包验证 discovery、授权码和 PKCE、签名、issuer、audience、nonce、回调及 state。刷新和注销复用公共协议。协议返回成功即代表已完成刷新兑换；产品在准入取消时据此重新认证。
+3. PocketTenant 使用本次令牌调用 Admin SDK 的 `/api/users/me`，仅允许活跃 Human 且 issuer/subject 匹配。产品继续持有 profile、物理租约、实际存储和 UI。
+4. 实际控制器通过 `DesktopSessionCoordinator` 串行刷新、按代次提交与撤销。`BoundDesktopSessionStorage` 校验产品的 issuer、client、profile 和隔离键，再把会话凭据映射到原存储格式。
+5. 本地开发包由产品的 `app/nuget` 和 NuGet 锁文件提供。独立重建用新源、相同 SDK 与固定路径映射，并由产品通过 `PocketTenantDesktopIdentityPackageSource` 指定。恢复步骤详见 PocketTenant 的 `docs/desktop/build.md`。
 
 ## 4. D1 接入验证
 
