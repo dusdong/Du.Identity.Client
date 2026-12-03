@@ -1,15 +1,17 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Du.Identity.Client.Desktop;
 
 if (args is ["--help"])
 {
-    Console.WriteLine("用法：DesktopClient <公开配置 JSON>");
+    Console.WriteLine("用法：DesktopClient <公开配置 JSON> [--browser-launcher <绝对路径>]");
     Console.WriteLine("命令：login、refresh、status、logout、exit");
     return 0;
 }
 
-if (args.Length != 1)
+if (args is not ([_] or [_, "--browser-launcher", _]) ||
+    (args.Length == 3 && (!Path.IsPathFullyQualified(args[2]) || !File.Exists(args[2]))))
 {
     Console.Error.WriteLine("configuration=invalid");
     return 2;
@@ -30,7 +32,10 @@ try
         return 2;
     }
 
-    identity = new DesktopOidcClient(options, new DesktopLoopbackBrowser());
+    var browser = args.Length == 3
+        ? new DesktopLoopbackBrowser((uri, token) => LaunchBrowserAsync(args[2], uri, token))
+        : new DesktopLoopbackBrowser();
+    identity = new DesktopOidcClient(options, browser);
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
     or NotSupportedException or JsonException or DesktopOidcException)
@@ -76,4 +81,37 @@ using (identity)
     }
 
     return exitCode;
+}
+
+static async Task LaunchBrowserAsync(string executable, Uri uri, CancellationToken cancellationToken)
+{
+    cancellationToken.ThrowIfCancellationRequested();
+    using var launcher = Process.Start(new ProcessStartInfo(executable)
+    {
+        UseShellExecute = false,
+        RedirectStandardInput = true,
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+    }) ?? throw new InvalidOperationException("DESKTOP_BROWSER_LAUNCHER_UNAVAILABLE");
+    try
+    {
+        // 地址只交给启动器的标准输入，避免出现在进程参数中。
+        var output = launcher.StandardOutput.BaseStream.CopyToAsync(Stream.Null, cancellationToken);
+        var error = launcher.StandardError.BaseStream.CopyToAsync(Stream.Null, cancellationToken);
+        await launcher.StandardInput.WriteLineAsync(uri.AbsoluteUri.AsMemory(), cancellationToken);
+        launcher.StandardInput.Close();
+        await launcher.WaitForExitAsync(cancellationToken);
+        await Task.WhenAll(output, error);
+        if (launcher.ExitCode != 0)
+            throw new InvalidOperationException("DESKTOP_BROWSER_LAUNCHER_FAILED");
+    }
+    finally
+    {
+        if (!launcher.HasExited)
+        {
+            try { launcher.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) when (launcher.HasExited) { }
+            await launcher.WaitForExitAsync();
+        }
+    }
 }

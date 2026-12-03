@@ -37,6 +37,8 @@ dotnet build DesktopClient.csproj --configuration Release --no-restore
 dotnet bin/Release/net10.0/DesktopClient.dll "$DESKTOP_CLIENT_CONFIGURATION"
 ```
 
+需要指定独立浏览器会话时，可以额外传入 `--browser-launcher <绝对可执行路径>`。启动器从标准输入读取一行地址，由它在专用图形浏览器中打开并保持该会话直至回调完成，随后退出 0。浏览器启动失败时返回非零退出码。启动器应遵循浏览器正常 TLS 校验，地址及查询参数须始终留在会话内存和本次专用浏览器上下文中。
+
 | 命令 | 结果 |
 | --- | --- |
 | `login` | 打开浏览器，以 Code/S256 完成登录。协议验证成功后在本进程内保存会话 |
