@@ -30,14 +30,37 @@ var response = await MachineTokenClient.RequestWithPostBodyAsync(
 
 ## 独立验证
 
-从独立仓根执行以下命令。示例只引用隔离包源中的固定版本。传入已经登记的测试身份并在宿主设置 `MACHINE_CLIENT_SECRET`，示例的成功输出仅涉及有效期。
+### 本地源码开发
+
+从独立仓根构建或运行组件测试。本地 pack 可检查当前源码的产物和版本布局，输出放在独立的开发包目录。
 
 ```sh
 dotnet test Du.Identity.Client.slnx -c Release
-dotnet pack src/Du.Identity.Client -c Release -o artifacts/feed
-dotnet restore samples/MachineClient --source "$PWD/artifacts/feed" --packages artifacts/sample-cache
-dotnet run --project samples/MachineClient --no-restore -- https://identity.invalid/connect/token example-client example.read
-dotnet run --project samples/MachineClient --no-restore -- --post-body https://identity.invalid/connect/token example-client example.read
+dotnet pack src/Du.Identity.Client -c Release -o artifacts/dev-feed
+```
+
+### 隔离消费 M2 冻结包
+
+M2 使用 `Du.Identity.Client 0.1.0-preview.2`，打包源码为 `d5abbc769c8f74a3308d4e7c0c00138f623c70c5`，冻结 SHA-256 为 `4586f1bff675599fd8d23f99689d5e0e406655a25423c22dbe4c26478177c74b`。从本轮归档后验收保全原件取得，或取 SDK 固定打包提交随仓保存的逐字节副本。两种来源均按同一摘要验收。冻结交付使用原件字节，本地重打的同版本包仅用于开发。[归档后固定组合](https://github.com/dusdong/Du.DuckLake.Workspace/blob/5cf7edc3d3ec661a47cd3cecae18004b69a23520/docs/acceptance/machine-client-m2-postarchive-20261202/README.md) · [SDK 固定树中的公共包副本](https://github.com/dusdong/Du.DuckLake.Client/blob/d4ea089929fb41f7b7f53bb83ecab1c5ab14419c/tests/fixtures/frozen-identity-client/Du.Identity.Client.0.1.0-preview.2.nupkg)
+
+从独立仓根执行。将 `frozen_identity_client` 设为已取得原件的路径。样例项目精确引用 `[0.1.0-preview.2]`，下列命令使用新建本地源和缓存，分别校验源文件和实际还原的包。 实际样例将 `identity.invalid` 和示例身份替换为已获授权的测试端点和注册项，由宿主提供 `MACHINE_CLIENT_SECRET`。成功输出仅包含有效期。[样例项目](../../samples/MachineClient/MachineClient.csproj)
+
+```sh
+(
+  set -eu
+  preview_test_root="$(mktemp -d)"
+  trap 'rm -rf -- "$preview_test_root"' EXIT
+  mkdir "$preview_test_root/feed"
+  package_name='Du.Identity.Client.0.1.0-preview.2.nupkg'
+  expected_sha256='4586f1bff675599fd8d23f99689d5e0e406655a25423c22dbe4c26478177c74b'
+  cp "$frozen_identity_client" "$preview_test_root/feed/$package_name"
+  printf '%s  %s\n' "$expected_sha256" "$preview_test_root/feed/$package_name" | shasum -a 256 -c
+  dotnet restore samples/MachineClient --source "$preview_test_root/feed" --packages "$preview_test_root/cache" --no-http-cache
+  installed="$preview_test_root/cache/du.identity.client/0.1.0-preview.2/du.identity.client.0.1.0-preview.2.nupkg"
+  printf '%s  %s\n' "$expected_sha256" "$installed" | shasum -a 256 -c
+  dotnet run --project samples/MachineClient --no-restore -- https://identity.invalid/connect/token example-client example.read
+  dotnet run --project samples/MachineClient --no-restore -- --post-body https://identity.invalid/connect/token example-client example.read
+)
 ```
 
 ## M2 正式采用
