@@ -15,6 +15,8 @@ var token = await client.GetAccessTokenAsync(["ducklake.provision"], cancellatio
 
 宿主提供 HTTPS 端点、身份和秘密。工厂为每次取令牌创建可释放的 HttpClient，可以复用底层 handler。实例绑定构造时的配置，轮换凭据或更换端点时替换整个实例。每个实例按规范化 scope 缓存，独立等待者可取消。首次请求失败后释放等待者，下次可重新获取。进入提前到期窗口时重新发送 Basic client_credentials 请求。MachineAccessToken 提供 Value 和 ExpiresAt；业务层自行决定授权、请求发送和重试。
 
+长驻的 `MachineTokenClient` 实例适合复用配置中固定的 scope 集合。`GetAccessTokenAsync` 会丢弃空白项，去除首尾空白，再按 ordinal 去重和排序。同一集合共用一个令牌缓存项和刷新门。每个新键都会建立缓存项并随实例保留，令牌到期只触发刷新。避免把每次业务请求产生的任意 scope 组合传给长驻实例。DuckLake SDK 的默认 Provider 在每个 DI 容器内是单例，内部持有一个 `MachineTokenClient`，其 Bearer handler 从 `IOptions<DuckLakeClientOptions>.Value.Scopes` 传入这一容器配置的一个固定集合。公共命令行样例从本次参数读取一个集合，每次运行仅获取一次令牌。
+
 MachineAuthenticationException 提供可空的 StatusCode、Error 和 ErrorDescription。超时转换为认证异常，调用方取消传播 OperationCanceledException。标准 OAuth 拒绝码可读，端点提供的描述统一替换为 [REDACTED]。宿主不得记录请求凭据或令牌。
 
 ## 逐次读取凭据与表单认证
@@ -25,6 +27,8 @@ var response = await MachineTokenClient.RequestWithPostBodyAsync(
 ```
 
 传入配置为禁用自动重定向且没有默认 Authorization 的 HttpClient，由宿主负责传输、凭据来源、scope 集合校验和客户端释放。每次调用都会以 `client_secret_post` 请求令牌，保留传入的 scope 顺序，不缓存或合并调用。结果的 `Value` 是原始令牌，`ExpiresInSeconds` 保留响应中的整型秒数，缺失时为 `null`。由消费方决定如何使用这些秒数。缺失或空白令牌、无效有效期、端点拒绝、网络失败和超时均使用脱敏的 `MachineAuthenticationException`。HTTP 拒绝仅报告状态码。调用方取消继续传播取消语义。
+
+当端点约定使用 `client_secret_post` 且调用方需要按次传入凭据时，使用此静态入口。DuckLake Onboarding 在一次命令运行中为两个管理面各创建一个 Provider，每次取令牌时读取该管理面的凭据。Identity Admin 校验由 `identity.admin.clients.read` 和 `identity.admin.clients.write` 组成的一个固定集合，DuckLake Provisioner 校验由 `ducklake.provision` 组成的一个固定集合。公共样例的 `--post-body` 模式也只调用此入口一次。
 
 如需限制收到响应头之后的读取时间，为整个调用设置带截止时间的取消令牌。
 
