@@ -10,7 +10,7 @@ Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。默认分支 `main` 的 `
 
 | 主题 | 主文档 | 源码或配置证据 |
 | --- | --- | --- |
-| 技术栈 | [开发与消费](development/machine-client.md) | [`net10.0` 项目与版本](../src/Du.Identity.Client/Du.Identity.Client.csproj) |
+| 技术栈 | [开发与消费](development/machine-client.md) · [Basic 成功响应字段错误](development/machine-client.md#basic-成功响应字段错误) | [`net10.0` 项目与版本](../src/Du.Identity.Client/Du.Identity.Client.csproj) |
 | 结构 | [架构总览](architecture/overview.md) | [独立解决方案](../Du.Identity.Client.slnx) · [样例入口](../samples/MachineClient/Program.cs) |
 | 架构 | [令牌生命周期](architecture/client-lifecycle.md) | [公共客户端](../src/Du.Identity.Client/MachineTokenClient.cs) |
 | 约定 | [维护约定](maintenance.md) | [结构化异常](../src/Du.Identity.Client/MachineAuthenticationException.cs) |

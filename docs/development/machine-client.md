@@ -19,6 +19,16 @@ var token = await client.GetAccessTokenAsync(["ducklake.provision"], cancellatio
 
 MachineAuthenticationException 提供可空的 StatusCode、Error 和 ErrorDescription。超时转换为认证异常，调用方取消传播 OperationCanceledException。标准 OAuth 拒绝码可读，端点提供的描述统一替换为 [REDACTED]。宿主不得记录请求凭据或令牌。
 
+### Basic 成功响应字段错误
+
+2026-12-03 的 macOS .NET 10 内存 handler 探查使用本页 M2 冻结的公共包 `0.1.0-preview.2`。当成功响应含带非法 Unicode 转义的 `access_token` 和整数有效期时，Basic 抛出 `InvalidOperationException`，PostBody 抛出 `MachineAuthenticationException`。SDK `0.1.0-preview.23` 对公共认证异常的适配可从 M2 源码核对。 [M2 SDK 适配器](https://github.com/dusdong/Du.DuckLake.Client/blob/d4ea089929fb41f7b7f53bb83ecab1c5ab14419c/src/Du.DuckLake.Client/V2/Auth/ClientCredentialsAccessTokenProvider.cs)
+
+`0.1.0-preview.3` 源码将 Basic 成功响应中的 `access_token` 或 `expires_in` 解码失败转换为 `MachineAuthenticationException`。异常使用固定消息和实际 HTTP 状态，`Error`、`ErrorDescription` 及 `InnerException` 均为空。Basic 支持正且有限的数字和数字字符串有效期，受绝对到期上界限制。响应字段无效时释放刷新门，下一次同 scope 请求重新取令牌。PostBody 的输入及有效期约定见下节。
+
+`MachineTokenClientTests.Invalid_response_is_structured_and_does_not_enter_cache` 覆盖两个字段的解码失败、状态、安全字段、脱敏和同一实例同 scope 的恢复。`Client_factory_failure_is_propagated` 验证调用方工厂抛出的 `InvalidOperationException` 原样传播。macOS .NET 10 Release 源码测试 44 项通过，覆盖正常、拒绝、调用方取消、超时、并发及 PostBody。 [Basic 测试入口](../../tests/Du.Identity.Client.Tests/MachineTokenClientTests.cs) · [PostBody 测试入口](../../tests/Du.Identity.Client.Tests/PostBodyTokenTests.cs)
+
+源码通过后，沿用下方本地打包和隔离还原入口，从确切修订产生新预发布原件。在临时目录复制测试项目及用例，将副本中的 `ProjectReference` 改为精确版本的 `Du.Identity.Client` 包引用。显式将公共包 ID 映射到临时源，其他测试依赖沿用允许的依赖源。用 `dotnet restore --configfile` 指定该配置，分配新缓存并停用 HTTP 缓存。按下方的摘要校验方式比较安装包与新候选，再运行已还原的测试项目，复用同一个内存 handler 用例。冻结包样例的版本、摘要与历史结果继续用于 M2。公共原件的仓库、提交、包 ID、版本和 SHA-256 交给 DuckLake SDK 候选按实际传递依赖验证。跨仓任务在 SDK 的 `normalize-basic-token-response-errors` OpenSpec 维护。
+
 ## 逐次读取凭据与表单认证
 
 ```csharp

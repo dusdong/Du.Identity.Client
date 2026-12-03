@@ -163,9 +163,22 @@ public sealed class MachineTokenClient
             client, request, readEndpointError: true, cancellationToken).ConfigureAwait(false);
         using (document)
         {
-            if (!TryGetNonEmptyString(document.RootElement, "access_token", out var tokenValue)
-                || !TryGetPositiveExpiresIn(document.RootElement, out var expiresIn)
-                || expiresIn >= (DateTimeOffset.MaxValue - requestedAt).TotalSeconds)
+            string? tokenValue;
+            double expiresIn = 0;
+            bool hasValidFields;
+            try
+            {
+                var root = document.RootElement;
+                hasValidFields = TryGetNonEmptyString(root, "access_token", out tokenValue)
+                    && TryGetPositiveExpiresIn(root, out expiresIn);
+            }
+            catch (InvalidOperationException)
+            {
+                throw new MachineAuthenticationException(
+                    "Token Endpoint 成功响应包含无效的 access_token 或 expires_in。", statusCode);
+            }
+
+            if (!hasValidFields || expiresIn >= (DateTimeOffset.MaxValue - requestedAt).TotalSeconds)
             {
                 throw new MachineAuthenticationException(
                     "Token Endpoint 成功响应缺少有效的 access_token 或 expires_in。", statusCode);

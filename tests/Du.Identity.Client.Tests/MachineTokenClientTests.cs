@@ -84,24 +84,52 @@ public sealed class MachineTokenClientTests
     }
 
     [TestMethod]
-    [DataRow("null")]
-    [DataRow("not-json")]
-    [DataRow("[]")]
-    [DataRow("{}")]
-    [DataRow("{\"access_token\":\"diagnostic-marker\",\"expires_in\":0}")]
-    [DataRow("{\"access_token\":\"diagnostic-marker\",\"expires_in\":1e99}")]
+    [DataRow("null", DisplayName = "Null response")]
+    [DataRow("not-json", DisplayName = "Malformed JSON response")]
+    [DataRow("[]", DisplayName = "Array response")]
+    [DataRow("{}", DisplayName = "Missing access token")]
+    [DataRow("""{"access_token":" ","expires_in":60}""", DisplayName = "Whitespace access token")]
+    [DataRow("""{"access_token":42,"expires_in":60}""", DisplayName = "Non-string access token")]
+    [DataRow("""{"access_token":"diagnostic-marker"}""", DisplayName = "Missing expiry")]
+    [DataRow("""{"access_token":"diagnostic-marker","expires_in":true}""", DisplayName = "Non-numeric expiry")]
+    [DataRow("""{"access_token":"diagnostic-marker","expires_in":"not-a-number"}""", DisplayName = "Non-numeric expiry string")]
+    [DataRow("""{"access_token":"diagnostic-marker","expires_in":0}""", DisplayName = "Zero expiry")]
+    [DataRow("""{"access_token":"diagnostic-marker","expires_in":-1}""", DisplayName = "Negative expiry")]
+    [DataRow("""{"access_token":"diagnostic-marker","expires_in":1e309}""", DisplayName = "Non-finite expiry")]
+    [DataRow("""{"access_token":"diagnostic-marker","expires_in":1e99}""", DisplayName = "Expiry exceeds absolute limit")]
+    [DataRow("""{"access_token":"diagnostic-marker\uD800","expires_in":60}""", DisplayName = "Undecodable access token")]
+    [DataRow("""{"access_token":"diagnostic-marker","expires_in":"60\uD800"}""", DisplayName = "Undecodable expiry string")]
     public async Task Invalid_response_is_structured_and_does_not_enter_cache(string body)
     {
         int calls = 0;
         using var handler = new Handler((_, _) => Task.FromResult(++calls == 1
-            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) }
+            ? new HttpResponseMessage(HttpStatusCode.Accepted) { Content = new StringContent(body) }
             : Success(calls)));
         var client = Client(handler);
         var error = await Assert.ThrowsExactlyAsync<MachineAuthenticationException>(
-            () => client.GetAccessTokenAsync([]).AsTask());
-        Assert.AreEqual(HttpStatusCode.OK, error.StatusCode);
-        Assert.IsFalse(error.ToString().Contains("diagnostic-marker"));
-        Assert.AreEqual("sample-2", (await client.GetAccessTokenAsync([])).Value);
+            () => client.GetAccessTokenAsync(["a"]).AsTask());
+        Assert.AreEqual(HttpStatusCode.Accepted, error.StatusCode);
+        Assert.IsNull(error.Error);
+        Assert.IsNull(error.ErrorDescription);
+        Assert.IsNull(error.InnerException);
+        Assert.DoesNotContain("diagnostic-marker", error.ToString());
+        Assert.DoesNotContain("test/value", error.ToString());
+        Assert.AreEqual(1, calls);
+        Assert.AreEqual("sample-2", (await client.GetAccessTokenAsync(["a"])).Value);
+        Assert.AreEqual(2, calls);
+    }
+
+    [TestMethod]
+    public async Task Client_factory_failure_is_propagated()
+    {
+        var factoryError = new InvalidOperationException("factory-marker");
+        var client = new MachineTokenClient(() => throw factoryError, Endpoint,
+            "test-client", "test-secret", TimeSpan.Zero);
+
+        var error = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => client.GetAccessTokenAsync(["a"]).AsTask());
+
+        Assert.AreSame(factoryError, error);
     }
 
     [TestMethod]
