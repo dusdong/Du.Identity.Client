@@ -20,7 +20,7 @@ Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。默认分支 `main` 的 `
 
 包运行仅依赖 .NET 平台，测试项目使用 MSTest 4.5.3。Basic 入口使用调用方注入的 HTTP 客户端，在单个凭据上下文中按 Scope 缓存和刷新；PostBody 支持逐次请求并将结果交给产品后处理。包自身不持久化机器凭据，HTTPS 信任与产品授权由宿主负责。分开验证 Basic 与 PostBody 的请求形状、有效期和错误语义。近 90 天固定树 `MachineTokenClient.cs` 变更 2 次，源码入口集中在该文件；D1 的本机交互式会话仍待实现。[TODO] Windows 机器令牌未完成独立验证，NTFS 存储回执继续用于适用的正式采用检查。[主线平台范围](https://github.com/dusdong/Du.Identity.Client/blob/58a89d43969986d996972ee2f6dbcab06d7dc6d2/docs/development/machine-client.md#m2-正式采用)
 
-独立 pack 命令由[开发与消费](development/machine-client.md)维护。当前项目与冻结 nupkg 均缺省许可证元数据，公共分发条款由维护方确定。若补写许可元数据，分配新的公共包版本，通知 SDK 更新精确依赖并重新验证同包消费。公开源实测由 [Workspace 发布条件](https://github.com/dusdong/Du.DuckLake.Workspace/blob/master/docs/codebase/CONCERNS.md) 的维护入口持续核对。冻结版本的根 README 随包交付，源代码导航维护在本文和主线文档。
+独立 pack 命令由[开发与消费](development/machine-client.md)维护。当前源码的机器包和桌面包采用 MIT 许可，分别使用 `0.1.0-preview.6` 和 `0.1.0-preview.4`。历史冻结包的许可证元数据以各自原件为准。SDK 采用新包时需更新精确依赖并重新验证同包消费。公开源实测由 [Workspace 发布条件](https://github.com/dusdong/Du.DuckLake.Workspace/blob/master/docs/codebase/CONCERNS.md) 的维护入口持续核对。冻结版本的根 README 随包交付，源代码导航维护在本文和主线文档。
 
 ## 推荐阅读顺序
 

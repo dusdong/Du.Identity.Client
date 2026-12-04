@@ -78,7 +78,7 @@ shasum -a 256 "$candidate/feed/$machine" "$candidate/feed/$desktop"
 
 ### 公共包许可
 
-自机器包 `0.1.0-preview.5`、桌面包 `0.1.0-preview.3` 起，两个客户端项目的自有代码使用 MIT 许可。两个项目通过 `PackageLicenseExpression` 声明 `MIT`，并各自在 NuGet 包的根目录携带同一份 [LICENSE](../../src/LICENSE)。第三方依赖沿其各自的许可及版权声明。打包后可检查两份 `.nuspec` 的许可表达式，并与源码逐字节核对包内 `LICENSE`。
+自机器包 `0.1.0-preview.6`、桌面包 `0.1.0-preview.4` 起，两个客户端项目的自有代码使用 MIT 许可。两个项目通过 `PackageLicenseExpression` 声明 `MIT`，并各自在 NuGet 包的根目录携带同一份 [LICENSE](../../src/LICENSE)。第三方依赖沿其各自的许可及版权声明。打包后可检查两份 `.nuspec` 的许可表达式，并与源码逐字节核对包内 `LICENSE`。
 
 ## M2 正式采用
 
