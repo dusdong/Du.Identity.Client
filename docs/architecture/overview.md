@@ -1,12 +1,12 @@
 # 客户端架构与职责边界
 
-状态：**机器客户端首版已正式采用，D1 保留设计基线**
+状态：**机器客户端首版已正式采用，D1 协议、浏览器和会话协调形成 PocketTenant 开发候选**
 
-维护日期：2026-12-02
+维护日期：2026-12-03
 
 ## 1. 目标与源码归属
 
-Du.Identity.Client 负责可复用的身份消费能力。公共源码、组件测试和客户端契约由本仓唯一维护。**Du.DuckLake.Workspace 是主实施工作区，DuckLake 是首个产品消费者**：先提取 SDK 的 Client Credentials 公共机制，再接入 Onboarding。PocketTenant 的桌面能力和跨产品采用安排在后续 D1。
+Du.Identity.Client 负责可复用的身份消费能力。公共源码、组件测试和客户端契约由本仓唯一维护。**Du.DuckLake.Workspace 是主实施工作区，DuckLake 是首个产品消费者**：先提取 SDK 的 Client Credentials 公共机制，再接入 Onboarding。PocketTenant D1 的公共 Desktop 项目承接协议、浏览器及会话协调，产品接入以锁定的开发实包验证。
 
 “在 DuckLake 工作区实施”表示联合修改 Client 子仓与产品适配，公共代码直接写在本仓。各产品固定采用本仓的具体提交；增加 submodule 不会使所有消费者自动采用新实现。独立 Host 与隔离消费入口的验证融入实际接入；DuckLake 环境已经满足时，无需再重复整套 Du.Identity.Workspace 验证。
 
@@ -26,11 +26,12 @@ SDK 的 Basic 认证和 Onboarding 的按次表单认证都已正式采用公共
 
 ## 3. 首批项目与依赖方向
 
-| 拟建项目 | 首批职责 | 依赖约束 |
+| 项目 | 职责 | 依赖约束 |
 | --- | --- | --- |
 | `Du.Identity.Client` | M1/M2 的公共选项、凭据接入、Client Credentials 请求、缓存、并发协调和错误处理 | 不引用产品 SDK、UI、服务端 Core、EF Core 或 SQLite |
+| `Du.Identity.Client.Desktop` | OIDC 登录、刷新、注销、浏览器回调及会话协调 | 使用 Duende OIDC、JWT 校验和 ASP.NET Core loopback，无产品 SDK、UI、持久化或服务端依赖 |
 
-首版仅建立基础 Client 项目。`Du.Identity.Client.Desktop` 在 D1 的真实需求明确后建立；浏览器、loopback 和长期用户会话不进入机器客户端首版范围。Web 集成按后续实际共性评估，不设置必须先完成的中间阶段。
+桌面包独立于机器包。应用实现凭据存储并绑定其配置上下文。Web 集成按后续实际共性评估，不设置必须先完成的中间阶段。
 
 以下为拟议的代码依赖方向，不表示 HTTP 请求顺序。末端是内部协议实现选择，不预设一个新的独立程序集。
 
@@ -41,7 +42,7 @@ flowchart TB
     C --> L["内部协议请求实现（待选择）"]
 ```
 
-DuckLake 的上述输入是自行编写的 HTTP 协议请求，并未使用 Duende。M1 应结合实际行为明确选择保留合适的 HTTP 实现或采用成熟协议库，记录选择依据；不把 PocketTenant 的 Duende 依赖预设为机器首版方案。公共 API 使用必要的自有类型，不暴露供应商专有结果。D1 再评估 OidcClient 等桌面实现，不为本次提取同时建设多套协议后端。
+DuckLake 的上述输入是自行编写的 HTTP 协议请求，并未使用 Duende。M1 应结合实际行为明确选择保留合适的 HTTP 实现或采用成熟协议库，记录选择依据；不把 PocketTenant 的 Duende 依赖预设为机器首版方案。公共 API 使用必要的自有类型，不暴露供应商专有结果。D1 沿用 PocketTenant 已采用的 Duende OidcClient。
 
 现有 `Du.Identity.Core` 带有账号存储、EF Core、SQLite 和服务端协议依赖，不能作为客户端轻量契约层。[服务端 Core 项目](https://github.com/dusdong/Du.Identity/blob/bad807fe8abd4f9cca8b6c7e69f6bacfca85956c/src/Du.Identity.Core/Du.Identity.Core.csproj)
 
@@ -52,13 +53,14 @@ DuckLake 的上述输入是自行编写的 HTTP 协议请求，并未使用 Duen
 | M1/M2 | 机器取令牌、有效期、有限缓存和并发协调 | 受控凭据来源、允许的 scope、客户端认证方式 |
 | M1/M2，后续复用 | 协议配置约束、错误分类与脱敏事件 | 可信服务地址、产品日志输出和业务审计 |
 | D1 | Discovery、PKCE、state、nonce 和协议结果处理 | Issuer、ClientId、回调与允许的 scope |
-| D1 | 用户会话刷新、恢复、注销及迟到结果隔离 | 登录、刷新、恢复后的业务准入判断 |
+| D1 第一步 | OIDC 刷新、退出和已兑换后的取消语义 | 登录和刷新后的业务准入判断 |
+| D1 第二步 | 刷新互斥、操作代次、撤销、恢复和本地提交协调 | profile、安装绑定、物理租约、凭据后端及 UI |
 | D1 | 浏览器回调、取消、超时和监听释放 | 产品窗口、导航、文案和运行资源所有权 |
-| D1 | 长期会话存储协议与后端接入 | 安装/profile 隔离上下文、路径和存储模式 |
+| D1 第二步 | 待提取会话协调及最小存储接口 | 安装/profile 隔离上下文、路径和存储模式 |
 
 PocketTenant 的实例权限、DuckLake 的资源授权和 Onboarding Saga 均留在对应产品。共享代码也不意味着共享账户库、服务实例、Issuer 或跨产品会话。普通协议消费者仍可使用其他语言和标准客户端；本仓提供可选的 .NET 公共实现。
 
-现有桌面协议类调用 `PocketTenant.Admin.Sdk` 检查业务用户。D1 提取时保留这一产品步骤，由产品适配层在协议成功后执行；公共库不得反向引用该 SDK。详细接线见[PocketTenant 接入](../integration/pockettenant.md)。
+PocketTenant 适配层在公共协议成功后调用 `PocketTenant.Admin.Sdk` 检查业务用户，由产品决定是否建立会话。详细接线见[PocketTenant 接入](../integration/pockettenant.md)。
 
 ## 5. API 验证与客户端 SDK 的区别
 

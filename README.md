@@ -2,7 +2,7 @@
 
 为 .NET 产品提供可复用的 OAuth 2.0 / OpenID Connect 客户端能力，按机器客户端、交互式登录与桌面会话分阶段建设。
 
-机器客户端首版（M1 + M2）已在 DuckLake SDK 与 Onboarding 正式采用。SDK 使用 Basic 认证和令牌缓存，Onboarding 两个管理面按次读取凭据并使用表单认证。D1 第一步已形成 PocketTenant 桌面协议、浏览器及产品接入的开发候选。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [使用与验证](docs/development/machine-client.md) · [阶段状态](docs/product/roadmap.md)
+机器客户端首版（M1 + M2）已在 DuckLake SDK 与 Onboarding 正式采用。SDK 使用 Basic 认证和令牌缓存，Onboarding 两个管理面按次读取凭据并使用表单认证。D1 已形成 PocketTenant 桌面协议、浏览器、会话协调和产品接入的开发包。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [使用与验证](docs/development/machine-client.md) · [阶段状态](docs/product/roadmap.md)
 
 源码主仓：[dusdong/Du.Identity.Client](https://github.com/dusdong/Du.Identity.Client)。公共源码、组件测试和客户端契约归本仓；Du.Identity 继续维护身份服务端，双方通过公开协议协作。
 
