@@ -1,6 +1,11 @@
 using Du.Identity.Client.Desktop;
 
-internal sealed class DesktopConsole(DesktopOidcClient identity, TextWriter output)
+internal interface IDesktopConsoleSession
+{
+    Task<int> ExecuteAsync(string command, CancellationToken token);
+}
+
+internal sealed class DesktopConsole(DesktopOidcClient identity, TextWriter output) : IDesktopConsoleSession
 {
     internal const int Cancelled = 130;
 
@@ -61,20 +66,26 @@ internal sealed class DesktopConsole(DesktopOidcClient identity, TextWriter outp
         }
         catch (DesktopSessionException error)
         {
-            output.WriteLine(error.Code switch
-            {
-                "DESKTOP_IDENTITY_DISCOVERY_REJECTED" => "operation=discovery-rejected",
-                "DESKTOP_IDENTITY_CALLBACK_UNAVAILABLE" => "operation=callback-unavailable",
-                "DESKTOP_IDENTITY_BROWSER_TIMEOUT" => "operation=browser-timeout",
-                "DESKTOP_IDENTITY_BROWSER_FAILED" => "operation=browser-failed",
-                "DESKTOP_IDENTITY_LOGOUT_UNCONFIRMED" => "logout=unconfirmed",
-                "DESKTOP_IDENTITY_REAUTHENTICATION_REQUIRED" => "session=reauthentication-required",
-                "DESKTOP_IDENTITY_CALLBACK_REJECTED" or "DESKTOP_IDENTITY_LOGIN_REJECTED" or
-                "DESKTOP_IDENTITY_REFRESH_REJECTED" or "DESKTOP_IDENTITY_SUBJECT_CHANGED" or
-                "DESKTOP_IDENTITY_TOKEN_RESPONSE_INVALID" => "operation=rejected",
-                _ => "operation=failed",
-            });
+            output.WriteLine(SessionError(error.Code));
             return 4;
         }
     }
+
+    internal static string SessionError(string code) => code switch
+    {
+        "DESKTOP_IDENTITY_DISCOVERY_REJECTED" => "operation=discovery-rejected",
+        "DESKTOP_IDENTITY_CALLBACK_UNAVAILABLE" => "operation=callback-unavailable",
+        "DESKTOP_IDENTITY_BROWSER_TIMEOUT" => "operation=browser-timeout",
+        "DESKTOP_IDENTITY_BROWSER_FAILED" => "operation=browser-failed",
+        "DESKTOP_IDENTITY_LOGOUT_UNCONFIRMED" => "logout=unconfirmed",
+        "DESKTOP_IDENTITY_REAUTHENTICATION_REQUIRED" => "session=reauthentication-required",
+        "DESKTOP_IDENTITY_CALLBACK_REJECTED" or "DESKTOP_IDENTITY_LOGIN_REJECTED" or
+        "DESKTOP_IDENTITY_REFRESH_REJECTED" or "DESKTOP_IDENTITY_SUBJECT_CHANGED" or
+        "DESKTOP_IDENTITY_TOKEN_RESPONSE_INVALID" => "operation=rejected",
+        "DESKTOP_IDENTITY_ADMISSION_REJECTED" => "operation=admission-rejected",
+        "DESKTOP_IDENTITY_SESSION_EXPIRED" or "DESKTOP_IDENTITY_RESTORE_REJECTED" => "session=expired",
+        "PORTABLE_LOCAL_STORAGE_FAILED" or "PORTABLE_LOCAL_CONTEXT_INVALID" or
+        "DESKTOP_IDENTITY_CLEANUP_INCOMPLETE" => "operation=storage-failed",
+        _ => "operation=failed",
+    };
 }

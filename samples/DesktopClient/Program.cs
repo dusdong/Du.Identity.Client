@@ -6,47 +6,84 @@ using Du.Identity.Client.Desktop;
 if (args is ["--help"])
 {
     Console.WriteLine("用法：DesktopClient <公开配置 JSON> [--browser-launcher <绝对路径>]");
-    Console.WriteLine("命令：login、refresh、status、logout、exit");
+    Console.WriteLine("PortableLocal 追加 --portable-init <上下文 JSON>，再次启动使用 --portable-local <上下文 JSON>");
+    Console.WriteLine("命令：login、refresh、status、logout、exit。PortableLocal 另有 restore、access、admission allow、admission deny");
     return 0;
 }
 
-if (args is not ([_] or [_, "--browser-launcher", _]) ||
-    (args.Length == 3 && (!Path.IsPathFullyQualified(args[2]) || !File.Exists(args[2]))))
+if (args.Length is not (1 or 3 or 5))
+    return InvalidConfiguration();
+
+string? launcher = null;
+string? portable = null;
+var initialize = false;
+for (var index = 1; index < args.Length; index += 2)
 {
-    Console.Error.WriteLine("configuration=invalid");
-    return 2;
+    switch (args[index])
+    {
+        case "--browser-launcher" when launcher is null &&
+            Path.IsPathFullyQualified(args[index + 1]) && File.Exists(args[index + 1]):
+            launcher = args[index + 1];
+            break;
+        case "--portable-init" or "--portable-local" when portable is null:
+            initialize = args[index] == "--portable-init";
+            portable = args[index + 1];
+            break;
+        default:
+            return InvalidConfiguration();
+    }
 }
 
-DesktopOidcClient identity;
+var json = new JsonSerializerOptions
+{
+    UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    AllowDuplicateProperties = false,
+};
 try
 {
     using var configuration = File.OpenRead(args[0]);
-    var options = JsonSerializer.Deserialize<DesktopOidcOptions>(configuration, new JsonSerializerOptions
-    {
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        AllowDuplicateProperties = false,
-    });
+    var options = JsonSerializer.Deserialize<DesktopOidcOptions>(configuration, json);
     if (options is null)
-    {
-        Console.Error.WriteLine("configuration=invalid");
-        return 2;
-    }
+        return InvalidConfiguration();
 
-    var browser = args.Length == 3
-        ? new DesktopLoopbackBrowser((uri, token) => LaunchBrowserAsync(args[2], uri, token))
+    var browser = launcher is not null
+        ? new DesktopLoopbackBrowser((uri, token) => LaunchBrowserAsync(launcher, uri, token))
         : new DesktopLoopbackBrowser();
-    identity = new DesktopOidcClient(options, browser);
+    using var identity = new DesktopOidcClient(options, browser);
+    if (portable is null)
+        return await RunConsoleAsync(new DesktopConsole(identity, Console.Out));
+
+    using var contextFile = File.OpenRead(portable);
+    var context = JsonSerializer.Deserialize<PortableContext>(contextFile, json);
+    if (context is null || context.Root is null)
+        return InvalidConfiguration();
+
+    Action<string> trace = value => Console.WriteLine("event:" + value);
+    using var storage = new PortableSessionStorage(context, options, initialize, trace);
+    await using var session = new PortableSession(new BrowserSessionProtocol(identity), storage, Console.Out, trace: trace);
+    return await RunConsoleAsync(session);
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
     or NotSupportedException or JsonException or DesktopOidcException)
 {
+    return InvalidConfiguration();
+}
+catch (DesktopSessionException error)
+{
+    Console.Error.WriteLine(error.Code == "PORTABLE_LOCAL_LEASE_UNAVAILABLE"
+        ? "portable-local=lease-unavailable"
+        : "portable-local=unavailable");
+    return 4;
+}
+
+static int InvalidConfiguration()
+{
     Console.Error.WriteLine("configuration=invalid");
     return 2;
 }
 
-using (identity)
+static async Task<int> RunConsoleAsync(IDesktopConsoleSession session)
 {
-    var session = new DesktopConsole(identity, Console.Out);
     Console.WriteLine("ready");
     var exitCode = 0;
     while (Console.ReadLine() is { } command)

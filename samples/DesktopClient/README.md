@@ -56,3 +56,45 @@ dotnet bin/Release/net10.0/DesktopClient.dll "$DESKTOP_CLIENT_CONFIGURATION"
 | `3` | 无会话时请求刷新 |
 | `4` | 协议拒绝、端点或浏览器失败、回调超时、需要重新登录，或无法确认远端退出 |
 | `130` | 操作被用户取消 |
+
+## 显式启用 PortableLocal
+
+PortableLocal 使用和上文相同的冻结包及公开 OIDC 配置。它是新安装/profile 的独立样例。首次使用前，创建一个仅当前账户可以访问的父目录，再选一个尚不存在的子目录作为会话根。Unix 父目录权限为 `0700`，从文件系统根到会话根的路径必须使用真实目录。Windows 在当前用户拥有的父目录上禁用 ACL 继承，给予当前用户 FullControl，并让子目录和文件继承该规则。样例要求专用本地文件系统，例如 APFS、NTFS 或 ext4。
+
+另外创建上下文 JSON，用新生成的 UUID 和本次 profile 名。示例中的根路径须换成上述子目录的绝对路径。应保留这份设置供后续启动使用。
+
+```json
+{
+  "Root": "/absolute/private-parent/new-session",
+  "InstallationId": "34c61cb7-9188-42b3-872c-5c5f5842462c",
+  "Profile": "desktop-example"
+}
+```
+
+```sh
+dotnet bin/Release/net10.0/DesktopClient.dll "$DESKTOP_CLIENT_CONFIGURATION" --portable-init "$DESKTOP_PORTABLE_CONTEXT"
+dotnet bin/Release/net10.0/DesktopClient.dll "$DESKTOP_CLIENT_CONFIGURATION" --portable-local "$DESKTOP_PORTABLE_CONTEXT"
+```
+
+| 命令 | PortableLocal 行为 |
+| --- | --- |
+| `login` | 通过浏览器完成 OIDC，在样例准入通过并持久提交后发布 |
+| `restore` | 启动后显式读取会话，向受信 Host 交换刷新凭据，再经准入和持久提交发布 |
+| `access` 或 `refresh` | 读取协调器的访问状态。Access Token 剩余超过一分钟时复用，进入窗口才刷新。默认内存模式的 `refresh` 仍立即发起 OIDC 刷新 |
+| `admission allow`、`admission deny` | 控制本进程的样例业务准入，供验证 Login、Refresh 和 Restore。真实消费者应接入自身业务账号状态 |
+| `logout` | 分别输出本进程清空、持久撤销、凭据材料清理和浏览器远端退出。任一未确认结果返回失败 |
+| `exit` 或输入结束 | 正常释放进程锁，保留已提交的会话，供后续显式恢复 |
+
+每次登录建立八小时绝对会话期限，刷新和恢复沿用该截止点。PortableLocal 的退出码 3 也包括无可恢复会话。若返回 `session=reauthentication-required`，在同一个可核验上下文用 `login` 建立新会话。目录存在时 `--portable-init` 失败。缺失密钥、解密失败、上下文错配或权限不符时，应由这份样例数据的所有者检查，保留未知对象原件。
+
+样例终身持有会话根的进程锁。恢复材料以 AES-GCM 加密，校验格式、根路径、安装 UUID、profile、Issuer、ClientId 和 Scope。Subject、Refresh Token 与原截止点一起写入加密记录。根密钥保存在同一用户专用目录，安全性由该 OS 账户与文件系统权限保障。同一用户的备份回滚、掉电持久性和产品 Native 迁移不在样例资格内。存储先发布交换中的状态，再调用远端；提交前进程中止时再次启动要求重认证。注销先提交持久撤销，再尝试清理记录和完成远端浏览器回调。若持久撤销未确认，样例仍报告注销失败且旧状态可能恢复。
+
+## 样例测试
+
+用上一节的隔离 NuGet 源从 Client 仓根运行下列命令。夹具生成合成凭据，并启动独立的 .NET 进程测试操作系统权限、锁和重启。可在 macOS、Windows、Linux 上分别执行。每个平台的独立输出才说明该平台实际执行过样例。
+
+```sh
+dotnet restore tests/DesktopClient.Sample.Tests/DesktopClient.Sample.Tests.csproj --configfile "$DESKTOP_NUGET_CONFIG"
+dotnet test tests/DesktopClient.Sample.Tests/DesktopClient.Sample.Tests.csproj -c Release --no-restore \
+  --logger 'trx;LogFileName=portable-session.trx' --results-directory "$DESKTOP_TEST_OUTPUT"
+```

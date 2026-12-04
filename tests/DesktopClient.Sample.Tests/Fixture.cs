@@ -1,0 +1,44 @@
+using Du.Identity.Client.Desktop;
+
+internal sealed class Fixture : IDesktopSessionProtocol
+{
+    internal static DesktopOidcOptions Options => new()
+    {
+        Issuer = "https://identity.example/",
+        ClientId = "sample-fixture",
+        Scope = "openid offline_access",
+        AuthorizeEndpoint = "https://identity.example/connect/authorize",
+        TokenEndpoint = "https://identity.example/connect/token",
+        EndSessionEndpoint = "https://identity.example/connect/logout",
+        RedirectUri = "http://127.0.0.1:18753/identity/callback",
+        PostLogoutRedirectUri = "http://127.0.0.1:18753/identity/logout",
+    };
+
+    internal static readonly Guid Installation = new("572ec77a-bf66-4827-ac89-361e6cb69db0");
+    internal Func<CancellationToken, Task<DesktopIdentityTokens>>? Login;
+    internal Func<string, string, CancellationToken, Task<DesktopIdentityTokens>>? Refresh;
+    internal bool RemoteFailure;
+    internal int Exchanges;
+
+    public Task<DesktopIdentityTokens> LoginAsync(CancellationToken token) =>
+        Login?.Invoke(token) ?? Task.FromResult(Tokens());
+    public Task<DesktopIdentityTokens> RefreshAsync(string refresh, string subject, CancellationToken token)
+    {
+        Interlocked.Increment(ref Exchanges);
+        return Refresh?.Invoke(refresh, subject, token) ??
+            Task.FromResult(Tokens(refresh: refresh == "fixture-r1" ? "fixture-r2" : "fixture-r3", subject: subject));
+    }
+
+    public Task LogoutAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return RemoteFailure ? Task.FromException(new DesktopSessionException("FIXTURE_REMOTE_UNCONFIRMED")) : Task.CompletedTask;
+    }
+
+    internal static DesktopIdentityTokens Tokens(string refresh = "fixture-r1", string subject = "fixture-user",
+        DateTimeOffset? expires = null) => new()
+    {
+        Subject = subject, AccessToken = "fixture-access", RefreshToken = refresh,
+        ExpiresAt = expires ?? DateTimeOffset.UtcNow.AddMinutes(5),
+    };
+}
