@@ -4,6 +4,9 @@ namespace Du.Identity.Client.Desktop;
 public interface IDesktopSessionStorage
 {
     Task<DesktopSessionCredential?> ReadAsync(CancellationToken token);
+
+    /// <summary>只有确认目标不存在时才返回 null。读取失败须保留错误并让协调器停止删除。</summary>
+    Task<DesktopSessionCredential?> ReadForSignOutAsync(CancellationToken token) => ReadAsync(token);
     Task PrepareLoginAsync(CancellationToken token);
     Task WriteAsync(DesktopSessionCredential value, CancellationToken token);
     Task DeleteAsync(CancellationToken token);
@@ -27,7 +30,22 @@ public interface IDesktopSessionProtocol
     /// <summary>兑换已确认后发生取消时，抛出 REAUTHENTICATION_REQUIRED，使旧凭据失效。</summary>
     Task<DesktopIdentityTokens> RefreshAsync(string refreshToken, string subject, CancellationToken token);
 
+    Task RevokeRefreshTokenAsync(string refreshToken, CancellationToken token);
     Task LogoutAsync(CancellationToken token);
+}
+
+public enum DesktopRefreshRevocation
+{
+    NoCredential,
+    Accepted,
+    Unconfirmed,
+}
+
+public sealed record DesktopSignOutResult(bool LocalRemovalConfirmed, DesktopRefreshRevocation RefreshRevocation,
+    bool BrowserLogoutConfirmed)
+{
+    public bool LocalTargetKnown { get; init; } = true;
+    public string? LocalFailureCode { get; init; }
 }
 
 public class DesktopSessionException(string code) : Exception(code)

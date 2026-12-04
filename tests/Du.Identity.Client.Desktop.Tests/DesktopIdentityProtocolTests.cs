@@ -87,6 +87,35 @@ public sealed class DesktopIdentityProtocolTests
         Assert.Equal("https://localhost:7443/connect/logout", fixture.LastStart.GetLeftPart(UriPartial.Path));
     }
 
+    [Fact]
+    public async Task RevocationPostsOnlyPublicClientAndRefreshTokenToExactDiscoveredEndpoint()
+    {
+        using var fixture = new Fixture();
+        await fixture.Client.RevokeRefreshTokenAsync("refresh-sentinel", CancellationToken.None);
+        Assert.Equal(1, fixture.Revocations);
+        Assert.Equal(0, fixture.Exchanges);
+        Assert.Null(fixture.LastStart);
+    }
+
+    [Theory]
+    [InlineData("discovery-issuer")]
+    [InlineData("revocation-missing")]
+    [InlineData("revocation-external")]
+    [InlineData("revocation-path")]
+    [InlineData("revocation-http")]
+    [InlineData("revocation-query")]
+    [InlineData("revocation-redirect")]
+    public async Task RevocationRejectsUntrustedDestinationOrRedirect(string fault)
+    {
+        using var fixture = new Fixture { Fault = fault };
+        var error = await Assert.ThrowsAsync<DesktopOidcException>(() =>
+            fixture.Client.RevokeRefreshTokenAsync("refresh-sentinel", CancellationToken.None));
+        Assert.Equal("DESKTOP_IDENTITY_REVOCATION_UNCONFIRMED", error.Code);
+        Assert.Equal(fault == "revocation-redirect" ? 1 : 0, fixture.Revocations);
+        Assert.Equal(0, fixture.Exchanges);
+        Assert.DoesNotContain("refresh-sentinel", error.ToString());
+    }
+
     private sealed class Fixture : IDisposable
     {
         private readonly RSA _key = RSA.Create(2048);
@@ -98,12 +127,14 @@ public sealed class DesktopIdentityProtocolTests
             Scope = "openid profile offline_access",
             AuthorizeEndpoint = "https://localhost:7443/connect/authorize",
             TokenEndpoint = "https://localhost:7443/connect/token",
+            RevocationEndpoint = "https://localhost:7443/connect/revocation",
             EndSessionEndpoint = "https://localhost:7443/connect/logout",
             RedirectUri = "http://127.0.0.1:18573/identity/callback",
             PostLogoutRedirectUri = "http://127.0.0.1:18573/identity/logout",
         };
         public string? Fault;
         public int Exchanges;
+        public int Revocations;
         public Uri? LastStart;
         public Action? OnRefreshResponse;
         private string _nonce = "";
@@ -122,6 +153,15 @@ public sealed class DesktopIdentityProtocolTests
                 return Json(new
                 { issuer = Fault == "discovery-issuer" ? "https://wrong.invalid/" : _options.Issuer, authorization_endpoint = _options.Issuer + "connect/authorize",
                   token_endpoint = Fault == "external-token" ? "https://outside.invalid/token" : _options.Issuer + "connect/token",
+                  revocation_endpoint = Fault switch
+                  {
+                      "revocation-external" => "https://wrong.invalid/connect/revocation",
+                      "revocation-path" => _options.Issuer + "connect/other",
+                      "revocation-http" => "http://localhost:7443/connect/revocation",
+                      "revocation-query" => _options.RevocationEndpoint + "?extra=true",
+                      "revocation-missing" => null,
+                      _ => _options.RevocationEndpoint,
+                  },
                   end_session_endpoint = _options.Issuer + "connect/logout",
                   jwks_uri = Fault == "external-jwks" ? "https://outside.invalid/keys" : _options.Issuer + "keys",
                   response_types_supported = new[] { "code" }, response_modes_supported = new[] { "query" },
@@ -134,8 +174,22 @@ public sealed class DesktopIdentityProtocolTests
                 return Json(new { keys = new[] { new { kty = "RSA", kid = "test", use = "sig", alg = "RS256",
                     n = Base64UrlEncoder.Encode(key.Modulus!), e = Base64UrlEncoder.Encode(key.Exponent!) } } });
             }
-            Assert.Equal("/connect/token", request.RequestUri.AbsolutePath);
             var form = QueryHelpers.ParseQuery(await request.Content!.ReadAsStringAsync());
+            if (request.RequestUri.AbsolutePath == "/connect/revocation")
+            {
+                Revocations++;
+                Assert.Equal(HttpMethod.Post, request.Method);
+                Assert.Equal("application/x-www-form-urlencoded", request.Content!.Headers.ContentType?.MediaType);
+                Assert.Null(request.Headers.Authorization);
+                Assert.Equal(3, form.Count);
+                Assert.Equal(_options.ClientId, form["client_id"]);
+                Assert.Equal("refresh_token", form["token_type_hint"]);
+                Assert.Equal("refresh-sentinel", form["token"]);
+                return Fault == "revocation-redirect"
+                    ? new(HttpStatusCode.TemporaryRedirect) { Headers = { Location = new Uri(_options.TokenEndpoint) } }
+                    : new(HttpStatusCode.OK);
+            }
+            Assert.Equal("/connect/token", request.RequestUri.AbsolutePath);
             Exchanges++; Assert.False(form.ContainsKey("client_secret")); Assert.Null(request.Headers.Authorization);
             Assert.Equal(_options.ClientId, form["client_id"]);
             if (form["grant_type"] == "authorization_code")
