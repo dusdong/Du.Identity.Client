@@ -58,9 +58,9 @@ M1 + M2 可交付需要：基础组件独立构建和测试；SDK 与 Onboarding
 
 当前采用组合的公共包、SDK 包、源码提交与平台证据集中登记在[机器客户端正式采用](../development/machine-client.md#m2-正式采用)。
 
-## 4. D1：保留的桌面与长期会话规则
+## 4. D1：桌面库、样例与产品会话
 
-调整顺序不删除已经识别的桌面风险。以下规则在 D1 实现相应能力时执行，不作为机器首包的前置条件；Web 专属接入按实际需要另定范围。
+D1 由公共桌面库实现协议、浏览器回调和会话协调，PocketTenant 在实际产品入口验证宿主存储、业务准入及声明平台。独立控制台样例和组件测试各有入口。[桌面项目](../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [样例测试](../../samples/DesktopClient/README.md#样例测试) · [产品接入](../integration/pockettenant.md)
 
 | 范围 | 必要场景 | 可观察的通过条件 |
 |---|---|---|
@@ -74,6 +74,10 @@ M1 + M2 可交付需要：基础组件独立构建和测试；SDK 与 Onboarding
 | 日志与错误 | 登录、刷新、回调和存储故障 | 不输出密码、Secret、Token、私钥或原始敏感负载 |
 
 D1 状态转换以[客户端生命周期](../architecture/client-lifecycle.md)为准，存储以[凭据设计](../architecture/credential-storage.md)为准。实际采用 PocketTenant 后，再按受测范围声明桌面能力和跨产品采用；机器阶段通过不能替代上述结果。
+
+### 当前源码验证入口
+
+`Du.Identity.Client.slnx` 包含机器库 MSTest 和桌面库 xUnit 测试。开发线 `a739477` 的 macOS ARM64 Release 合并验证分别通过 61 和 44 项，零失败、零跳过。独立控制台的跨进程恢复测试位于另一个项目，按其锁定包和隔离 NuGet 源执行。[解决方案](../../Du.Identity.Client.slnx) · [机器测试项目](../../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [桌面测试项目](../../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [样例测试入口](../../samples/DesktopClient/README.md#样例测试)
 
 ## 5. 平台与 PortableLocal 按能力验证
 
@@ -92,7 +96,7 @@ PortableLocal 可与 M1、M2、D1 并行推进，不因机器优先而推迟设�
 
 ## 6. 依赖、证据与完成判断
 
-首批只建立实际需要的基础 Client 项目，不预建空 Desktop 项目。公共库和独立消费示例不依赖 DuckLake/PocketTenant 业务模型或 SDK、Avalonia、服务端 Core、EF Core 或身份数据库。后续桌面依赖放入对应可选模块，不使机器客户端携带浏览器与监听器。公共实现、组件测试由本仓维护；产品保留装配、授权和适配。
+基础 Client 与 Desktop 已分别建立独立项目。公共库和独立消费示例不依赖 DuckLake/PocketTenant 业务模型或 SDK、Avalonia、服务端 Core、EF Core 或身份数据库。桌面依赖集中在可选的 Desktop 模块，机器客户端只负责非交互认证。公共实现、组件测试由本仓维护；产品保留装配、授权和适配。
 
 若 SDK 通过包交付，使用同一 Client 候选构建的包验证传递依赖和隔离安装，可通过测试本地包源完成。源码工作区构建成功不能代替所声明的包消费结果，公开 NuGet 发布也不是本次验证前提。
 
