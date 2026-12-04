@@ -6,7 +6,7 @@
 
 ## 当前代码入口
 
-Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。开发线 `main` 已合入候选 C，文档复核基线为 `a739477`。[Workspace 归档后结果](https://github.com/dusdong/Du.DuckLake.Workspace/blob/5cf7edc3d3ec661a47cd3cecae18004b69a23520/docs/acceptance/machine-client-m2-postarchive-20261202/README.md) · [产品路线图](product/roadmap.md) · [样例的精确包依赖](../samples/DesktopClient/DesktopClient.csproj)
+Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。开发线 `main` 已合入候选 C，`ff12accb` 更新桌面导航与验收范围，已核对相对 `a739477` 的差异只涉及文档。[Workspace 归档后结果](https://github.com/dusdong/Du.DuckLake.Workspace/blob/5cf7edc3d3ec661a47cd3cecae18004b69a23520/docs/acceptance/machine-client-m2-postarchive-20261202/README.md) · [产品路线图](product/roadmap.md) · [样例的精确包依赖](../samples/DesktopClient/DesktopClient.csproj)
 
 | 主题 | 主文档 | 源码或配置证据 |
 | --- | --- | --- |
@@ -18,11 +18,13 @@ Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。开发线 `main` 已合�
 | 测试 | [验收范围](quality/acceptance.md) | [MSTest 项目](../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [Basic 用例](../tests/Du.Identity.Client.Tests/MachineTokenClientTests.cs) · [桌面库 xUnit](../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [独立桌面样例测试](../samples/DesktopClient/README.md#样例测试) |
 | 关注点 | [路线图](product/roadmap.md) | [凭据和后续会话边界](architecture/credential-storage.md) · [公共包配置](../src/Du.Identity.Client/Du.Identity.Client.csproj) |
 
-机器库运行依赖 .NET 平台，凭据由宿主管理。Basic 在单个凭据上下文中按 Scope 缓存和刷新，PostBody 逐次请求并交由产品处理。桌面库使用 Duende OidcClient、JWT 验证与 ASP.NET Core loopback，宿主负责会话存储和业务准入。2026-09-05 至 2026-12-03 的开发线历史中，`MachineTokenClient.cs` 变更 3 次。[机器库项目](../src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面库项目](../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [会话存储职责](architecture/credential-storage.md)
+机器库运行依赖 .NET 平台，凭据由宿主管理。Basic 在单个凭据上下文中按 Scope 缓存和刷新，PostBody 逐次请求并交由产品处理。桌面库使用 Duende OidcClient、JWT 验证与 ASP.NET Core loopback，宿主负责会话存储和业务准入。[机器库项目](../src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面库项目](../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [会话存储职责](architecture/credential-storage.md)
+
+截至 `ff12accb`，2026-09-06 至 2026-12-04（Asia/Shanghai）的 Git 路径历史中，`MachineTokenClient.cs` 变更 4 次。每个提交对同一路径计一次。此前窗口 2026-09-05 至 2026-12-03 按 `a739477` 统计为 3 次。[机器令牌实现](../src/Du.Identity.Client/MachineTokenClient.cs)
 
 [TODO] Windows 机器令牌路径仍待独立验证，NTFS 存储回执归属原 M2 输入。[M2 平台范围](development/machine-client.md#m2-正式采用)
 
-独立 pack 命令由[开发与消费](development/machine-client.md)维护。当前源码的机器包和桌面包采用 MIT 许可，分别使用 `0.1.0-preview.6` 和 `0.1.0-preview.4`。历史冻结包的许可证元数据以各自原件为准。SDK 采用新包时需更新精确依赖并重新验证同包消费。公开源实测由 [Workspace 发布条件](https://github.com/dusdong/Du.DuckLake.Workspace/blob/master/docs/codebase/CONCERNS.md) 的维护入口持续核对。冻结版本的根 README 随包交付，源代码导航维护在本文和主线文档。
+独立 pack 命令由[开发与消费](development/machine-client.md)维护。本次复核的提交 `ff12accb` 声明机器包 `0.1.0-preview.6`、桌面包 `0.1.0-preview.4`，两者均采用 MIT 许可。历史冻结包的许可证元数据以各自原件为准。SDK 采用新包时需更新精确依赖并重新验证同包消费。冻结版本的根 README 随包交付，源码导航维护在本文和主线文档。[机器包项目](https://github.com/dusdong/Du.Identity.Client/blob/ff12accbf5882c2b3667697b6d2317b7eb0ed3c1/src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面包项目](https://github.com/dusdong/Du.Identity.Client/blob/ff12accbf5882c2b3667697b6d2317b7eb0ed3c1/src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [Workspace 发布条件](https://github.com/dusdong/Du.DuckLake.Workspace/blob/master/docs/codebase/CONCERNS.md)
 
 ## 推荐阅读顺序
 
