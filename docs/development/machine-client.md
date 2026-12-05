@@ -80,6 +80,10 @@ shasum -a 256 "$candidate/feed/$machine" "$candidate/feed/$desktop"
 
 自机器包 `0.1.0-preview.6`、桌面包 `0.1.0-preview.4` 起，两个客户端项目的自有代码使用 MIT 许可。两个项目通过 `PackageLicenseExpression` 声明 `MIT`，并各自在 NuGet 包的根目录携带同一份 [LICENSE](../../src/LICENSE)。第三方依赖沿其各自的许可及版权声明。打包后可检查两份 `.nuspec` 的许可表达式，并与源码逐字节核对包内 `LICENSE`。
 
+## DuckLake 后继候选
+
+机器包 `0.1.0-preview.8` 供 DuckLake SDK `0.1.0-preview.26` 冻结采用。按确切源码提交构建机器包并核对原件与隔离缓存的 SHA-256。SDK 的输入声明记录该原件的版本、源码提交与摘要。PocketTenant 候选所用的 `preview.6` 和 `preview.7` 按各自来源保留。
+
 ## M2 正式采用
 
 DuckLake SDK 延续 Basic 认证、scope 规范化和缓存。Onboarding 的 Identity Admin 与 DuckLake Provisioner 使用同一个公共表单接口，各自按次读取对应凭据并校验精确 scope 集合。两个管理面按配置顺序发送 scope，收到响应后由 Onboarding 根据有效期计算绝对到期时间。
