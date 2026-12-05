@@ -1,0 +1,189 @@
+扫描取证：2026-12-05（Asia/Shanghai），Git 源码基线 9ac81038c0fa716403c4e060211f43829646f62a
+从该提交的 git archive 临时导出追踪的普通文件，排除旧扫描记录和子仓内容。run scan.py 使用该仓 Git 历史，原始 TODO 行仅保留位置。通用扫描的相对 90 天输出随扫描时间滚动，维护页另记固定窗口。
+
+=== DIRECTORY TREE (max depth 3, source files only) ===
+.gitignore
+Du.Identity.Client.slnx
+README.md
+docs
+docs/README.md
+docs/architecture
+docs/architecture/client-lifecycle.md
+docs/architecture/credential-storage.md
+docs/architecture/overview.md
+docs/decisions
+docs/decisions/0001-independent-repository-and-consumption.md
+docs/decisions/0002-ducklake-first-and-phased-client-scope.md
+docs/development
+docs/development/first-implementation-plan.md
+docs/development/machine-client.md
+docs/integration
+docs/integration/ducklake.md
+docs/integration/identity-workspace.md
+docs/integration/pockettenant.md
+docs/maintenance.md
+docs/product
+docs/product/positioning-and-scope.md
+docs/product/roadmap.md
+docs/quality
+docs/quality/acceptance.md
+docs/references
+docs/references/source-review-20261201.md
+eng
+eng/PackArchive.targets
+eng/normalize-desktop-package.py
+samples
+samples/DesktopClient
+samples/DesktopClient/DesktopClient.csproj
+samples/DesktopClient/DesktopConsole.cs
+samples/DesktopClient/PortableFileProtection.cs
+samples/DesktopClient/PortableSession.cs
+samples/DesktopClient/PortableSessionStorage.cs
+samples/DesktopClient/Program.cs
+samples/DesktopClient/README.md
+samples/DesktopClient/packages.lock.json
+samples/MachineClient
+samples/MachineClient/MachineClient.csproj
+samples/MachineClient/Program.cs
+src
+src/Du.Identity.Client
+src/Du.Identity.Client/Du.Identity.Client.csproj
+src/Du.Identity.Client/MachineAccessToken.cs
+src/Du.Identity.Client/MachineAuthenticationException.cs
+src/Du.Identity.Client/MachineTokenClient.cs
+src/Du.Identity.Client/MachineTokenResponse.cs
+src/Du.Identity.Client.Desktop
+src/Du.Identity.Client.Desktop/DesktopIdentityLog.cs
+src/Du.Identity.Client.Desktop/DesktopLoopbackBrowser.cs
+src/Du.Identity.Client.Desktop/DesktopOidcClient.cs
+src/Du.Identity.Client.Desktop/DesktopOidcOptions.cs
+src/Du.Identity.Client.Desktop/DesktopSessionContracts.cs
+src/Du.Identity.Client.Desktop/DesktopSessionCoordinator.cs
+src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj
+src/Du.Identity.Client.Desktop/README.md
+src/LICENSE
+tests
+tests/DesktopClient.Sample.Tests
+tests/DesktopClient.Sample.Tests/DesktopClient.Sample.Tests.csproj
+tests/DesktopClient.Sample.Tests/Fixture.cs
+tests/DesktopClient.Sample.Tests/PortableSessionTests.cs
+tests/DesktopClient.Sample.Tests/Program.cs
+tests/DesktopClient.Sample.Tests/RefreshIdentityTests.cs
+tests/Du.Identity.Client.Desktop.Tests
+tests/Du.Identity.Client.Desktop.Tests/DesktopIdentityProtocolTests.cs
+tests/Du.Identity.Client.Desktop.Tests/DesktopLoopbackTests.cs
+tests/Du.Identity.Client.Desktop.Tests/DesktopSessionCoordinatorTests.cs
+tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj
+tests/Du.Identity.Client.Tests
+tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj
+tests/Du.Identity.Client.Tests/MachineTokenClientTests.cs
+tests/Du.Identity.Client.Tests/PostBodyTokenTests.cs
+
+=== STACK DETECTION (manifest files) ===
+
+--- Du.Identity.Client.slnx ---
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Du.Identity.Client/Du.Identity.Client.csproj" />
+    <Project Path="src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj" />
+    <Project Path="tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj" />
+  </Folder>
+</Solution>
+
+
+=== ENTRY POINTS ===
+No common entry points found. Check 'main' or 'scripts.start' in manifest files above.
+
+=== LINTING AND FORMATTING CONFIG ===
+No linting or formatting config files found in project root.
+
+=== ENVIRONMENT VARIABLE TEMPLATES ===
+No .env.example or .env.template found. Identify required environment variables by searching the code and config for environment variable reads.
+
+=== TODO / FIXME / HACK (production code only, test dirs excluded) ===
+None found.
+
+=== GIT RECENT COMMITS (last 20) ===
+9ac8103 docs(client): 对齐机器与桌面 SDK 接入入口
+a3b5fbf docs: 更新公共客户端源码导航
+ff12acc docs: 更新公共客户端桌面能力与验证导航
+a739477 merge(client): 整合客户端现场差异与候选 C 包配置
+39a03c7 chore(git): 保留公共客户端七项现场差异
+d676639 feat(samples): 验证独占桌面会话持久化与跨进程恢复
+2890f26 feat(samples): 支持独立图形会话的桌面浏览器启动器
+eedd7ce fix(pack): 固定后继客户端预览包与 MIT 许可
+1be12d7 feat(samples): 添加独立桌面身份验证 Console
+ae711fc feat(identity): 固定候选 B 的桌面与机器客户端源码
+6f66088 fix(auth): 将 Basic 成功响应字段错误转换为脱敏认证异常
+66508f5 docs(client): 说明机器令牌的固定 scope 与按次取用
+635a8a0 docs(client): 明确机器客户端导航与冻结包消费
+58a89d4 docs(client): 收口 M2 机器客户端正式采用
+d5abbc7 feat(client): 增加逐次表单认证的机器令牌请求
+a8383c9 docs(client): 收口 M1 SDK 正式采用状态
+13bcc57 docs(client): 回填 M1 受测输入与独立消费结果
+ef90ae5 feat(client): 提取独立 Basic 机器令牌客户端
+b28588a docs: adopt DuckLake-first client implementation plan
+e8227b5 docs: establish client architecture and adoption documentation
+
+=== HIGH-CHURN FILES (last 90 days, top 20) ===
+  10 README.md
+  10 docs/development/machine-client.md
+   8 docs/product/roadmap.md
+   7 docs/README.md
+   6 docs/integration/ducklake.md
+   6 src/Du.Identity.Client/Du.Identity.Client.csproj
+   5 docs/architecture/overview.md
+   4 docs/integration/pockettenant.md
+   4 docs/quality/acceptance.md
+   4 src/Du.Identity.Client/MachineTokenClient.cs
+   3 docs/integration/identity-workspace.md
+   3 src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj
+   3 samples/DesktopClient/Program.cs
+   3 samples/DesktopClient/README.md
+   3 docs/architecture/client-lifecycle.md
+   3 docs/architecture/credential-storage.md
+   3 docs/product/positioning-and-scope.md
+   3 docs/development/first-implementation-plan.md
+   2 src/LICENSE
+   2 samples/DesktopClient/DesktopClient.csproj
+
+=== MONOREPO SIGNALS ===
+No monorepo signals detected.
+
+=== CODE METRICS ===
+Total files scanned: 55
+Total lines of code: 4140
+
+Files by language:
+  Other: 29
+  C#: 25
+  Python: 1
+
+Top 10 largest files:
+tests/DesktopClient.Sample.Tests/PortableSessionTests.cs: 23.2KB
+tests/Du.Identity.Client.Desktop.Tests/DesktopSessionCoordinatorTests.cs: 20.6KB
+tests/Du.Identity.Client.Tests/PostBodyTokenTests.cs: 16.0KB
+src/Du.Identity.Client/MachineTokenClient.cs: 15.5KB
+docs/development/machine-client.md: 12.9KB
+docs/quality/acceptance.md: 12.6KB
+samples/DesktopClient/PortableSessionStorage.cs: 12.1KB
+src/Du.Identity.Client.Desktop/DesktopOidcClient.cs: 11.6KB
+src/Du.Identity.Client.Desktop/DesktopSessionCoordinator.cs: 10.6KB
+tests/Du.Identity.Client.Desktop.Tests/DesktopIdentityProtocolTests.cs: 10.5KB
+
+=== CI/CD PIPELINES ===
+No CI/CD pipelines detected.
+
+=== CONTAINERS & ORCHESTRATION ===
+No containerization configs detected.
+
+=== SECURITY & COMPLIANCE ===
+No security configs detected.
+
+=== PERFORMANCE & TESTING ===
+No performance testing configs detected.
+
+=== SCAN COMPLETE ===

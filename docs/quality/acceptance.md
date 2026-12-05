@@ -77,7 +77,11 @@ D1 状态转换以[客户端生命周期](../architecture/client-lifecycle.md)�
 
 ### 当前源码验证入口
 
-`Du.Identity.Client.slnx` 包含机器库 MSTest 和桌面库 xUnit 测试。开发线 `a739477` 的 macOS ARM64 Release 合并验证分别通过 61 和 44 项，零失败、零跳过。独立控制台的跨进程恢复测试位于另一个项目，按其锁定包和隔离 NuGet 源执行。[解决方案](../../Du.Identity.Client.slnx) · [机器测试项目](../../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [桌面测试项目](../../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [样例测试入口](../../samples/DesktopClient/README.md#样例测试)
+`Du.Identity.Client.slnx` 包含机器库 MSTest 4.5.3 和桌面库 xUnit 2.9.3 测试。桌面库和样例的适配器是 VSTest。2026-12-04 的 Workspace 三仓验收固定 Client `a3b5fbf`，macOS ARM64 Release 机器库 61 项、桌面库 44 项通过，零失败、零跳过。[组件回执](https://github.com/dusdong/Du.Identity.Workspace/blob/74a0b3c6f358952074fc38538134bd233a759a81/openspec/changes/archive/2026-12-04-refresh-three-repo-development-baseline/verification-components.md)独立控制台的跨进程恢复测试位于另一个项目，按其锁定包和隔离 NuGet 源执行。[解决方案](../../Du.Identity.Client.slnx) · [机器测试项目](../../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [桌面测试项目](../../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [样例测试入口](../../samples/DesktopClient/README.md#样例测试)
+
+机器测试以注入的 HTTP handler 和时钟检查认证、缓存、并发和错误返回。桌面组件用协议、时钟和存储替身验证操作代次，loopback 测试直接验证回调生命周期。样例测试用隔离 NuGet 源的冻结包，启动 .NET 子进程验证权限、进程锁和会话恢复。仓内测试项目和样例入口未见覆盖率百分比门禁。
+
+- 证据见 [机器断言](../../tests/Du.Identity.Client.Tests/MachineTokenClientTests.cs)、[桌面断言](../../tests/Du.Identity.Client.Desktop.Tests/DesktopSessionCoordinatorTests.cs)、[loopback 测试](../../tests/Du.Identity.Client.Desktop.Tests/DesktopLoopbackTests.cs)、[样例夹具](../../tests/DesktopClient.Sample.Tests/Fixture.cs)、[样例验证命令](../../samples/DesktopClient/README.md#样例测试)。
 
 ## 5. 平台与 PortableLocal 按能力验证
 

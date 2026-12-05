@@ -2,7 +2,7 @@
 
 状态：**机器客户端首版已正式采用，D1 协议、浏览器和会话协调形成 PocketTenant 开发候选**
 
-维护日期：2026-12-03
+维护日期：2026-12-05
 
 ## 1. 目标与源码归属
 
@@ -24,7 +24,7 @@ SDK 的 Basic 认证和 Onboarding 的按次表单认证都已正式采用公共
 
 首版输入为 DuckLake 的[SDK 令牌提供器](https://github.com/dusdong/Du.DuckLake.Client/blob/5050e8576a9e4453d71378ae39e04d32c6f1357a/src/Du.DuckLake.Client/V2/Auth/ClientCredentialsAccessTokenProvider.cs)与[Onboarding 提供器](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/src/Du.DuckLake.Onboarding/Adapters/OAuthClientCredentialsTokenProvider.cs)。PocketTenant 的[桌面协议](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentityProtocol.cs)和[Web 刷新](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/src/PocketTenant.Web.Admin/Infrastructure/Auth/WebIdentityProtocolClient.cs)保留为后续研究输入。固定来源与版本解释见[源码研究记录](../references/source-review-20261201.md)。
 
-## 3. 首批项目与依赖方向
+## 3. 当前工程与依赖方向
 
 | 项目 | 职责 | 依赖约束 |
 | --- | --- | --- |
@@ -33,16 +33,11 @@ SDK 的 Basic 认证和 Onboarding 的按次表单认证都已正式采用公共
 
 桌面包独立于机器包。应用实现凭据存储并绑定其配置上下文。Web 集成按后续实际共性评估，不设置必须先完成的中间阶段。
 
-以下为拟议的代码依赖方向，不表示 HTTP 请求顺序。末端是内部协议实现选择，不预设一个新的独立程序集。
+实际源码中，DuckLake 两个适配都使用公共机器入口，机器库以 .NET `HttpClient` 发送协议请求并解析 JSON。D1 继续使用 PocketTenant 的 Duende OidcClient。两套 SDK 各有公开类型与协议实现。项目间依赖从 csproj 检查，跨进程请求从[客户端生命周期](client-lifecycle.md)追踪。
 
-```mermaid
-flowchart TB
-    S["DuckLake SDK 适配"] --> C["Du.Identity.Client"]
-    O["DuckLake Onboarding 适配"] --> C
-    C --> L["内部协议请求实现（待选择）"]
-```
+`src/` 中项目与程序集同名，`tests/` 有机器、桌面与独立样例测试项目。机器与桌面消费入口分别是 `samples/MachineClient/Program.cs` 和 `samples/DesktopClient/Program.cs`。后者显式选择内存会话或 PortableLocal 适配。`eng/` 存放包归档目标与成品规范化脚本，`docs/` 维护设计、接入、验收及固定历史。
 
-DuckLake 的上述输入是自行编写的 HTTP 协议请求，并未使用 Duende。M1 应结合实际行为明确选择保留合适的 HTTP 实现或采用成熟协议库，记录选择依据；不把 PocketTenant 的 Duende 依赖预设为机器首版方案。公共 API 使用必要的自有类型，不暴露供应商专有结果。D1 沿用 PocketTenant 已采用的 Duende OidcClient。
+- 证据见 [解决方案](../../Du.Identity.Client.slnx)、[机器实现](../../src/Du.Identity.Client/MachineTokenClient.cs)、[桌面实现](../../src/Du.Identity.Client.Desktop/DesktopOidcClient.cs)、[机器样例](../../samples/MachineClient/Program.cs)、[桌面样例](../../samples/DesktopClient/Program.cs)、[归档脚本](../../eng/normalize-desktop-package.py)。
 
 现有 `Du.Identity.Core` 带有账号存储、EF Core、SQLite 和服务端协议依赖，不能作为客户端轻量契约层。[服务端 Core 项目](https://github.com/dusdong/Du.Identity/blob/bad807fe8abd4f9cca8b6c7e69f6bacfca85956c/src/Du.Identity.Core/Du.Identity.Core.csproj)
 
@@ -72,7 +67,7 @@ PocketTenant 适配层在公共协议成功后调用 `PocketTenant.Admin.Sdk` �
 
 客户端的普通运行不读取 Git 状态、不执行身份服务初始化，也不要求调用方提供服务端源码目录。来源版本属于构建与采用信息，运行时需要的是协议配置和经过授权的凭据。库内不保存某个产品的固定端口、角色集合、首页地址或业务数据库标识。
 
-公开配置按明确的客户端上下文使用；机器令牌缓存不得跨越不同服务、客户端身份或授权范围。配置或凭据发生变化时，旧请求不能无声写入新上下文。HTTP 资源和时钟的创建与释放责任需写清楚；D1 再落实浏览器、profile 切换和持久会话的对应责任。
+公开配置按明确的客户端上下文使用；机器令牌缓存不得跨越不同服务、客户端身份或授权范围。配置或凭据发生变化时，旧请求不能无声写入新上下文。HTTP 资源和时钟的创建与释放责任需写清楚；D1 中浏览器回调与会话协调由 Desktop SDK 交付，profile 与实际存储由产品装配。
 
 M1/M2 的结果应能区分协议拒绝、取消、超时和凭据读取失败；D1 再处理长期会话持久化失败及产品业务准入拒绝。原始令牌、服务端响应体和凭据不写入默认字符串表示。产品据此给出操作提示，日志脱敏不依赖消费者逐处隐藏敏感字段。
 

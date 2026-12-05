@@ -45,3 +45,11 @@
 本轮文档变更可以通过文件存在性、相对链接、Markdown 结构和内容一致性检查确认。运行代码的行为与平台结果由独立测试和组合验收分别验证。
 
 [文档导航](README.md) · [项目首页](../README.md)
+
+## 实现惯例
+
+C# 工程按包和职责分目录。类型与方法使用 PascalCase，参数和局部变量使用 camelCase。字段既有 `_protocol` 等前缀形式也有 `timeProvider` 等形式，沿用相应文件周边写法。公开 SDK 项目启用可空引用和隐式 using，源码检出根未配置独立 formatter。依赖由相应 csproj 声明，机器和桌面项目分别编译。
+
+机器入口以 `MachineAuthenticationException` 提供结构化错误。桌面协议和协调器以结构化状态与安全事件供宿主处理。库内测试分别以 MSTest 与 xUnit 验证可观察行为，桌面样例测试单列。
+
+- 证据见 [机器项目](../src/Du.Identity.Client/Du.Identity.Client.csproj)、[机器异常](../src/Du.Identity.Client/MachineAuthenticationException.cs)、[桌面日志](../src/Du.Identity.Client.Desktop/DesktopIdentityLog.cs)、[桌面会话协调](../src/Du.Identity.Client.Desktop/DesktopSessionCoordinator.cs)、[验证入口](quality/acceptance.md#当前源码验证入口)。

@@ -2,6 +2,14 @@
 
 目标框架为 .NET 10。M1 的提取输入为 DuckLake SDK `f2f2c7699766a704160053746a56a213e8f777e0`，对应公共包 `0.1.0-preview.1`。M2 的公共包 `0.1.0-preview.2` 增加逐次表单认证，已随 SDK 和 Onboarding 完成正式组合采用。协议使用 BCL HttpClient 和 System.Text.Json。
 
+## 技术栈与构建输入
+
+机器和 Desktop SDK 目标为 C# / `net10.0`。机器库使用 .NET 的 `HttpClient`、JSON 和并发原语。Desktop 包直接依赖 Duende.IdentityModel.OidcClient 7.1.0、System.IdentityModel.Tokens.Jwt 8.22.0 和 ASP.NET Core 共享框架。源码通过各项目 NuGet 引用与 `Du.Identity.Client.slnx` 构建。桌面样例持有自己的 NuGet 锁文件，机器与桌面样例各自声明精确的冻结包版本。
+
+独立检出没有根 `global.json`。历史打包按下文受测机器 SDK 10.0.404、桌面 SDK 10.0.401 与临时调用目录的 `global.json` 复验。统一本地源码入口为仓根的 `dotnet build Du.Identity.Client.slnx -c Release`，测试矩阵见[验收范围](../quality/acceptance.md#当前源码验证入口)。包归档经仓内 MSBuild 目标与 Python 工具处理。运行地址、ClientId、scope、凭据或桌面端点由调用方输入，样例读公开配置并通过受控输入交付敏感内容。
+
+- 证据见 [解决方案](../../Du.Identity.Client.slnx)、[机器项目](../../src/Du.Identity.Client/Du.Identity.Client.csproj)、[Desktop 项目](../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj)、[打包目标](../../eng/PackArchive.targets)、[桌面锁](../../samples/DesktopClient/packages.lock.json)。
+
 ## 固定身份与 Basic
 
 ```csharp

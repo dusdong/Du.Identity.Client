@@ -8,9 +8,17 @@ Du.DuckLake.Workspace 是第一版的主实施工作区，DuckLake 是首个产�
 
 SDK 和 Onboarding 是 DuckLake 的两个调用点。跨产品采用待 PocketTenant 或其他产品完成实际接入后确认。下文第 1–3 节保留接入前的固定源码观察与实施安排。
 
+2026-12-05 的 DuckLake 本地五仓候选 `4d16ffcb714d740ebb576ae858d0f531aefa844a` 固定服务 `ff5d803` 与 Client `5f93938`，通过 SDK 固定源还原机器 preview.8 与 SDK preview.26。两份包的配对结果见 SDK 固定证据，组合采用仍按当轮 DuckLake 回执记录。GitHub `master` 当日为 `0b3685bc`，其签名保留组合与 M2 原件继续按前述交付解释。[SDK 固定发布回执](https://github.com/dusdong/Du.DuckLake.Client/blob/dce8be4c3fd806ebf2d4c5f4c73c17cf00914972/docs/releases/ducklake-client-0.1.0-preview.26.md)
+
 ### PostBody 开发回归
 
 `Du.Identity.Client 0.1.0-preview.4` 的开发候选采用有界正文和严格字段解析。Onboarding 仍按次读取两个管理面的凭据、按照适配器配置顺序提交 scope，并保留缺失有效期默认 300 秒、零或负数至少 1 秒的策略。DuckLake SDK 自己的机器入口仍使用 Basic。开发回归用隔离副本中的原消费者源码精确引用此包，公开采用对象仍以首版固定记录为准。
+
+### 公共集成边界
+
+客户端使用受信 HTTPS 与标准 OAuth/OIDC。机器库用调用方提供的 HTTP 工厂；Desktop 使用 Discovery、系统浏览器和 loopback 回调。基础机器库将 Basic 缓存限定在实例和 scope，按次表单调用把策略交由宿主。Desktop 存储接口由产品实现，独立样例的 PortableLocal 只管理自己的会话目录。SDK 暴露脱敏错误和状态，代理、服务端 SQLite、TLS 信任和实际业务审计由提供服务与运行环境的各方负责。
+
+- 证据见 [机器协议](../../src/Du.Identity.Client/MachineTokenClient.cs)、[桌面协议](../../src/Du.Identity.Client.Desktop/DesktopOidcClient.cs)、[桌面日志](../../src/Du.Identity.Client.Desktop/DesktopIdentityLog.cs)、[凭据存储职责](../architecture/credential-storage.md)、[Identity Workspace 独立 Host](identity-workspace.md)、[PocketTenant 内嵌消费](pockettenant.md)。
 
 ## 1. 已核对的组合
 

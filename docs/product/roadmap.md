@@ -42,6 +42,27 @@ DuckLake 新 Client 采用沿用其适用的组合验证要求。局部行为测
 
 PocketTenant 原身份采用、现场候选和 PortableLocal 产品合同由其原计划维护。Client 改序不改变原工作包完成情况。PortableLocal 的设计、服务端后端和产品采用可与 M1/M2/D1 并行，客户端会话结果不代替服务端私钥或 HTTPS 改造。
 
+## 维护关注点
+
+- 同名预览版本的来源和摘要须随实际候选核对。专题 `9ac81038` 当前版本、GitHub `main` 的机器 preview.8 与 Workspace 冻结原包各有身份。组件行为通过、源代码联调和产品现场分别由[验证索引](../quality/acceptance.md)及[各消费者回执](../integration/identity-workspace.md)确定。
+- Basic 缓存与刷新门闩按客户端实例和 scope 划分。Desktop 协调器按代次提交，产品仍负责跨进程持久化与租约。当前组件回执主要覆盖功能和隔离。[TODO] 没有本仓实际规模的吞吐量测量可引用。[生命周期](../architecture/client-lifecycle.md)
+- 该基线下，`src/` 和 `samples/` 的追踪 C# 运行源码未发现 `TODO` / `FIXME` / `HACK` 词标记。`tests/` 的追踪 C# 测试另查亦未发现标记。测试缺口按受测范围记录，Workspace 的机器原包已有三端非生产实测；DuckLake M2 原记录中的 Windows 机器令牌与 NTFS 后端是不同覆盖项。PocketTenant 产品的原生正式现场以对应候选为准。[M2 回执](../development/machine-client.md#m2-正式采用) · [PocketTenant](../integration/pockettenant.md)
+
+### 近 90 天变动
+
+取 `9ac81038c0fa716403c4e060211f43829646f62a` 可见路径历史，2026-09-07 至 2026-12-05（Asia/Shanghai，含首尾）。每个提交对同一路径计一次。
+
+| 路径 | 次数 | 关注原因 |
+| --- | ---: | --- |
+| `README.md` 与 `docs/development/machine-client.md` | 各 10 | 检查开发与冻结采用用语。 |
+| `docs/product/roadmap.md` | 8 | 检查阶段状态、受测范围和来源。 |
+| `src/Du.Identity.Client/Du.Identity.Client.csproj` | 6 | 机器源码与包版本。 |
+| `src/Du.Identity.Client/MachineTokenClient.cs` | 4 | 同一实现内的两种策略与错误行为。 |
+
+[扫描记录](../.codebase-scan.txt)来自该提交的 `git archive` 临时导出及同仓 Git 历史。项目、NuGet、MSTest、VSTest/xUnit 及样例入口已经人工核对。
+
+- 证据见 [机器项目](../../src/Du.Identity.Client/Du.Identity.Client.csproj) · [机器实现](../../src/Du.Identity.Client/MachineTokenClient.cs) · [测试矩阵](../quality/acceptance.md#当前源码验证入口)
+
 ## 更新本页时需要的信息
 
 真实交付后记录 Client、消费者与身份服务的版本组合，说明实际平台、已通过范围和剩余事项。未执行直接标为未执行，不沿用其他仓库的历史通过数量。

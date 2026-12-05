@@ -96,3 +96,11 @@ loopback 的本机 HTTP 回调与身份服务的 HTTPS Issuer 是不同用途。
 | 回调取消、超时或进程退出 | 释放对应监听，不遗留可接受旧响应的入口 |
 
 上表用于 D1 的三平台原生桌面接入；M1/M2 按机器客户端范围验证，详见[验收标准](../quality/acceptance.md)。本文不替代产品 API 每次访问的业务授权，也不据现有原型结果宣告新 Client 通过。实现顺序见[路线图](../product/roadmap.md)与[ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)，桌面接入见[PocketTenant 指南](../integration/pockettenant.md)。
+
+## 源码入口与数据流
+
+机器 Basic 调用从 `MachineTokenClient.GetAccessTokenAsync` 进入，以固定 Client 上下文与标准化 scope 选缓存槽。有效期不足时在该槽内协调并发，经 `HttpClient` 走公开令牌端点并解析响应。PostBody 按次取凭据并发送，产品处理是否重试和有效期策略。
+
+Desktop 登录通过 `DesktopOidcClient`、系统浏览器和精确 loopback 路径返回，协议结果先校验，再由 `DesktopSessionCoordinator` 通过注入的协议、时钟和存储协调发布。协调器分别串行化刷新和持久化，代次避免注销后的旧结果提交。样例的 PortableLocal 承担文件和进程租约，业务准入由宿主提供。
+
+- 证据见 [机器实现](../../src/Du.Identity.Client/MachineTokenClient.cs)、[桌面协议](../../src/Du.Identity.Client.Desktop/DesktopOidcClient.cs)、[回调](../../src/Du.Identity.Client.Desktop/DesktopLoopbackBrowser.cs)、[会话协调](../../src/Du.Identity.Client.Desktop/DesktopSessionCoordinator.cs)、[存储接口](../../src/Du.Identity.Client.Desktop/DesktopSessionContracts.cs)、[样例存储](../../samples/DesktopClient/PortableSessionStorage.cs)。

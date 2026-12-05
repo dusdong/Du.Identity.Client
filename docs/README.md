@@ -1,16 +1,14 @@
 # 文档导航
 
-2026-12-04 核对。**机器客户端首版已在 DuckLake 正式采用，D1 桌面库与独立样例已实现，PocketTenant 正式采用按产品候选验收。**
-
-本目录维护项目定位、公共设计、分阶段实施、消费者接入与验证依据。当前方案以 DuckLake 为主实施工作区，首版聚焦机器客户端；PocketTenant 负责后续桌面产品接入。实现进度只在[路线图](product/roadmap.md)集中维护。
+机器客户端首版已在 DuckLake 正式采用。D1 桌面库与独立样例已实现，PocketTenant 的正式采用按产品候选验收。阶段状态由[路线图](product/roadmap.md)维护。
 
 ## 当前代码入口
 
-Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。开发线 `main` 已合入候选 C，`ff12accb` 更新桌面导航与验收范围，已核对相对 `a739477` 的差异只涉及文档。[Workspace 归档后结果](https://github.com/dusdong/Du.DuckLake.Workspace/blob/5cf7edc3d3ec661a47cd3cecae18004b69a23520/docs/acceptance/machine-client-m2-postarchive-20261202/README.md) · [产品路线图](product/roadmap.md) · [样例的精确包依赖](../samples/DesktopClient/DesktopClient.csproj)
+2026-12-05 源码核对基线为文档专题 `9ac81038c0fa716403c4e060211f43829646f62a`，基于 Identity Workspace 当前固定的 `a3b5fbfd9c12b5d18ebd76dc3b046d4fe3672690`。专题的机器源码声明 `0.1.0-preview.6`，桌面源码声明 `0.1.0-preview.4`。GitHub `main` 在 `5f939381f6933f720b64d9aa537bae471fe34079` 将机器源码版本改为 `0.1.0-preview.8`。工作区采用仍按各自冻结原件，现有公共样例固定两份 `0.1.0-preview.2`。 [专题机器项目](../src/Du.Identity.Client/Du.Identity.Client.csproj) · [main 机器项目](https://github.com/dusdong/Du.Identity.Client/blob/5f939381f6933f720b64d9aa537bae471fe34079/src/Du.Identity.Client/Du.Identity.Client.csproj) · [Workspace 联调及采用](integration/identity-workspace.md)
 
 | 主题 | 主文档 | 源码或配置证据 |
 | --- | --- | --- |
-| 技术栈 | [开发与消费](development/machine-client.md) · [Basic 成功响应字段错误](development/machine-client.md#basic-成功响应字段错误) | [`net10.0` 项目与版本](../src/Du.Identity.Client/Du.Identity.Client.csproj) |
+| 技术栈 | [开发与消费](development/machine-client.md#技术栈与构建输入) | [`net10.0` 项目与版本](../src/Du.Identity.Client/Du.Identity.Client.csproj) |
 | 结构 | [架构总览](architecture/overview.md) | [独立解决方案](../Du.Identity.Client.slnx) · [机器样例](../samples/MachineClient/Program.cs) · [桌面样例](../samples/DesktopClient/README.md) |
 | 架构 | [令牌生命周期](architecture/client-lifecycle.md) | [机器令牌实现](../src/Du.Identity.Client/MachineTokenClient.cs) · [桌面会话协调](../src/Du.Identity.Client.Desktop/DesktopSessionCoordinator.cs) |
 | 约定 | [维护约定](maintenance.md) | [结构化异常](../src/Du.Identity.Client/MachineAuthenticationException.cs) |
@@ -18,13 +16,7 @@ Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。开发线 `main` 已合�
 | 测试 | [验收范围](quality/acceptance.md) | [MSTest 项目](../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [Basic 用例](../tests/Du.Identity.Client.Tests/MachineTokenClientTests.cs) · [桌面库 xUnit](../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [独立桌面样例测试](../samples/DesktopClient/README.md#样例测试) |
 | 关注点 | [路线图](product/roadmap.md) | [凭据和后续会话边界](architecture/credential-storage.md) · [公共包配置](../src/Du.Identity.Client/Du.Identity.Client.csproj) |
 
-机器库运行依赖 .NET 平台，凭据由宿主管理。Basic 在单个凭据上下文中按 Scope 缓存和刷新，PostBody 逐次请求并交由产品处理。桌面库使用 Duende OidcClient、JWT 验证与 ASP.NET Core loopback，宿主负责会话存储和业务准入。[机器库项目](../src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面库项目](../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [会话存储职责](architecture/credential-storage.md)
-
-截至 `ff12accb`，2026-09-06 至 2026-12-04（Asia/Shanghai）的 Git 路径历史中，`MachineTokenClient.cs` 变更 4 次。每个提交对同一路径计一次。此前窗口 2026-09-05 至 2026-12-03 按 `a739477` 统计为 3 次。[机器令牌实现](../src/Du.Identity.Client/MachineTokenClient.cs)
-
-[TODO] Windows 机器令牌路径仍待独立验证，NTFS 存储回执归属原 M2 输入。[M2 平台范围](development/machine-client.md#m2-正式采用)
-
-独立 pack 命令由[开发与消费](development/machine-client.md)维护。本次复核的提交 `ff12accb` 声明机器包 `0.1.0-preview.6`、桌面包 `0.1.0-preview.4`，两者均采用 MIT 许可。历史冻结包的许可证元数据以各自原件为准。SDK 采用新包时需更新精确依赖并重新验证同包消费。冻结版本的根 README 随包交付，源码导航维护在本文和主线文档。[机器包项目](https://github.com/dusdong/Du.Identity.Client/blob/ff12accbf5882c2b3667697b6d2317b7eb0ed3c1/src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面包项目](https://github.com/dusdong/Du.Identity.Client/blob/ff12accbf5882c2b3667697b6d2317b7eb0ed3c1/src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [Workspace 发布条件](https://github.com/dusdong/Du.DuckLake.Workspace/blob/master/docs/codebase/CONCERNS.md)
+本仓维护 .NET 机器取令牌及交互式 Desktop 登录 SDK。服务端认证、内嵌模块与标准 Host 由 Du.Identity 维护。独立服务成品由 Du.Identity.Workspace 组装验证。[项目入口](../README.md) · [独立成品与客户端联调](integration/identity-workspace.md)
 
 ## 推荐阅读顺序
 
@@ -57,7 +49,7 @@ Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。开发线 `main` 已合�
 
 **机器客户端实现者**先读架构、实施计划和 DuckLake 接入页；基础 Client 不携带桌面监听器或产品业务依赖。
 
-**桌面接入者**阅读生命周期、存储与 PocketTenant 指南。这些行为继续作为后续阶段输入，不要求机器客户端首版先完成。
+**桌面接入者**阅读生命周期、存储与 PocketTenant 指南。按已实现的桌面库、样例和产品接线定位证据，正式现场看相应消费者。
 
 **审阅者**使用路线图确认阶段，用研究索引核对源码事实，再对照验收约定确认声明范围。文档、实现、采用和发布分别报告。
 
@@ -68,6 +60,6 @@ Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。开发线 `main` 已合�
 - **已实现**：存在可定位的实现提交。
 - **已采用**：消费方固定实际版本，并完成声明范围的接入与适用验收。
 
-当前状态见[路线图](product/roadmap.md)。具体实现进入 OpenSpec 后，由对应 change 维护执行任务，docs 保留稳定设计与接入指引，不另建完成清单。
+当前状态见[路线图](product/roadmap.md)。实现任务和正式采用按实际责任仓登记，docs 保留稳定设计与接入指引。
 
 [返回项目首页](../README.md)
