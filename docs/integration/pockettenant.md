@@ -1,4 +1,4 @@
-# PocketTenant 后续桌面与跨产品接入
+# PocketTenant 桌面开发回接与跨产品采用
 
 维护日期：2026-12-05。
 
@@ -54,6 +54,6 @@ Client 独立构建与组件测试继续适用；独立 Host 对照按 D1 新增
 
 存储后端由产品显式选择，公共会话机制不在内部隐式强制 Keychain。PortableLocal 接入需覆盖完整的保存、恢复、注销和隔离行为；客户端通过并不代表服务端初始化秘密、OIDC 私钥、Data Protection 或 HTTPS 私钥已完成改造。
 
-PocketTenant 主计划中的 PortableLocal 产品合同和实现可以独立并行，不必等待 M1/M2 或全部 D1 公共化完成。后续提取应以产品已选定的存储合同为输入，避免重复实现或重新引入隐式原生后端依赖。
+PocketTenant 主计划中的 PortableLocal 产品合同和实现可以独立并行，不必等待 M1/M2 或全部 D1 公共化完成。PocketTenant 按已选定的存储合同装配公共会话接口，后端选择、恢复与故障结果由产品候选分别验证。
 
 下一步见[首版实施计划](../development/first-implementation-plan.md)与[验收范围](../quality/acceptance.md)。公共边界见[架构总览](../architecture/overview.md)，阶段状态只在[路线图](../product/roadmap.md)维护，固定来源见[源码阅读记录](../references/source-review-20261201.md)。

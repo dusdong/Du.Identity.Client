@@ -1,18 +1,18 @@
 # 凭据、会话存储与 PortableLocal 边界
 
-状态：**机器客户端首版已正式采用，D1 保留设计基线**
+状态：**机器客户端首版已正式采用。D1 的存储接口及独立样例的 PortableLocal 已实现，正式产品采用按消费方候选取证。**
 
-维护日期：2026-12-02
+维护日期：2026-12-05
 
 ## 1. 目标与现状
 
-机器客户端首版为 M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用，重点是受控凭据读取与访问令牌缓存；长期用户会话和桌面存储归后续 D1。基础 Client 不强制 Keychain，也不要求为取机器令牌建立用户登录会话。
+机器客户端首版为 M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用，重点是受控凭据读取与访问令牌缓存；长期用户会话和桌面存储属于 D1。基础 Client 不强制 Keychain，也不要求为取机器令牌建立用户登录会话。
 
 D1 的长期会话需要显式选择存储后端。用户不应通过手工打开系统密码库取得产品登录所需凭据。关闭可选密码库集成后的产品流程仍需按完整跨平台合同实施和验收。 [机器客户端正式采用](../development/machine-client.md#m2-正式采用)
 
-当前 PocketTenant 的桌面工厂在 macOS 选择 Keychain，Du.Identity 的 Development 身份工厂也选择 Keychain/X509Store。公共客户端提取不自动改变这两条产品路径。[桌面工厂](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/Hosting/PocketTenant.Lifecycle/DesktopSessions/NativeDesktopSecrets.cs) · [身份工厂](https://github.com/dusdong/Du.Identity/blob/bad807fe8abd4f9cca8b6c7e69f6bacfca85956c/src/Du.Identity.Core/NativeIdentityStores.cs)
+提取前固定样本中，PocketTenant 的桌面工厂在 macOS 选择 Keychain，Du.Identity 的 Development 身份工厂选择平台原生后端。实际后端按当前宿主输入与消费回执确认。[桌面工厂](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/Hosting/PocketTenant.Lifecycle/DesktopSessions/NativeDesktopSecrets.cs) · [身份工厂](https://github.com/dusdong/Du.Identity/blob/bad807fe8abd4f9cca8b6c7e69f6bacfca85956c/src/Du.Identity.Core/NativeIdentityStores.cs)
 
-PortableLocal 已有原型研究输入，尚不能据此认定本仓存在可用后端，或真实初始化与桌面入口已经采用。原型、服务端能力和产品采用分别解释；来源见[研究记录](../references/source-review-20261201.md)。
+独立样例已实现 PortableLocal 存储，由启动参数显式选择。Identity Workspace 已按固定桌面原包验证三平台非生产会话。PocketTenant 候选 B 的开发接线和正式产品资格分别按产品证据解释。原型资料保留研究时点的结论。[样例与操作](../../samples/DesktopClient/README.md#显式启用-portablelocal) · [Workspace 采用](../integration/identity-workspace.md) · [PocketTenant 开发候选](../integration/pockettenant.md) · [历史研究记录](../references/source-review-20261201.md)
 
 ## 2. 按材料用途划分责任
 
@@ -40,7 +40,7 @@ PortableLocal 已有原型研究输入，尚不能据此认定本仓存在可用
 
 ## 4. D1：长期会话后端由产品显式选择
 
-Native 与 PortableLocal 在本设计中表示候选存储模式，不是已经实现的枚举或配置 API。对应的客户端类型在 D1 实际接入时确定，不作为 M1/M2 的接口建设前提。
+Desktop SDK 通过 `IDesktopSessionStorage` 接入宿主选择的存储。Native 和 PortableLocal 描述保护模式，具体装配由产品或样例提供。机器阶段保持各自的凭据读取机制。[Desktop 存储接口](../../src/Du.Identity.Client.Desktop/DesktopSessionContracts.cs) · [PortableLocal 样例实现](../../samples/DesktopClient/PortableSessionStorage.cs)
 
 | 模式 | 保护边界 | 产品装配要求 |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Native 与 PortableLocal 在本设计中表示候选存储模式，不是已经�
 
 ## 5. PortableLocal 的保护承诺
 
-现有原型研究采用本地根密钥加认证加密的思路。**根密钥与密文位于同一受保护目录时，能读取整个目录的主体也能解密。** 文件加密不提供超出该访问控制边界的保障，不能把它描述成与平台密码库或不可导出私钥相同的保护。
+PortableLocal 样例使用本地根密钥和 AES-GCM 认证加密。**根密钥与密文位于同一受保护目录时，能读取整个目录的主体也能解密。** 文件加密不提供超出该访问控制边界的保障，不能把它描述成与平台密码库或不可导出私钥相同的保护。
 
 实现至少需要明确：
 
@@ -67,7 +67,7 @@ Native 与 PortableLocal 在本设计中表示候选存储模式，不是已经�
 
 ## 6. D1：会话隔离与持久化语义
 
-持久化记录应绑定产品/安装隔离标识、profile、规范 Issuer、ClientId、Subject 和必要期限。具体字段属于拟议合同；产品传入自己的上下文，公共库不能硬编码 PocketTenant 路径或 scope。
+持久化会话应绑定产品/安装隔离标识、profile、规范 Issuer、ClientId、Subject 和必要期限。样例将绑定检查放在存储实现中，产品传入自己的上下文。公共 SDK 的存储接口交接 Subject、刷新凭据和绝对期限。[SDK 存储类型](../../src/Du.Identity.Client.Desktop/DesktopSessionContracts.cs) · [样例存储](../../samples/DesktopClient/PortableSessionStorage.cs)
 
 存储提供读写能力，会话机制负责提交规则，两者需要配合：
 
@@ -77,7 +77,7 @@ Native 与 PortableLocal 在本设计中表示候选存储模式，不是已经�
 4. 删除失败或结果未知时，保留可诊断状态；不能把未知结果报告为完整注销。
 5. 只能清理当前上下文拥有的记录，不能按模糊前缀删除其他 profile 或应用的材料。
 
-PocketTenant 现有 pending/current/obsolete 和撤销标记机制是需要评估保留的输入，迁移时以行为为准，而不是机械保留所有内部文件形式。[现有会话持久化](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/Hosting/PocketTenant.Lifecycle/DesktopSessions/NativeDesktopSessionStore.cs)
+PocketTenant 提取前的 pending/current/obsolete 和撤销标记机制用于核对接入后的保存与清理行为。[现有会话持久化](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/Hosting/PocketTenant.Lifecycle/DesktopSessions/NativeDesktopSessionStore.cs)
 
 ## 7. 与产品初始化及 HTTPS 的衔接
 
@@ -89,7 +89,7 @@ PortableLocal 产品采用还需要服务端分别处理初始化秘密、OIDC �
 
 ## 8. 阶段安排与证据
 
-M1/M2 先完成机器凭据接入、令牌请求和缓存，首版出口不要求桌面长期会话或 PortableLocal 完成。D1 再结合 PocketTenant 真实接入，落实长期会话的显式后端与既有行为。
+M1/M2 先完成机器凭据接入、令牌请求和缓存，首版出口不要求桌面长期会话或 PortableLocal 完成。D1 的公共层已交付存储接口和会话协调。长期会话后端由样例或产品显式装配，PocketTenant 正式现场按其产品候选验证。
 
 **PortableLocal 的服务端设计与 PocketTenant 产品采用可以独立并行，不等待机器、Web、桌面能力全部完成。** 本包不接管服务端秘密、签名/加密私钥、Data Protection 或 TLS 材料。
 

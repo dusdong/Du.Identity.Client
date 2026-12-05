@@ -1,6 +1,6 @@
 # 客户端架构与职责边界
 
-状态：**机器客户端首版已正式采用，D1 协议、浏览器和会话协调形成 PocketTenant 开发候选**
+状态：**DuckLake 已正式采用机器客户端首版。D1 的 Desktop SDK 和独立样例已实现，PocketTenant 已有本地开发回接。**
 
 维护日期：2026-12-05
 
@@ -22,7 +22,7 @@ SDK 的 Basic 认证和 Onboarding 的按次表单认证都已正式采用公共
 | PocketTenant 桌面 | OIDC 登录、刷新、退出、浏览器回调、会话恢复和产品业务准入 | D1 从实际行为提取，保留产品判断 |
 | PocketTenant Web.Admin | ASP.NET Core OIDC 初始登录，IdentityModel 协议刷新和业务用户投影 | 后续按真实共性评估，不作为机器首版前置条件 |
 
-首版输入为 DuckLake 的[SDK 令牌提供器](https://github.com/dusdong/Du.DuckLake.Client/blob/5050e8576a9e4453d71378ae39e04d32c6f1357a/src/Du.DuckLake.Client/V2/Auth/ClientCredentialsAccessTokenProvider.cs)与[Onboarding 提供器](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/src/Du.DuckLake.Onboarding/Adapters/OAuthClientCredentialsTokenProvider.cs)。PocketTenant 的[桌面协议](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentityProtocol.cs)和[Web 刷新](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/src/PocketTenant.Web.Admin/Infrastructure/Auth/WebIdentityProtocolClient.cs)保留为后续研究输入。固定来源与版本解释见[源码研究记录](../references/source-review-20261201.md)。
+首版输入为 DuckLake 的[SDK 令牌提供器](https://github.com/dusdong/Du.DuckLake.Client/blob/5050e8576a9e4453d71378ae39e04d32c6f1357a/src/Du.DuckLake.Client/V2/Auth/ClientCredentialsAccessTokenProvider.cs)与[Onboarding 提供器](https://github.com/dusdong/Du.DuckLake.Workspace/blob/b4262e748ef8e822e2600adce9afedbaf11231e2/src/Du.DuckLake.Onboarding/Adapters/OAuthClientCredentialsTokenProvider.cs)。PocketTenant 的[桌面协议](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/app/PocketTenant.Desktop/Features/Identity/DesktopIdentityProtocol.cs)和[Web 刷新](https://github.com/dusdong/PocketTenant/blob/f692de74f42c2bebbafb5561464c34200e9b399c/src/PocketTenant.Web.Admin/Infrastructure/Auth/WebIdentityProtocolClient.cs)保留为提取前的研究输入。固定来源与版本解释见[源码研究记录](../references/source-review-20261201.md)。
 
 ## 3. 当前工程与依赖方向
 

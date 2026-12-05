@@ -14,7 +14,7 @@
 | 约定 | [维护约定](maintenance.md) | [结构化异常](../src/Du.Identity.Client/MachineAuthenticationException.cs) |
 | 集成 | [DuckLake 接入](integration/ducklake.md) | [HTTP 认证入口](../src/Du.Identity.Client/MachineTokenClient.cs) · [PocketTenant 桌面接入](integration/pockettenant.md) |
 | 测试 | [验收范围](quality/acceptance.md) | [MSTest 项目](../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [Basic 用例](../tests/Du.Identity.Client.Tests/MachineTokenClientTests.cs) · [桌面库 xUnit](../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [独立桌面样例测试](../samples/DesktopClient/README.md#样例测试) |
-| 关注点 | [路线图](product/roadmap.md) | [凭据和后续会话边界](architecture/credential-storage.md) · [公共包配置](../src/Du.Identity.Client/Du.Identity.Client.csproj) |
+| 关注点 | [路线图](product/roadmap.md) | [凭据和会话存储边界](architecture/credential-storage.md) · [公共包配置](../src/Du.Identity.Client/Du.Identity.Client.csproj) |
 
 本仓维护 .NET 机器取令牌及交互式 Desktop 登录 SDK。服务端认证、内嵌模块与标准 Host 由 Du.Identity 维护。独立服务成品由 Du.Identity.Workspace 组装验证。[项目入口](../README.md) · [独立成品与客户端联调](integration/identity-workspace.md)
 
@@ -24,7 +24,7 @@
 2. [ADR 0002](decisions/0002-ducklake-first-and-phased-client-scope.md)：理解改序原因和新的工作区分工。
 3. [架构总览](architecture/overview.md)：查看阶段对应的项目与依赖方向。
 4. [首版实施计划](development/first-implementation-plan.md)：从 DuckLake SDK 提取、回接，再采用到 Onboarding。
-5. [验收约定](quality/acceptance.md)：按机器客户端与后续桌面能力分别确认结果。
+5. [验收约定](quality/acceptance.md)：分别查看机器客户端、桌面组件、样例与产品采用证据。
 
 ## 完整目录
 
@@ -33,13 +33,13 @@
 | 产品 | [定位与范围](product/positioning-and-scope.md) | 长期目标、首版范围与产品边界 |
 | 产品 | [路线图与状态](product/roadmap.md) | 当前状态、阶段出口和下一步 |
 | 架构 | [架构总览](architecture/overview.md) | 机器与桌面项目、依赖关系和职责边界 |
-| 架构 | [客户端生命周期](architecture/client-lifecycle.md) | 机器令牌生命周期与后续交互式会话约束 |
+| 架构 | [客户端生命周期](architecture/client-lifecycle.md) | 机器令牌生命周期、Desktop SDK 与交互式会话约束 |
 | 架构 | [凭据与会话存储](architecture/credential-storage.md) | 机器凭据、会话后端、PortableLocal 与服务端边界 |
 | 决策 | [ADR 0001：独立仓库与原消费安排](decisions/0001-independent-repository-and-consumption.md) | 独立仓库决定及原方案历史；实施顺序部分已被调整 |
 | 决策 | [ADR 0002：DuckLake 优先与分阶段范围](decisions/0002-ducklake-first-and-phased-client-scope.md) | 当前主实施工作区、首版范围和改序理由 |
 | 开发 | [首版实施计划](development/first-implementation-plan.md) | SDK 与 Onboarding 的提取、接入和交付 |
 | 接入 | [Du.DuckLake.Workspace](integration/ducklake.md) | 首个产品，SDK 与 Onboarding 的实际采用 |
-| 接入 | [PocketTenant](integration/pockettenant.md) | 后续桌面阶段的源码地图、业务准入与产品接入 |
+| 接入 | [PocketTenant](integration/pockettenant.md) | 桌面开发候选的源码地图、业务准入及正式验收范围 |
 | 接入 | [Du.Identity.Workspace](integration/identity-workspace.md) | 按需要提供独立 Host 对照与服务侧回归 |
 | 质量 | [验收约定](quality/acceptance.md) | 分阶段行为、平台声明和完成条件 |
 | 参考 | [2026-12-01 源码研究索引](references/source-review-20261201.md) | 保留固定源码事实，附后续决策修订说明 |

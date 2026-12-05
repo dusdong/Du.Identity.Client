@@ -1,8 +1,8 @@
 # 客户端验收范围与完成标准
 
-更新日期：2026-12-02。本文维护各阶段的验收标准和证据入口。
+更新日期：2026-12-05。本文维护各阶段的验收标准和证据入口。
 
-当前按 [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)以 Du.DuckLake.Workspace 为主实施工作区，先完成机器客户端能力。阶段为 D0 文档、M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用、D1 桌面能力与 PocketTenant 跨产品采用；**首版出口是 M1 + M2**。当前状态仅在[路线图](../product/roadmap.md)维护，执行安排见[首版实施计划](../development/first-implementation-plan.md)。
+按 [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)，Du.DuckLake.Workspace 是机器客户端首版的主实施工作区。阶段为 D0 文档、M1 公共机制与 SDK 接入、M2 Onboarding 与机器客户端首版采用、D1 桌面能力与 PocketTenant 跨产品采用；**首版出口是 M1 + M2**。当前状态仅在[路线图](../product/roadmap.md)维护，执行安排见[首版实施计划](../development/first-implementation-plan.md)。
 
 DuckLake 已完成机器客户端首版正式采用。早期服务、SDK、产品与 PortableLocal 原型的证据继续绑定各自的原输入。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md)
 
@@ -14,7 +14,7 @@ DuckLake 已完成机器客户端首版正式采用。早期服务、SDK、产�
 | Du.DuckLake.Workspace / SDK | M1 提取并回接 `ClientCredentialsAccessTokenProvider`，使用真实 API 验证 | 首个产品的 SDK 已采用公共机制 |
 | Du.DuckLake.Workspace / Onboarding | M2 适配其凭据读取、scope 与认证方式，验证实际受影响路径 | 同一产品的另一消费入口采用完成，机器客户端首版闭环成立 |
 | Du.Identity.Workspace | 按需要提供独立 Host 对照环境 | 可选的服务联调支持，不是必须全面升级的工作区 |
-| PocketTenant | D1 桌面登录、会话、存储与业务准入接入 | 后续桌面能力和跨产品采用得到验证 |
+| PocketTenant | D1 桌面登录、会话、存储与业务准入接入 | 相应桌面产品候选的能力与正式采用范围得到验证 |
 
 机器阶段的独立 Host 与独立 Client 示例可以复用 DuckLake 已有的独立身份服务，并明确实际受测版本；无需另外强制运行整个 Identity.Workspace。组件测试不要求检出或启动完整 DuckLake 产品图，真实 API 验证则使用相应产品环境。SDK 与 Onboarding 都属于 DuckLake，不能据两个入口通过就称为跨产品采用。
 
@@ -50,7 +50,7 @@ Onboarding 的 Identity Admin 和 DuckLake Provisioner 已接入公共表单认�
 | 请求和缓存策略 | 连续请求、两套凭据与一次换密 | 每次读取对应凭据并发送请求，保留配置 scope 顺序和调用方取消语义 |
 | 产品路径 | 受影响的实际 Onboarding 操作、失败返回和重试路径 | 原业务约束与可诊断结果保留；不扩大为重写整个 Saga 或全部产品验收 |
 
-首版还应有一个只引用基础 Client 的独立消费示例，连接明确版本的独立 Du.Identity Host，完成机器取令牌及适用的验证。该示例不能引用 DuckLake SDK、产品模型、身份数据库或同进程 `UseLocalServer()`；可复用 DuckLake 的服务组合与受控配置。
+首版的[独立机器样例](../../samples/MachineClient/Program.cs)只引用基础 Client。验收连接明确版本的独立 Du.Identity Host，检查机器取令牌及适用场景。该示例不能引用 DuckLake SDK、产品模型、身份数据库或同进程 `UseLocalServer()`；可复用 DuckLake 的服务组合与受控配置。
 
 M1 + M2 可交付需要：基础组件独立构建和测试；SDK 与 Onboarding 的声明路径实际采用；独立 Client/Host 对照成立；所声明平台的机器能力有实际结果。这里只确认机器客户端首版，不包含浏览器登录、长期用户会话或跨产品桌面采用。
 
@@ -73,11 +73,13 @@ D1 由公共桌面库实现协议、浏览器回调和会话协调，PocketTenan
 | 产品准入 | 登录、刷新、恢复时业务用户禁用、绑定缺失或权限撤销 | PocketTenant 保留业务准入检查，不把协议成功直接当作产品访问授权 |
 | 日志与错误 | 登录、刷新、回调和存储故障 | 不输出密码、Secret、Token、私钥或原始敏感负载 |
 
-D1 状态转换以[客户端生命周期](../architecture/client-lifecycle.md)为准，存储以[凭据设计](../architecture/credential-storage.md)为准。实际采用 PocketTenant 后，再按受测范围声明桌面能力和跨产品采用；机器阶段通过不能替代上述结果。
+D1 状态转换见[客户端生命周期](../architecture/client-lifecycle.md)，存储见[凭据与会话](../architecture/credential-storage.md)。分别记录组件、独立样例、Workspace 非生产采用、PocketTenant 本地开发回接和正式产品现场。[Workspace 采用](../integration/identity-workspace.md) · [PocketTenant 证据范围](../integration/pockettenant.md)
 
 ### 当前源码验证入口
 
-`Du.Identity.Client.slnx` 包含机器库 MSTest 4.5.3 和桌面库 xUnit 2.9.3 测试。桌面库和样例的适配器是 VSTest。2026-12-04 的 Workspace 三仓验收固定 Client `a3b5fbf`，macOS ARM64 Release 机器库 61 项、桌面库 44 项通过，零失败、零跳过。[组件回执](https://github.com/dusdong/Du.Identity.Workspace/blob/74a0b3c6f358952074fc38538134bd233a759a81/openspec/changes/archive/2026-12-04-refresh-three-repo-development-baseline/verification-components.md)独立控制台的跨进程恢复测试位于另一个项目，按其锁定包和隔离 NuGet 源执行。[解决方案](../../Du.Identity.Client.slnx) · [机器测试项目](../../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [桌面测试项目](../../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [样例测试入口](../../samples/DesktopClient/README.md#样例测试)
+`Du.Identity.Client.slnx` 包含机器库 MSTest 4.5.3 和桌面库 xUnit 2.9.3 测试。桌面库和样例的适配器是 VSTest。2026-12-04 的 Workspace 三仓验收固定 Client `a3b5fbf`，macOS ARM64 Release 机器库 61 项、桌面库 44 项通过，零失败、零跳过。[组件回执](https://github.com/dusdong/Du.Identity.Workspace/blob/74a0b3c6f358952074fc38538134bd233a759a81/openspec/changes/archive/2026-12-04-refresh-three-repo-development-baseline/verification-components.md)
+
+独立控制台的跨进程恢复测试位于另一个项目，按其锁定包和隔离 NuGet 源执行。[解决方案](../../Du.Identity.Client.slnx) · [机器测试项目](../../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [桌面测试项目](../../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [样例测试入口](../../samples/DesktopClient/README.md#样例测试)
 
 机器测试以注入的 HTTP handler 和时钟检查认证、缓存、并发和错误返回。桌面组件用协议、时钟和存储替身验证操作代次，loopback 测试直接验证回调生命周期。样例测试用隔离 NuGet 源的冻结包，启动 .NET 子进程验证权限、进程锁和会话恢复。仓内测试项目和样例入口未见覆盖率百分比门禁。
 
