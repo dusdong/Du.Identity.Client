@@ -1,12 +1,12 @@
 # 文档导航
 
-2026-12-04 核对。**机器客户端首版已在 DuckLake 正式采用，D1 桌面库与独立样例已实现，PocketTenant 正式采用按产品候选验收。**
+2026-12-05 核对。**机器客户端首版已在 DuckLake 正式采用，D1 桌面库与独立样例已实现，PocketTenant 正式采用按产品候选验收。**
 
 本目录维护项目定位、公共设计、分阶段实施、消费者接入与验证依据。当前方案以 DuckLake 为主实施工作区，首版聚焦机器客户端；PocketTenant 负责后续桌面产品接入。实现进度只在[路线图](product/roadmap.md)集中维护。
 
 ## 当前代码入口
 
-Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。开发线 `main` 已合入候选 C，`ff12accb` 更新桌面导航与验收范围，已核对相对 `a739477` 的差异只涉及文档。[Workspace 归档后结果](https://github.com/dusdong/Du.DuckLake.Workspace/blob/5cf7edc3d3ec661a47cd3cecae18004b69a23520/docs/acceptance/machine-client-m2-postarchive-20261202/README.md) · [产品路线图](product/roadmap.md) · [样例的精确包依赖](../samples/DesktopClient/DesktopClient.csproj)
+12 月 5 日 DuckLake Workspace 正式采用固定公共客户端 `5f939381`，组合使用机器包 `0.1.0-preview.8`。M2 当轮固定 `d5abbc76` 与机器包 `0.1.0-preview.2`。桌面能力继续由 PocketTenant 候选独立验证。[机器客户端固定版本](development/machine-client.md#ducklake-当前采用) · [Workspace 正式采用](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [产品路线图](product/roadmap.md) · [样例的精确包依赖](../samples/DesktopClient/DesktopClient.csproj)
 
 | 主题 | 主文档 | 源码或配置证据 |
 | --- | --- | --- |
@@ -20,11 +20,11 @@ Workspace 固定 `d5abbc76` 打包 `0.1.0-preview.2`。开发线 `main` 已合�
 
 机器库运行依赖 .NET 平台，凭据由宿主管理。Basic 在单个凭据上下文中按 Scope 缓存和刷新，PostBody 逐次请求并交由产品处理。桌面库使用 Duende OidcClient、JWT 验证与 ASP.NET Core loopback，宿主负责会话存储和业务准入。[机器库项目](../src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面库项目](../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [会话存储职责](architecture/credential-storage.md)
 
-截至 `ff12accb`，2026-09-06 至 2026-12-04（Asia/Shanghai）的 Git 路径历史中，`MachineTokenClient.cs` 变更 4 次。每个提交对同一路径计一次。此前窗口 2026-09-05 至 2026-12-03 按 `a739477` 统计为 3 次。[机器令牌实现](../src/Du.Identity.Client/MachineTokenClient.cs)
+截至 `5f939381`，2026-09-07 至 2026-12-05（Asia/Shanghai）的手写生产源码路径中，`MachineTokenClient.cs` 变更 4 次。每个提交对同一路径计一次。此前窗口 2026-09-05 至 2026-12-03 按 `a739477` 统计为 3 次。[机器令牌实现](../src/Du.Identity.Client/MachineTokenClient.cs)
 
-[TODO] Windows 机器令牌路径仍待独立验证，NTFS 存储回执归属原 M2 输入。[M2 平台范围](development/machine-client.md#m2-正式采用)
+Windows 机器令牌待核验项与 NTFS 存储现场分开登记。[当前平台范围](development/machine-client.md#ducklake-当前采用)
 
-独立 pack 命令由[开发与消费](development/machine-client.md)维护。本次复核的提交 `ff12accb` 声明机器包 `0.1.0-preview.6`、桌面包 `0.1.0-preview.4`，两者均采用 MIT 许可。历史冻结包的许可证元数据以各自原件为准。SDK 采用新包时需更新精确依赖并重新验证同包消费。冻结版本的根 README 随包交付，源码导航维护在本文和主线文档。[机器包项目](https://github.com/dusdong/Du.Identity.Client/blob/ff12accbf5882c2b3667697b6d2317b7eb0ed3c1/src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面包项目](https://github.com/dusdong/Du.Identity.Client/blob/ff12accbf5882c2b3667697b6d2317b7eb0ed3c1/src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [Workspace 发布条件](https://github.com/dusdong/Du.DuckLake.Workspace/blob/master/docs/codebase/CONCERNS.md)
+独立 pack 命令由[开发与消费](development/machine-client.md)维护。本次复核的提交 `5f939381` 声明机器包 `0.1.0-preview.8`、桌面包 `0.1.0-preview.4`，两者均采用 MIT 许可。历史冻结包的许可证元数据以各自原件为准。SDK 采用新包时需更新精确依赖并重新验证同包消费。根 README 随机器包交付，其中的 `preview.2` / SDK `preview.23` 保留 M2 首版身份。当前源码导航由本文维护。[机器包项目](https://github.com/dusdong/Du.Identity.Client/blob/5f939381f6933f720b64d9aa537bae471fe34079/src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面包项目](https://github.com/dusdong/Du.Identity.Client/blob/5f939381f6933f720b64d9aa537bae471fe34079/src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [实际组合边界](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md)
 
 ## 推荐阅读顺序
 

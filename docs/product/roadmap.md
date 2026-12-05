@@ -4,7 +4,9 @@
 
 ## 当前状态
 
-机器客户端首版 **M1 + M2 已完成**。DuckLake SDK `0.1.0-preview.23` 与 Onboarding 两个管理面正式采用公共 Client `0.1.0-preview.2`。本轮 Workspace W-R 和 W-A 均通过 18/18，Barn Linux ARM64 和 macOS ARM64 客体均通过同包受信 HTTPS 验证。D1 已形成包含协议、浏览器和会话协调的 PocketTenant 开发包。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [M1 历史回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) · [公开 API 与包输入](../development/machine-client.md)
+12 月 5 日，DuckLake 正式组合采用 SDK `0.1.0-preview.26` 与公共机器包 `0.1.0-preview.8`，适用的 W-R 与 W-A 各通过 18/18。D1 仍按 PocketTenant 固定候选核实桌面登录、会话持久化和业务准入。[当前组合](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [机器客户端当前采用](../development/machine-client.md#ducklake-当前采用)
+
+机器客户端首版 **M1 + M2 已完成**。M2 当轮的 DuckLake SDK `0.1.0-preview.23` 与 Onboarding 两个管理面正式采用公共 Client `0.1.0-preview.2`。M2 当轮 Workspace W-R 和 W-A 均通过 18/18，Barn Linux ARM64 和 macOS ARM64 客体均通过同包受信 HTTPS 验证。D1 已形成包含协议、浏览器和会话协调的 PocketTenant 开发包。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [M1 历史回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) · [公开 API 与包输入](../development/machine-client.md)
 
 ## 当前实施基线
 

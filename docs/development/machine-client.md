@@ -80,9 +80,11 @@ shasum -a 256 "$candidate/feed/$machine" "$candidate/feed/$desktop"
 
 自机器包 `0.1.0-preview.6`、桌面包 `0.1.0-preview.4` 起，两个客户端项目的自有代码使用 MIT 许可。两个项目通过 `PackageLicenseExpression` 声明 `MIT`，并各自在 NuGet 包的根目录携带同一份 [LICENSE](../../src/LICENSE)。第三方依赖沿其各自的许可及版权声明。打包后可检查两份 `.nuspec` 的许可表达式，并与源码逐字节核对包内 `LICENSE`。
 
-## DuckLake 后继候选
+## DuckLake 当前采用
 
-机器包 `0.1.0-preview.8` 供 DuckLake SDK `0.1.0-preview.26` 冻结采用。按确切源码提交构建机器包并核对原件与隔离缓存的 SHA-256。SDK 的输入声明记录该原件的版本、源码提交与摘要。PocketTenant 候选所用的 `preview.6` 和 `preview.7` 按各自来源保留。
+12 月 5 日正式组合固定机器包 `0.1.0-preview.8`（本仓 `5f939381f6933f720b64d9aa537bae471fe34079`），原件 SHA-256 为 `095318bd14f11ea62d86b2fdaff6ccc34b005fa7c9a958b7417a9f7f57677920`。SDK `0.1.0-preview.26` 使用该包的精确引用，Workspace 选择 macOS 的 SDK `package` 原件。GitHub 的 Linux ARM64 SDK 场次使用自己的选包回执。PocketTenant 候选使用的 `preview.6` 和 `preview.7` 按各自来源保留。[SDK 输入声明](https://github.com/dusdong/Du.DuckLake.Client/blob/dce8be4c3fd806ebf2d4c5f4c73c17cf00914972/eng/identity-client-input.json) · [Workspace 正式采用](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [配对选包](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/sdk-package-selection.json)
+
+[TODO] Windows 机器令牌仍待独立验证。12 月 5 日 Windows ARM64 的 69 项适用测试覆盖 ControlStore 与 NTFS。桌面包的登录、系统回调和会话存储由 PocketTenant 等实际消费者验收。
 
 ## M2 正式采用
 
