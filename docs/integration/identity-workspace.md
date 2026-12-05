@@ -1,16 +1,17 @@
-# Du.Identity.Workspace 按需独立服务联调
+# Du.Identity.Workspace 源码联调与实包验证
 
-> 状态：设计基线，联调按阶段需要安排；本轮未运行代码测试。维护日期：2026-12-02。
+Workspace 管理开发 AppHost、固定组合与独立服务成品。客户端 SDK 的公共 API、样例、源码和包由 Du.Identity.Client 维护。
 
-Du.Identity.Workspace 可提供独立身份 Host 对照环境。机器客户端首版由 DuckLake 的 M1/M2 组织实施，独立 Host 验证与隔离 Client 样例直接融入该阶段；DuckLake 现有独立 Host 已覆盖所需场景时，无需强制重复整套 Identity.Workspace。公共源码、组件测试和公开 API 始终归 Du.Identity.Client。[阶段调整决策](../decisions/0002-ducklake-first-and-phased-client-scope.md)
+## 1. 当前开发与采用入口
 
-## 1. 当前事实与采用边界
+| 你的任务 | 使用入口与证据 |
+| --- | --- |
+| 源码联调 | 按 [Workspace 开发指南](https://github.com/dusdong/Du.Identity.Workspace/blob/58cbe8f040f61b9574ad9575f63c173254ee0793/docs/architecture/client-joint-development.md)固定三仓输入并启动开发 AppHost。2026-12-04 的 macOS ARM64 Development 现场覆盖机器源码断点及 Desktop 源码浏览器登录、刷新和退出。 |
+| 验证冻结原包 | 同一 macOS ARM64 Development 宿主还使用隔离源与缓存，验证机器原包 `0.1.0-preview.2` 和桌面原包 `0.1.0-preview.2` 的实际加载及协议路径。实际 SDK 版本、包和二进制摘要见[四条客户端路径](https://github.com/dusdong/Du.Identity.Workspace/blob/74a0b3c6f358952074fc38538134bd233a759a81/openspec/changes/archive/2026-12-04-refresh-three-repo-development-baseline/verification-clients.md)。 |
+| 查看 Workspace 的正式包采用 | [统一采用入口](https://github.com/dusdong/Du.Identity.Workspace/blob/58cbe8f040f61b9574ad9575f63c173254ee0793/adoption/README.md)给出冻结原件、平台、适用场景和复核方式。其他工作区按自己的固定证据确认采用。 |
+| 运行独立 Web 成品 | [Workspace 成品说明](https://github.com/dusdong/Du.Identity.Workspace/blob/58cbe8f040f61b9574ad9575f63c173254ee0793/docs/operations/independent-web-development.md)提供首次准备、启动与清理。2026-12-05 实测范围为 [`osx-arm64` Development 内部候选](https://github.com/dusdong/Du.Identity.Workspace/blob/58cbe8f040f61b9574ad9575f63c173254ee0793/docs/acceptance/independent-web-development-osx-arm64.md)。服务端过程与客户端实包资格各有回执。 |
 
-本轮核对的 Workspace 为 [`f236d991`](https://github.com/dusdong/Du.Identity.Workspace/tree/f236d99193c91fdc0d4b9e1866b382688f83974f)。其 README 说明：工作区负责开发 AppHost、组合与验收，通过 `components/Du.Identity` 固定服务源码，当前采用记录绑定服务 `3bdf51e056f320117256ae4d6a780d286b040faf`。[工作区说明](https://github.com/dusdong/Du.Identity.Workspace/blob/f236d99193c91fdc0d4b9e1866b382688f83974f/README.md) · [子模块声明](https://github.com/dusdong/Du.Identity.Workspace/blob/f236d99193c91fdc0d4b9e1866b382688f83974f/.gitmodules)
-
-该服务版本与 PocketTenant、DuckLake 本轮核对的输入不同。实施时须明确客户端提交、服务端提交及实际配置；已有 Workspace 通过记录仅证明原组合，不能作为新 Client 的验证结果。
-
-本页计划不要求先全面升级 Workspace。若当前固定服务缺少首版需要的登记能力，应明确选择并验证相应服务候选，不能通过直接修改身份数据库、放宽回调校验或隐式重建来补齐。
+工作区源码与正式采用的冻结原包可以来自不同候选。验证时以固定输入和实际加载记录确定版本。
 
 ## 2. 按阶段确定联调目标
 
@@ -24,9 +25,9 @@ M1/M2 需要证明隔离客户端能通过公开协议连接独立 Du.Identity H
 | M1/M2：隔离 | 独立样例不带入产品业务模型；不同身份上下文不串用缓存 |
 | D1：交互对照 | 按新增范围补充授权码、S256、state/nonce、回调、用户刷新和退出等场景 |
 
-上述内容均为待执行要求。机器客户端到期后重新申请令牌，不需要桌面浏览器或用户 Refresh Token 会话。D1 实施时，再分别验证协议 state 与长期会话状态；一次登录成功不能替代重启恢复和注销验证。
+以上场景用于规划新的组合检查。机器客户端到期后重新申请令牌。Desktop 还需分别验证协议 state、长期会话状态、重启恢复和注销。
 
-## 3. 拟议组合方式
+## 3. 开发组合与运行边界
 
 公共客户端项目应在自己的仓库内独立构建和测试。Workspace 可按现有固定源码方式引用 Client 候选，或消费由该候选构建的包；联调记录须说明本轮使用哪一种方式，避免把工作树中的另一份输出当作受测组件。
 

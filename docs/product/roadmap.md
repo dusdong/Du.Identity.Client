@@ -1,10 +1,12 @@
 # 路线图与当前状态
 
-更新日期：2026-12-02。此页是本仓交付进度的统一入口。
+更新日期：2026-12-05。此页是本仓交付进度的统一入口。
 
 ## 当前状态
 
-机器客户端首版 **M1 + M2 已完成**。DuckLake SDK `0.1.0-preview.23` 与 Onboarding 两个管理面正式采用公共 Client `0.1.0-preview.2`。本轮 Workspace W-R 和 W-A 均通过 18/18，Barn Linux ARM64 和 macOS ARM64 客体均通过同包受信 HTTPS 验证。D1 已形成包含协议、浏览器和会话协调的 PocketTenant 开发包。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [M1 历史回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) · [公开 API 与包输入](../development/machine-client.md)
+机器客户端首版 **M1 + M2 已完成**。DuckLake SDK `0.1.0-preview.23` 与 Onboarding 两个管理面正式采用公共 Client `0.1.0-preview.2`。本轮 Workspace W-R 和 W-A 均通过 18/18，Barn Linux ARM64 和 macOS ARM64 客体均通过同包受信 HTTPS 验证。D1 已在 PocketTenant 本地候选 B 回接 Desktop 登录与会话 SDK。产品正式采用继续以对应候选的验收回执为准。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [M1 历史回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) · [公开 API 与包输入](../development/machine-client.md)
+
+Workspace 在 2026-12-04 验证机器、桌面源码和冻结实包，另有三平台非生产桌面采用记录。具体版本和适用范围见[工作区联调与采用](../integration/identity-workspace.md)。
 
 ## 当前实施基线
 
@@ -24,7 +26,7 @@
 | D0 文档基线 | 明确当前范围、职责和后续能力 | Client 仓 | 导航、设计和实施安排一致，历史决策可追溯 | 已完成 |
 | M1 公共机制与 SDK 接入 | 提取机器令牌请求、有效期、缓存和并发机制，立即回接 SDK | Client 子仓 + DuckLake SDK，由 DuckLake Workspace 联合开发 | 独立构建与行为测试；SDK 保持接口和授权语义，完成真实取令牌及 API 调用 | 已完成，SDK 已正式采用 |
 | M2 Onboarding 与机器客户端首版采用 | 用第二种调用约束检验公共实现，并完成首版组合采用 | Client + DuckLake Workspace / Onboarding | 凭据读取、认证方式、scope 和错误语义明确；独立消费成立，完成新组合适用的采用验证 | 已完成，DuckLake 两个入口已正式采用 |
-| D1 桌面能力与 PocketTenant 跨产品采用 | 提取交互式协议、浏览器与持久会话并回接真实产品 | Client / Desktop + PocketTenant | 实际登录、业务准入、刷新、重启恢复、注销和声明平台流程通过 | 协议、浏览器与会话协调已进入开发组合，现场验收待对应候选 |
+| D1 桌面能力与 PocketTenant 跨产品采用 | 提取交互式协议、浏览器与持久会话并回接真实产品 | Client / Desktop + PocketTenant | 实际登录、业务准入、刷新、重启恢复、注销和声明平台流程通过 | 本地候选已回接，正式现场待对应候选 |
 
 机器客户端首版的最小实现出口是 **M1 + M2**。M1 中公共提取与 SDK 回接按行为交替推进，不先完成所有抽象。M2 的 SDK/Onboarding 两个入口属于同一产品；D1 或其他产品实际采用后，才声明跨产品复用。
 

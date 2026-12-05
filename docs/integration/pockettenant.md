@@ -1,12 +1,14 @@
 # PocketTenant 后续桌面与跨产品接入
 
-> D1 桌面协议、浏览器和会话协调通过同一开发包回接。维护日期 2026-12-04。
+维护日期：2026-12-05。
 
-PocketTenant 从实际桌面入口消费 `Du.Identity.Client.Desktop 0.1.0-preview.2`。机器客户端继续服务 DuckLake M1/M2。公共源码归本独立仓，PocketTenant 负责装配、业务准入和凭据绑定。 [阶段调整决策](../decisions/0002-ducklake-first-and-phased-client-scope.md)
+PocketTenant 候选 B 已在本地消费专题的实际桌面入口回接 `Du.Identity.Client.Desktop 0.1.0-preview.2`。该候选的安装包与锁文件可用于说明开发接线。PocketTenant 负责装配、业务准入、UI 和凭据绑定。 [实包重建与摘要](../development/machine-client.md#逐次读取凭据与表单认证) · [阶段调整决策](../decisions/0002-ducklake-first-and-phased-client-scope.md)
+
+GitHub 身份专题 `8e64c9f5` 可查服务内嵌代码及第 7 包正式现场 0/4。SDK 回接及其局部测试属于本地开发候选。默认分支采用、正式现场和 Production 以对应产品回执为准。 [内嵌装配](https://github.com/dusdong/PocketTenant/blob/8e64c9f5b99a5af4b0542242e8f51164de51d02d/src/PocketTenant.Api/Security/EmbeddedIdentityServices.cs#L20-L61) · [正式现场任务](https://github.com/dusdong/PocketTenant/blob/8e64c9f5b99a5af4b0542242e8f51164de51d02d/openspec/changes/adopt-audited-identity-baseline-pockettenant/tasks.md#L5-L13)
 
 ## 1. 实施输入
 
-产品工作树起点为 `fadbe081d25217ffe840dd291fcd049532d18236`，N2 消费者为 `e6c5ef3c1802ea67e8372639859bdbfe2b713c80`。产品 Du.Identity 服务固定为 `082072b09c964616baa9e51bddf9218e0908e32e`，共同 Framework 为 `287bb3136fba7b25aaa83a1688c8377d7dbec464`。本仓基线为 `6f66088797ae2a06335424b8bcb178a10a849c50`。下表的旧提交链接用于定位原型；开发候选的实包摘要、运行命令和结果随产品本批交接登记。
+候选 B 的开发接线始于本地产品工作树 `fadbe081d25217ffe840dd291fcd049532d18236`，它登记的 N2 消费者为 `e6c5ef3c1802ea67e8372639859bdbfe2b713c80`。后续本地产品提交 `f4c85af8bc` 固定候选 B 两份包、桌面项目引用、锁文件和控制器接线。产品 Du.Identity 服务固定为 `082072b09c964616baa9e51bddf9218e0908e32e`，共同 Framework 为 `287bb3136fba7b25aaa83a1688c8377d7dbec464`。本仓基线为 `6f66088797ae2a06335424b8bcb178a10a849c50`。下表的旧提交链接用于定位原型；开发候选的实包摘要、运行命令和结果随产品本批交接登记。
 
 ## 2. 代码提取地图
 
