@@ -35,3 +35,25 @@
 ## 开发组合回读与组件验证
 
 2026-12-12 P1 的 Workspace 受测源为 `38a123f74885b0243a98463b3e365a9ba832df3b`，回执为 `42cec54a660276b1afc122fe9ce4deaad4201f27`，服务文档交接为 `45bb656859c019985c8e0f4d6ca2bd712b1d8715`。macOS ARM64 的 Development、Integration 及同一 Development Host 四路结果按[联验与历史采用](../../../docs/integration/identity-workspace.md)回读。本轮 Client 组件验证在 .NET SDK 10.0.405 下，机器 61 项、桌面 44 项通过。直接 `dotnet test` 遇到上级 `global.json` 的测试运行器选择冲突，采用 MSBuild VSTest 目标及桌面程序集入口分别复核。测试覆盖源码组件，后继原包与真实 Host 组合继续待验。
+
+## 内部候选提供方自检
+
+2026-12-12，任务 1.2。构建、样例、包字节与 SHA-256 见[交接清单](../../../docs/development/sdk-candidates.md)。从干净的构建提交导出普通 Git 归档，在仓外使用 .NET SDK 10.0.405。两包分别以项目名为 ID，使用空缓存与仅含 NuGet.org 的配置。下列命令中的 ROOT 是导出根，OUT 是新建的私有输出根，BUILD 是清单构建提交，CONFIG 是构建源配置，ID 是项目名。归一化仅在冻结前执行一次。
+
+```sh
+dotnet pack "$ROOT/src/$ID/$ID.csproj" -c Release -p:RestoreConfigFile="$CONFIG" \
+  -p:UseArtifactsOutput=true -p:ArtifactsPath="$OUT/$ID" -p:ContinuousIntegrationBuild=true \
+  -p:CustomBeforeMicrosoftCommonTargets="$ROOT/eng/PackArchive.targets" \
+  -p:ArchiveRoot="$ROOT" -p:SourceRevisionId="$BUILD" -p:RepositoryCommit="$BUILD" \
+  "-p:PathMap=$ROOT=/_/source%2C$OUT/$ID=/_/build" -o "$OUT/raw"
+python3 -B "$ROOT/eng/normalize-desktop-package.py" --package-id "$ID" "$OUT/raw/$FILE" "$FEED/$FILE"
+```
+
+FILE 是清单对应文件名，FEED 是空交接源目录。解包核实 nuspec 的源、版本、依赖及许可，README 与 LICENSE 均和构建提交逐字节相同。桌面锁使用冻结包的 SHA-512，只更新桌面 SDK 项。在无上级 Workspace 的独立目录导出样例，使用清单映射和新空缓存按包内 README 还原与构建，桌面启用 locked mode。机器仅解析自身，桌面解析 11 包，逐项核对来源、版本及锁内容摘要。两个还原图均无项目引用。编译与运行资产均位于 lib/net10.0，缓存原包和输出 DLL 与交接输入分别一致。
+
+| 输出程序集 | SHA-256 |
+| --- | --- |
+| Du.Identity.Client.dll | `1778fa9a1aa8a32a1083de1256bc6e59e0884862ad33ffc592591f67c58be42a` |
+| Du.Identity.Client.Desktop.dll | `1b474acf22369b97c65d5cf0b622056a5ced162400b05c3dca67ba32271cb8bb` |
+
+macOS ARM64 反射加载两个样例输出中的 SDK，程序集版本均为 0.1.0.0，信息版本分别为清单中的精确包版本加构建提交。另从构建提交独立导出运行 `dotnet test Du.Identity.Client.slnx -c Release`，机器 61/61、桌面 44/44 通过。打包、安装、构建、加载与测试均退出 0。无 API、业务行为或第三方依赖升级。提供方自检仅覆盖本机，任务 2.1 的独立接收、2.2 的真实 Host 及 3.2 的兼容交接仍待验。

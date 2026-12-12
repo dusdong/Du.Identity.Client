@@ -1,11 +1,11 @@
 # 实施与验收任务
 
-2026-12-12 任务 1.1 与 3.1 的原件、兼容和演练范围见[核对记录](verification.md)。
+2026-12-12 任务 1.1、1.2 与 3.1 的原件、兼容和演练范围见[核对记录](verification.md)。
 
 ## 1. 核对历史与准备候选
 
 - [x] 1.1 按[路线图](../../../docs/product/roadmap.md)回读 Du.Identity.Workspace 两份 `.2` 原包和 DuckLake `.8` 的摘要、源码、nuspec、随包说明及样例引用。保存错版、不同现有源版本及待验组合的核对结果，确认冻结原件字节保持原身份。
-- [ ] 1.2 为获准的机器、桌面后继候选分别固定版本、构建 exact、.NET SDK、目标框架、依赖与许可证。同步配套 README、样例精确引用和适用锁，在隔离输出目录打包。解包核对实际 nupkg 的版本、nuspec、许可证、README、资产及摘要，抽查文档入口无需上级 Du.Identity.Workspace 检出。向 Du.Identity.Workspace 交接可审查的候选清单和获取说明。
+- [x] 1.2 为获准的机器、桌面后继候选分别固定版本、构建 exact、.NET SDK、目标框架、依赖与许可证。同步配套 README、样例精确引用和适用锁，在隔离输出目录打包。解包核对实际 nupkg 的版本、nuspec、许可证、README、资产及摘要，抽查文档入口无需上级 Du.Identity.Workspace 检出。向 Du.Identity.Workspace 交接可审查的候选清单和获取说明。
 
 ## 2. 复验独立安装与兼容
 

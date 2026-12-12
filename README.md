@@ -4,13 +4,14 @@
 
 | 你要做什么 | 选择与首次接入 |
 | --- | --- |
-| 后台进程用机器凭据取令牌 | 用 `Du.Identity.Client`。准备已登记的 ClientId、允许的 scope、明确的 HTTPS 令牌端点及受控秘密。固定身份重复取用可选择 Basic 及按 scope 缓存，逐次读取凭据可选择 PostBody。样例固定 `[0.1.0-preview.2]`，按原包摘要、配置和隔离安装说明复验。[机器样例](https://github.com/dusdong/Du.Identity.Client/tree/d5abbc769c8f74a3308d4e7c0c00138f623c70c5/samples/MachineClient) · [原包验证说明](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/architecture/independent-machine-client-package.md#复现) |
-| 桌面应用用系统浏览器交互登录 | 用 `Du.Identity.Client.Desktop`。准备 DesktopPublic 登记、PKCE、HTTPS 端点和固定 IPv4 loopback 回调。应用负责业务准入、UI 与会话存储。样例固定 `[0.1.0-preview.2]`，提供浏览器流程和显式启用的 PortableLocal。[桌面样例与安装说明](https://github.com/dusdong/Du.Identity.Client/blob/d676639395f1fb4c7333a9b1b2c94a44f2b592e9/samples/DesktopClient/README.md) |
+| 后台进程用机器凭据取令牌 | 用 `Du.Identity.Client`。准备已登记的 ClientId、允许的 scope、明确的 HTTPS 令牌端点及受控秘密。固定身份重复取用可选择 Basic 及按 scope 缓存，逐次读取凭据可选择 PostBody。历史样例固定 `[0.1.0-preview.2]`，按原包摘要、配置和隔离安装说明复验。[机器样例](https://github.com/dusdong/Du.Identity.Client/tree/d5abbc769c8f74a3308d4e7c0c00138f623c70c5/samples/MachineClient) · [原包验证说明](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/architecture/independent-machine-client-package.md#复现) |
+| 桌面应用用系统浏览器交互登录 | 用 `Du.Identity.Client.Desktop`。准备 DesktopPublic 登记、PKCE、HTTPS 端点和固定 IPv4 loopback 回调。应用负责业务准入、UI 与会话存储。历史样例固定 `[0.1.0-preview.2]`，提供浏览器流程和显式启用的 PortableLocal。[桌面样例与安装说明](https://github.com/dusdong/Du.Identity.Client/blob/d676639395f1fb4c7333a9b1b2c94a44f2b592e9/samples/DesktopClient/README.md) |
 | 在 ASP.NET Core 中提供身份端点，或运行独立身份服务 | 按服务仓说明选择内嵌模块或标准 Host。Du.Identity.Workspace 提供独立 Web 成品的获取和适用范围。[Du.Identity 治理专题](https://github.com/dusdong/Du.Identity/blob/6949000ae8caea1ea6554b207a1dea53d7b1a2f8/README.md#选择接入方式) · [Workspace 治理专题接入指南](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/architecture/identity-product-integration.md) |
 
 ## 确定要安装的版本
 
-- **源码构建。** 本次核对的 Client `main` 快照声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。常规样例项目仍精确引用各自的 `[0.1.0-preview.2]`。源版本、包 ID 和实际所用字节分别确认。[固定源码及样例](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d)
+- **本专题内部候选。** 机器 `.9` 和桌面 `.5` 仅供同机 Workspace 安装验证，使用[候选清单](docs/development/sdk-candidates.md)绑定的样例与锁。
+- **源码构建。** 本次核对的 Client `main` 快照声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。该快照的样例项目仍精确引用各自的 `[0.1.0-preview.2]`。源版本、包 ID 和实际所用字节分别确认。[固定源码及样例](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d)
 - **复验历史原包。** Du.Identity.Workspace 采用两份 `0.1.0-preview.2` 原件，分别对应机器 schema 7 和桌面 schema 8。按记录索取获准的原件、校验 SHA-256，用独立源和空缓存核对还原与实际加载。[原包采用与复验](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/adoption/README.md)
 - **复核产品组合。** DuckLake 五仓组合采用机器 `0.1.0-preview.8` 原包，源提交 `5f939381`，包内 README 仍描述 M2 首版 `.2`。其 Windows 独立机器 `.8` 待验。同 ID 同版本的历史原件保留，资料修正随经验证的后继版本交付。[五仓采用回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [Workspace 治理专题发行记录](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/operations/identity-product-release.md)
 
@@ -19,4 +20,4 @@ Client 唯一维护公共 SDK API、包、测试与样例。Du.Identity 维护�
 ## 文档入口
 
 - **从仓库检出阅读。** 本治理专题的[文档导航](docs/README.md)、[路线图](docs/product/roadmap.md)及[公共 SDK 版本与交付规则](docs/development/sdk-delivery.md)跟随当前检出。Client 默认分支 `main` 截至本次核对仍是上文链接的 `c1ff4418`，专题新增的交付规则随本检出提供。
-- **从 NuGet 包阅读。** 从上表的固定机器或桌面样例开始。向 Client 维护者取得获准的原件和依赖，按发行记录核对摘要、README 对应版本与实际还原资产。已采用组合、适用平台和当前获取范围见 [Du.Identity.Workspace 治理专题发行清单](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/operations/identity-product-release.md)。
+- **从 NuGet 包阅读。** 内部候选从随包说明与清单开始，历史回放从上表的固定机器或桌面样例开始。向 Client 维护者取得获准的原件和依赖，按发行记录核对摘要、README 对应版本与实际还原资产。已采用组合、适用平台和当前获取范围见 [Du.Identity.Workspace 治理专题发行清单](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/operations/identity-product-release.md)。

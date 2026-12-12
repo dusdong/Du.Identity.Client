@@ -8,12 +8,12 @@ Client 负责 SDK API、包、测试和公共样例。Du.Identity.Workspace 统�
 2. 检查实际 nupkg 的 nuspec、README、许可证及 `lib` 资产。机器库使用独立的[打包说明](../../src/Du.Identity.Client/README.md)，桌面库使用自己的[打包说明](../../src/Du.Identity.Client.Desktop/README.md)。验证两份 README 中的包身份、版本化样例、依赖与目标框架说明和实际字节一致。样例保留历史回放用的引用时，为后继版本提供确实能还原到其原包的配套样例。
 3. 同 ID 同版本以原字节及回执为准。摘要不同或说明错版时记录实际差异，停止推进该候选。修正通过后继版本验收，保留旧原包和采用记录。DuckLake 五仓的机器 `.8` 原包 README 仍写 `.2`，该组合采用继续按原回执查询。[DuckLake 当前采用](machine-client.md#ducklake-当前采用)
 
-2026-12-12 已核对机器与桌面两份 `.2` 及 DuckLake 机器 `.8` 冻结字节。两份 `.2` 原包未声明许可证元数据，机器 `.8` 的原包 README 和公共样例引用登记为错版。新消费者的受控获取、后继包一致性及独立验收继续待验。[原件与处置核对](../../openspec/changes/govern-public-sdk-delivery/verification.md#历史原包回读)
+2026-12-12 已核对机器与桌面两份 `.2` 及 DuckLake 机器 `.8` 冻结字节。两份 `.2` 原包未声明许可证元数据，机器 `.8` 的原包 README 和公共样例引用登记为错版。机器 `.9` 与桌面 `.5` 见[受限交接清单](sdk-candidates.md)，独立验收继续待验。[原件与处置核对](../../openspec/changes/govern-public-sdk-delivery/verification.md#历史原包回读)
 
 ## 独立安装验证
 
 1. 从没有上级 Du.Identity.Workspace 的干净检出和空 NuGet 缓存开始。由获准接入方使用实际接收渠道取得原包及依赖，配置包源映射，记录摘要、源和本次目录。无授权、来源不可用、依赖缺失或摘要不符时停止。
-2. 按[机器样例隔离还原与构建](#机器样例隔离还原与构建)或[桌面样例准备步骤](../../samples/DesktopClient/README.md#准备包源)操作。核对精确包引用、适用的锁、`obj/project.assets.json` 的解析版本与资产路径、缓存内原包摘要及实际加载程序集。意外来源或项目引用替代包时登记拒绝。
+2. 内部候选按各自随包说明及清单操作。历史回放按[机器样例隔离还原与构建](#机器样例隔离还原与构建)或[桌面样例准备步骤](https://github.com/dusdong/Du.Identity.Client/blob/d676639395f1fb4c7333a9b1b2c94a44f2b592e9/samples/DesktopClient/README.md#准备包源)操作。核对精确包引用、适用的锁、`obj/project.assets.json` 的解析版本与资产路径、缓存内原包摘要及实际加载程序集。意外来源或项目引用替代包时登记拒绝。
 3. 按[验收范围](../quality/acceptance.md)走真实受信 Host 和场景。分别登记源码联调、旧包连接新 Host、新包连接拟支持 Host、历史 schema 7/8 原包回放。记录服务 exact 与契约摘要、包及资产身份、环境、平台、输入范围、退出码、清理终态和待验项。测试报告只记录脱敏结果。
 4. 把提供方的原件身份、依赖说明和适用回执交 Du.Identity.Workspace，供独立接收、兼容核验及推荐决策。候选、可获取、已发布、推荐和各产品采用分别回读。受控历史附件按原授权和范围回放。
 
@@ -29,7 +29,7 @@ python3 -B scripts/verify-independent-client-package.py \
   --client-source "$CLIENT_SOURCE"
 ```
 
-验证器用临时独立目录和单包本地源执行 `dotnet restore`，指定 `NuGet.Config` 和空缓存并停用 HTTP 缓存。还原图必须为 `net10.0` 下的精确 `[0.1.0-preview.2]` 包引用，项目引用为零，编译和运行均指向 `lib/net10.0/Du.Identity.Client.dll`。验证器核对原包、隔离源和缓存内包的 SHA-256、还原图的内容 SHA-512，并以 `dotnet build --configuration Release --no-restore` 构建，再比较输出中的 SDK DLL 与原包内 DLL。成功返回 `IndependentMachinePackageVerified` 和实际资产，输入或产物校验失败返回 `IndependentMachinePackageRejected` 和非零退出码。该入口覆盖隔离还原与构建，真实 Host 行为按对应验收回执核对。桌面沿用[独立样例准备、锁定还原及构建](../../samples/DesktopClient/README.md#准备包源)。
+验证器用临时独立目录和单包本地源执行 `dotnet restore`，指定 `NuGet.Config` 和空缓存并停用 HTTP 缓存。还原图必须为 `net10.0` 下的精确 `[0.1.0-preview.2]` 包引用，项目引用为零，编译和运行均指向 `lib/net10.0/Du.Identity.Client.dll`。验证器核对原包、隔离源和缓存内包的 SHA-256、还原图的内容 SHA-512，并以 `dotnet build --configuration Release --no-restore` 构建，再比较输出中的 SDK DLL 与原包内 DLL。成功返回 `IndependentMachinePackageVerified` 和实际资产，输入或产物校验失败返回 `IndependentMachinePackageRejected` 和非零退出码。该入口覆盖隔离还原与构建，真实 Host 行为按对应验收回执核对。桌面沿用[独立样例准备、锁定还原及构建](https://github.com/dusdong/Du.Identity.Client/blob/d676639395f1fb4c7333a9b1b2c94a44f2b592e9/samples/DesktopClient/README.md#准备包源)。
 
 ## 影响、迁移与回退
 

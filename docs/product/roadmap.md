@@ -6,7 +6,8 @@
 
 | 组合或来源 | 回读结果 |
 | --- | --- |
-| Client `main` 源码 | 基线 `c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d` 声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。仓内两个样例各自精确依赖 `[0.1.0-preview.2]`。[机器项目](../../src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面项目](../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [机器样例依赖](../../samples/MachineClient/MachineClient.csproj) · [桌面样例依赖](../../samples/DesktopClient/DesktopClient.csproj) |
+| Client `main` 源码 | 基线 `c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d` 声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。该基线的两个样例各自精确依赖 `[0.1.0-preview.2]`。[基线快照](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d) |
+| 内部验证候选 | 机器 `.9`、桌面 `.5` 已冻结，见[候选清单](../development/sdk-candidates.md)。[机器项目](../../src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面项目](../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [机器样例依赖](../../samples/MachineClient/MachineClient.csproj) · [桌面样例依赖](../../samples/DesktopClient/DesktopClient.csproj) |
 | Du.Identity.Workspace 固定开发组合及冻结原包 | 2026-12-12 P1 使用受测 Workspace `38a123f` 和 Client `c1ff441`，回执为 `42cec54`。macOS ARM64 同一 Development Host 验证机器 `.8`、桌面 `.4` 源码及两份 `.2` 原包。旧组合 `a3b5fbf` 的机器 `.6` 和桌面 `.4` 以及 schema 7/8 正式采用保留各自回执。[新旧组合与正式采用](../integration/identity-workspace.md) |
 | DuckLake 五仓正式采用 | `9662472db2caacea83e224a8408b49036ccc8e44` 采用 DuckLake SDK `0.1.0-preview.26` 与机器 `0.1.0-preview.8` 原包，Client 包源码为 `5f939381`，适用的 W-R 与 W-A 各通过 18/18。该原包 README 仍讲首版 `.2`。Windows 独立机器 `.8` 待验，NTFS 存储现场单独记录。[五仓采用](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [原包及平台证据](../development/machine-client.md#ducklake-当前采用) |
 | PocketTenant D1 | 桌面 SDK 与独立样例已实现，开发包已有本地产品回接，正式现场与实际采用待产品回执。Client `.7` 增强注销与刷新令牌撤销留在专题。主线已有显式本地退出和浏览器注销。[开发回接与专题](../integration/pockettenant.md) |
@@ -26,6 +27,6 @@ M1 + M2 为机器首版出口。SDK 与 Onboarding 属于同一产品。Web Cook
 
 ## 下一项工作
 
-按 [Client 活动 OpenSpec](../../openspec/changes/govern-public-sdk-delivery/proposal.md) 规划后继机器与桌面候选，复核包内说明、样例、依赖来源和实装身份，交 Du.Identity.Workspace 对照实际 Host 做独立兼容与获取验证。采用、推荐和发布分别按回执更新。PocketTenant 原采用计划及暂停项按产品和 Du.Identity.Workspace 的[既有专题记录](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/goal/identity-product-delivery-plan.md#5-d--处理一处已有证据的跨仓耦合)管理。
+按 [Client 活动 OpenSpec](../../openspec/changes/govern-public-sdk-delivery/proposal.md) 将两份候选交 Du.Identity.Workspace 对照实际 Host 做独立兼容与获取验证。采用、推荐和发布分别按回执更新。PocketTenant 原采用计划及暂停项按产品和 Du.Identity.Workspace 的[既有专题记录](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/goal/identity-product-delivery-plan.md#5-d--处理一处已有证据的跨仓耦合)管理。
 
 [文档导航](../README.md) · [版本与交付](../development/sdk-delivery.md)
