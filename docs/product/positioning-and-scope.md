@@ -30,7 +30,7 @@ DuckLake SDK 与 Onboarding 接入前分别维护机器取令牌流程。首版�
 | DuckLake Onboarding | M2 同一产品内的第二个调用位置 | 凭据读取、exact scope 约束、错误映射与接入 Saga |
 | PocketTenant 桌面 | D1 后续桌面主要消费者 | 产品 UI、profile、业务准入与运行生命周期 |
 | Web 产品 | 按实际重复代码评估后续扩展 | OIDC/Cookie 装配、业务身份投影与导航 |
-| 身份联调工作区 | 按需要提供独立 Host 与服务侧回归 | 服务启动、客户端登记与测试输入 |
+| Du.Identity.Workspace | 统筹公共路线与需求，组织兼容验证、推荐及受控分发 | 固定开发组合、开发 AppHost 和联合验收 |
 
 阶段状态以[路线图](roadmap.md)为准。SDK 和 Onboarding 都属于 DuckLake，不能据此声明两个产品已采用。
 
@@ -46,9 +46,9 @@ DuckLake SDK 与 Onboarding 接入前分别维护机器取令牌流程。首版�
 
 机器访问令牌到期后重新执行 Client Credentials 请求，不引入用户 Refresh Token 会话。第一阶段不实现长期用户会话持久化；机器秘密由受控宿主提供，令牌缓存的边界和清理语义必须明确。
 
-`Du.Identity.Client.Desktop` 在 D1 按实际浏览器与回调需求建立。Web 专属扩展按真实共性评估，不预建没有消费者的空项目。
+`Du.Identity.Client.Desktop` 已在 D1 提供浏览器回调及会话协调。Web 专属扩展按真实共性评估。
 
-DuckLake 两个机器入口已采用使用 BCL `HttpClient` 和 `System.Text.Json` 的公共协议实现。PocketTenant 的 `Duende.IdentityModel.OidcClient` 属于后续桌面阶段的研究输入。 [机器客户端用法与正式采用](../development/machine-client.md)
+DuckLake 两个机器入口已采用使用 BCL `HttpClient` 和 `System.Text.Json` 的公共协议实现。桌面 SDK 采用 `Duende.IdentityModel.OidcClient`，产品负责其业务准入与所选会话后端。 [机器客户端用法与正式采用](../development/machine-client.md)
 
 ## 5. 公共机制与产品判断
 

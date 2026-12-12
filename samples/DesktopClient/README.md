@@ -2,6 +2,8 @@
 
 样例用 .NET 10 和冻结的 `Du.Identity.Client.Desktop 0.1.0-preview.2`，通过默认系统浏览器登录、向令牌端点即时刷新，并通过浏览器请求远端退出。请准备受信的非生产 Du.Identity HTTPS Host，核对已登记的 DesktopPublic 客户端允许 authorization code、PKCE 和 refresh token。
 
+该操作说明对应样例的 `[0.1.0-preview.2]` 精确包引用和锁。当前 Desktop SDK 源码声明 `0.1.0-preview.4`。评估后继 SDK 时，按[公共 SDK 交付](../../docs/development/sdk-delivery.md)选择同版样例和实际加载的包。
+
 ## 准备包源
 
 向隔离源放入已登记的桌面原包 `Du.Identity.Client.Desktop.0.1.0-preview.2.nupkg`，SHA-256 为 `d3980150cf2218fa36e6a52fef7bdd7a8a2dfe3cc11906ba3df986e5e7b27bf8`。在本次的 NuGet.Config 里把该 ID 精确映射到隔离源，其他依赖映射到 NuGet.org 或经批准的等价镜像。将环境变量 `NUGET_PACKAGES` 指向本次新建的空缓存，`DESKTOP_NUGET_CONFIG` 指向此配置。在样例目录执行：

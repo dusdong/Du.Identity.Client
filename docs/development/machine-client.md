@@ -2,6 +2,14 @@
 
 目标框架为 .NET 10。M1 的提取输入为 DuckLake SDK `f2f2c7699766a704160053746a56a213e8f777e0`，对应公共包 `0.1.0-preview.1`。M2 的公共包 `0.1.0-preview.2` 增加逐次表单认证，已随 SDK 和 Onboarding 完成正式组合采用。协议使用 BCL HttpClient 和 System.Text.Json。
 
+## 技术栈与构建输入
+
+机器和 Desktop SDK 目标为 C# / `net10.0`。机器库使用 .NET 的 `HttpClient`、JSON 和并发原语。Desktop 包直接依赖 Duende.IdentityModel.OidcClient 7.1.0、System.IdentityModel.Tokens.Jwt 8.22.0 和 ASP.NET Core 共享框架。源码通过各项目 NuGet 引用与 `Du.Identity.Client.slnx` 构建。桌面样例持有自己的 NuGet 锁文件，机器与桌面样例各自声明精确的冻结包版本。
+
+独立检出没有根 `global.json`。历史打包按下文受测机器 SDK 10.0.404、桌面 SDK 10.0.401 与临时调用目录的 `global.json` 复验。统一本地源码入口为仓根的 `dotnet build Du.Identity.Client.slnx -c Release`，测试矩阵见[验收范围](../quality/acceptance.md#当前源码验证入口)。包归档经仓内 MSBuild 目标与 Python 工具处理。运行地址、ClientId、scope、凭据或桌面端点由调用方输入，样例读公开配置并通过受控输入交付敏感内容。
+
+[解决方案](../../Du.Identity.Client.slnx)、[机器项目](../../src/Du.Identity.Client/Du.Identity.Client.csproj)、[Desktop 项目](../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj)、[打包目标](../../eng/PackArchive.targets)、[桌面锁](../../samples/DesktopClient/packages.lock.json)。
+
 ## 固定身份与 Basic
 
 ```csharp
@@ -82,7 +90,7 @@ shasum -a 256 "$candidate/feed/$machine" "$candidate/feed/$desktop"
 
 ## DuckLake 当前采用
 
-12 月 5 日正式组合固定机器包 `0.1.0-preview.8`（本仓 `5f939381f6933f720b64d9aa537bae471fe34079`），原件 SHA-256 为 `095318bd14f11ea62d86b2fdaff6ccc34b005fa7c9a958b7417a9f7f57677920`。SDK `0.1.0-preview.26` 使用该包的精确引用，Workspace 选择 macOS 的 SDK `package` 原件。GitHub 的 Linux ARM64 SDK 场次使用自己的选包回执。PocketTenant 候选使用的 `preview.6` 和 `preview.7` 按各自来源保留。[SDK 输入声明](https://github.com/dusdong/Du.DuckLake.Client/blob/dce8be4c3fd806ebf2d4c5f4c73c17cf00914972/eng/identity-client-input.json) · [Workspace 正式采用](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [配对选包](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/sdk-package-selection.json)
+12 月 5 日正式组合固定机器包 `0.1.0-preview.8`（本仓 `5f939381f6933f720b64d9aa537bae471fe34079`），原件 SHA-256 为 `095318bd14f11ea62d86b2fdaff6ccc34b005fa7c9a958b7417a9f7f57677920`。SDK `0.1.0-preview.26` 使用该包的精确引用，Du.DuckLake.Workspace 选择 macOS 的 SDK `package` 原件。GitHub 的 Linux ARM64 SDK 场次使用自己的选包回执。PocketTenant 候选使用的 `preview.6` 和 `preview.7` 按各自来源保留。[SDK 输入声明](https://github.com/dusdong/Du.DuckLake.Client/blob/dce8be4c3fd806ebf2d4c5f4c73c17cf00914972/eng/identity-client-input.json) · [Du.DuckLake.Workspace 正式采用](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [配对选包](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/sdk-package-selection.json)
 
 [TODO] Windows 机器令牌仍待独立验证。12 月 5 日 Windows ARM64 的 69 项适用测试覆盖 ControlStore 与 NTFS。桌面包的登录、系统回调和会话存储由 PocketTenant 等实际消费者验收。
 

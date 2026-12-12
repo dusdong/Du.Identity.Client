@@ -1,39 +1,22 @@
 # Du.Identity.Client
 
-为 .NET 产品提供可复用的 OAuth 2.0 / OpenID Connect 客户端能力，按机器客户端、交互式登录与桌面会话分阶段建设。
+用于 .NET 10 应用连接受信的 OAuth 2.0 / OpenID Connect 服务。先按运行场景选择 SDK，再按实际宿主和原包回执确定版本。
 
-机器客户端首版（M1 + M2）已在 DuckLake SDK 与 Onboarding 正式采用。SDK 使用 Basic 认证和令牌缓存，Onboarding 两个管理面按次读取凭据并使用表单认证。D1 已形成 PocketTenant 桌面协议、浏览器、会话协调和产品接入的开发包。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [使用与验证](docs/development/machine-client.md) · [阶段状态](docs/product/roadmap.md)
-
-源码主仓：[dusdong/Du.Identity.Client](https://github.com/dusdong/Du.Identity.Client)。公共源码、组件测试和客户端契约归本仓；Du.Identity 继续维护身份服务端，双方通过公开协议协作。
-
-## 从这里开始
-
-| 你的任务 | 阅读入口 |
+| 你要做什么 | 选择与首次接入 |
 | --- | --- |
-| 了解组件职责与分阶段范围 | [定位与范围](docs/product/positioning-and-scope.md) |
-| 查看当前进度与下一步 | [路线图与状态](docs/product/roadmap.md) |
-| 理解为什么改为 DuckLake 优先 | [ADR 0002](docs/decisions/0002-ducklake-first-and-phased-client-scope.md) |
-| 查看机器客户端首版的实施安排 | [首版实施计划](docs/development/first-implementation-plan.md) |
-| 理解模块与依赖方向 | [架构总览](docs/architecture/overview.md) |
-| 接入具体工作区 | [DuckLake](docs/integration/ducklake.md) · [PocketTenant](docs/integration/pockettenant.md) · [Identity.Workspace](docs/integration/identity-workspace.md) |
-| 查阅全部文档与维护规则 | [docs 导航](docs/README.md) · [文档维护约定](docs/maintenance.md) |
+| 后台进程用机器凭据取令牌 | 用 `Du.Identity.Client`。准备已登记的 ClientId、允许的 scope、明确的 HTTPS 令牌端点及受控秘密。固定身份重复取用可选择 Basic 及按 scope 缓存，逐次读取凭据可选择 PostBody。样例固定 `[0.1.0-preview.2]`，按原包摘要、配置和隔离安装说明复验。[机器样例](https://github.com/dusdong/Du.Identity.Client/tree/d5abbc769c8f74a3308d4e7c0c00138f623c70c5/samples/MachineClient) · [原包验证说明](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/architecture/independent-machine-client-package.md#复现) |
+| 桌面应用用系统浏览器交互登录 | 用 `Du.Identity.Client.Desktop`。准备 DesktopPublic 登记、PKCE、HTTPS 端点和固定 IPv4 loopback 回调。应用负责业务准入、UI 与会话存储。样例固定 `[0.1.0-preview.2]`，提供浏览器流程和显式启用的 PortableLocal。[桌面样例与安装说明](https://github.com/dusdong/Du.Identity.Client/blob/d676639395f1fb4c7333a9b1b2c94a44f2b592e9/samples/DesktopClient/README.md) |
+| 在 ASP.NET Core 中提供身份端点，或运行独立身份服务 | 按服务仓说明选择内嵌模块或标准 Host。Du.Identity.Workspace 提供独立 Web 成品的获取和适用范围。[Du.Identity 治理专题](https://github.com/dusdong/Du.Identity/blob/6949000ae8caea1ea6554b207a1dea53d7b1a2f8/README.md#选择接入方式) · [Workspace 治理专题接入指南](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/architecture/identity-product-integration.md) |
 
-## 首版安排
+## 确定要安装的版本
 
-- **Du.DuckLake.Workspace** 是主实施工作区，DuckLake 是首个产品消费者。公共代码从第一次修改起就写入独立 Client 仓。
-- **DuckLake SDK** 和 **Onboarding** 使用同一公共 Client Credentials 实现，各自保留凭据来源、认证方式、scope 约束和到期策略。
-- **`Du.Identity.Client`** 已通过独立构建与隔离包消费验证。正式采用固定公共包 `0.1.0-preview.2` 和 SDK `0.1.0-preview.23`。 [固定输入与包摘要](docs/development/machine-client.md#m2-正式采用)
-- **PocketTenant** 从实际桌面入口使用独立的 `Du.Identity.Client.Desktop` 开发包。 [桌面接入](docs/integration/pockettenant.md)
-- **Du.Identity.Workspace** 按需要提供独立身份服务对照与回归。DuckLake 现有独立 Host 能满足验证时，直接复用其环境。
+- **源码构建。** 本次核对的 Client `main` 快照声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。常规样例项目仍精确引用各自的 `[0.1.0-preview.2]`。源版本、包 ID 和实际所用字节分别确认。[固定源码及样例](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d)
+- **复验历史原包。** Du.Identity.Workspace 采用两份 `0.1.0-preview.2` 原件，分别对应机器 schema 7 和桌面 schema 8。按记录索取获准的原件、校验 SHA-256，用独立源和空缓存核对还原与实际加载。[原包采用与复验](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/adoption/README.md)
+- **复核产品组合。** DuckLake 五仓组合采用机器 `0.1.0-preview.8` 原包，源提交 `5f939381`，包内 README 仍描述 M2 首版 `.2`。其 Windows 独立机器 `.8` 待验。同 ID 同版本的历史原件保留，资料修正随经验证的后继版本交付。[五仓采用回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [Workspace 治理专题发行记录](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/operations/identity-product-release.md)
 
-DuckLake SDK 与 Onboarding 是同一产品中的两个调用位置；跨产品采用需在 PocketTenant 或其他产品真实接入后确认。Web 专属扩展按实际共性评估，不设为机器客户端与桌面阶段之间的必经任务。
+Client 唯一维护公共 SDK API、包、测试与样例。Du.Identity 维护服务协议及实现。Du.Identity.Workspace 统筹公共路线、需求、版本推荐、兼容验证及受控分发。业务准入、资源 API 验证和实际采用由各消费方负责。
 
-第一阶段保留 DuckLake 已验证的协议行为，内部协议库选择由实现明确评估。桌面包沿用 PocketTenant 已使用的 Duende OidcClient。独立仓库决定仍有效，实施顺序与首版范围由 [ADR 0002](docs/decisions/0002-ducklake-first-and-phased-client-scope.md)调整。
+## 文档入口
 
-## 与 PortableLocal 的关系
-
-PortableLocal 的服务端设计和 PocketTenant 产品采用可以独立并行推进，不必等待机器客户端、Web 或 Desktop 全部完成。机器客户端首版先明确凭据提供与令牌缓存边界；长期用户会话存储在对应阶段实施。
-
-身份初始化秘密、OIDC 服务端私钥、Data Protection 密钥环和 HTTPS 私钥仍由相应服务与产品负责。详见[凭据与会话存储](docs/architecture/credential-storage.md)。
-
-维护日期：2026-12-03。历史源码依据与本次修订说明见[研究索引](docs/references/source-review-20261201.md)。
+- **从仓库检出阅读。** 本治理专题的[文档导航](docs/README.md)、[路线图](docs/product/roadmap.md)及[公共 SDK 版本与交付规则](docs/development/sdk-delivery.md)跟随当前检出。Client 默认分支 `main` 截至本次核对仍是上文链接的 `c1ff4418`，专题新增的交付规则随本检出提供。
+- **从 NuGet 包阅读。** 从上表的固定机器或桌面样例开始。向 Client 维护者取得获准的原件和依赖，按发行记录核对摘要、README 对应版本与实际还原资产。已采用组合、适用平台和当前获取范围见 [Du.Identity.Workspace 治理专题发行清单](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/operations/identity-product-release.md)。

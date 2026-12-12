@@ -2,9 +2,11 @@
 
 DuckLake SDK 和 Onboarding 已正式采用机器客户端首版。SDK 使用 Basic 认证，Onboarding 的 Identity Admin 与 DuckLake Provisioner 使用逐次表单认证。 [当前固定源码与包](../development/machine-client.md#ducklake-当前采用) · [当前正式采用回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [M2 首版回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md)
 
-Du.DuckLake.Workspace 是第一版的主实施工作区，DuckLake 是首个产品消费者。公共源码、测试和公开 API 从第一天归独立 Du.Identity.Client 仓库；工作区负责实际接入和组合验证。先接 SDK 的 Client Credentials 提供器，再接 Onboarding 的提供器，按 [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md) 分阶段实施。
+DuckLake 是首个产品消费者，Du.DuckLake.Workspace 承担 M1/M2 的首版联合实施。公共源码、测试、公开 API、包与样例归独立 Du.Identity.Client 仓库。DuckLake 负责自身接入与组合验证，Du.Identity.Workspace 统筹公共路线与交付治理。先接 SDK 的 Client Credentials 提供器，再接 Onboarding 的提供器，按 [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md) 分阶段实施。
 
 SDK 和 Onboarding 是 DuckLake 的两个调用点。跨产品采用待 PocketTenant 或其他产品完成实际接入后确认。下文第 1–3 节保留接入前的固定源码观察与实施安排。
+
+当前五仓采用使用机器 `0.1.0-preview.8` 原包，包来源为 `5f939381`。包内 README 仍指向首版 `.2`，Windows 的 `.8` 独立机器验证待验。接入方按[交付规则](../development/sdk-delivery.md)核对实际安装与兼容范围。历史 `.2` 回执、`.8` 原包与各自声明范围保留。
 
 ### PostBody 开发回归
 

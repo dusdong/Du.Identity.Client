@@ -1,0 +1,6 @@
+schema: spec-driven
+
+context: |
+  制品正文使用简体中文，保留 OpenSpec 固定标题和规范关键字。
+  Client 维护公共 SDK API、包、样例及测试。服务协议由 Du.Identity 维护。
+  Du.Identity.Workspace 统筹公共路线、版本推荐、兼容验证及受控分发。消费者决定业务准入与实际采用。

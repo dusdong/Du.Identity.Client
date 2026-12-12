@@ -1,51 +1,31 @@
 # 路线图与当前状态
 
-更新日期：2026-12-02。此页是本仓交付进度的统一入口。
+2026-12-12 治理复核。Client 唯一维护公共 SDK API、包、测试与样例。Du.Identity.Workspace 统筹公共路线、需求、推荐、兼容及受控分发。Du.Identity 负责协议、标准 Host 和迁移。各产品负责业务准入与实际采用。[Workspace 治理专题近期计划](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/goal/identity-product-delivery-plan.md#后续路线与准入) · [Du.Identity 治理专题 ADR 0012](https://github.com/dusdong/Du.Identity/blob/6949000ae8caea1ea6554b207a1dea53d7b1a2f8/docs/decisions/0012-du-identity-product-delivery-responsibilities.md)
 
 ## 当前状态
 
-12 月 5 日，DuckLake 正式组合采用 SDK `0.1.0-preview.26` 与公共机器包 `0.1.0-preview.8`，适用的 W-R 与 W-A 各通过 18/18。D1 仍按 PocketTenant 固定候选核实桌面登录、会话持久化和业务准入。[当前组合](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [机器客户端当前采用](../development/machine-client.md#ducklake-当前采用)
+| 组合或来源 | 回读结果 |
+| --- | --- |
+| Client `main` 源码 | 基线 `c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d` 声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。仓内两个样例各自精确依赖 `[0.1.0-preview.2]`。[机器项目](../../src/Du.Identity.Client/Du.Identity.Client.csproj) · [桌面项目](../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [机器样例依赖](../../samples/MachineClient/MachineClient.csproj) · [桌面样例依赖](../../samples/DesktopClient/DesktopClient.csproj) |
+| Du.Identity.Workspace 固定组合及冻结原包 | `a3b5fbf` 机器源码 `0.1.0-preview.6`、桌面源码 `0.1.0-preview.4`，两份 `0.1.0-preview.2` 冻结原包和源码路径在同一 macOS ARM64 Development Host 回归。机器 schema 7 与桌面 schema 8 正式采用按各自原件和三平台回执回读。[组合及正式采用](../integration/identity-workspace.md) |
+| DuckLake 五仓正式采用 | `9662472db2caacea83e224a8408b49036ccc8e44` 采用 DuckLake SDK `0.1.0-preview.26` 与机器 `0.1.0-preview.8` 原包，Client 包源码为 `5f939381`，适用的 W-R 与 W-A 各通过 18/18。该原包 README 仍讲首版 `.2`。Windows 独立机器 `.8` 待验，NTFS 存储现场单独记录。[五仓采用](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [原包及平台证据](../development/machine-client.md#ducklake-当前采用) |
+| PocketTenant D1 | 桌面 SDK 与独立样例已实现，开发包已有本地产品回接，正式现场与实际采用待产品回执。Client `.7` 增强注销与刷新令牌撤销留在专题。主线已有显式本地退出和浏览器注销。[开发回接与专题](../integration/pockettenant.md) |
 
-机器客户端首版 **M1 + M2 已完成**。M2 当轮的 DuckLake SDK `0.1.0-preview.23` 与 Onboarding 两个管理面正式采用公共 Client `0.1.0-preview.2`。M2 当轮 Workspace W-R 和 W-A 均通过 18/18，Barn Linux ARM64 和 macOS ARM64 客体均通过同包受信 HTTPS 验证。D1 已形成包含协议、浏览器和会话协调的 PocketTenant 开发包。 [M2 正式采用证据](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) · [M1 历史回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) · [公开 API 与包输入](../development/machine-client.md)
+## 历史阶段与验收出口
 
-## 当前实施基线
+[ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)和[首版实施计划](../development/first-implementation-plan.md)中的 DuckLake 主实施工作区安排适用于 M1/M2 首版。现行公共路线和版本治理由 Du.Identity.Workspace 统筹。
 
-- 公共源码、组件测试、契约和版本归独立 Client 仓。
-- Du.DuckLake.Workspace 为主实施工作区，DuckLake 为首个产品消费者。
-- 先提取并回接 SDK 的机器令牌机制，再让 Onboarding 采用同一公共实现。
-- 第一阶段只建立所需基础 Client 项目；桌面能力由 D1 与 PocketTenant 一起推进。
-- 独立 Host 和隔离消费验证融入相关阶段。DuckLake 环境满足要求时直接复用，Identity.Workspace 按需要提供对照。
-- PortableLocal 的服务端和产品工作可以独立并行，不等待 Client 各阶段全部完成。
+| 阶段 | 出口与实际状态 |
+| --- | --- |
+| D0 文档基线 | 确立独立仓、源码归属与首版范围。[ADR 0001](../decisions/0001-independent-repository-and-consumption.md) · [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md) |
+| M1 公共机器机制与 SDK 接入 | Du.DuckLake.Workspace 承担首版联合实施。提取机器取令牌、缓存和并发并回接 SDK，真实取令牌与 API 调用进入正式采用组合。[M1 历史回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9b42f526806ea539e292605fe3c2d8443d88661c/docs/acceptance/machine-client-m1-formal/README.md) |
+| M2 Onboarding 与机器首版采用 | DuckLake SDK `0.1.0-preview.23` 和 Onboarding 两个管理面当轮采用公共机器 `0.1.0-preview.2`，当轮 W-R、W-A 各 18/18，Barn Linux ARM64 与 macOS ARM64 客体完成同包受信 HTTPS 验证。[M2 首版回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/3efa6028aa36a9e4e958596b0245d07c3aff9c55/docs/acceptance/machine-client-m2-formal/README.md) |
+| D1 桌面与跨产品采用 | 产品候选需验证登录、准入、刷新、恢复、注销和声明的平台路径。PocketTenant 正式结果待验。[验收范围](../quality/acceptance.md#4-d1桌面库样例与产品会话) |
 
-本次变更依据 [ADR 0002](../decisions/0002-ducklake-first-and-phased-client-scope.md)。[ADR 0001](../decisions/0001-independent-repository-and-consumption.md)中的独立仓库决定继续有效，其原执行顺序保留为历史。
-
-## 阶段安排
-
-| 阶段 | 目标 | 主要位置 | 可观察出口 | 状态 |
-| --- | --- | --- | --- | --- |
-| D0 文档基线 | 明确当前范围、职责和后续能力 | Client 仓 | 导航、设计和实施安排一致，历史决策可追溯 | 已完成 |
-| M1 公共机制与 SDK 接入 | 提取机器令牌请求、有效期、缓存和并发机制，立即回接 SDK | Client 子仓 + DuckLake SDK，由 DuckLake Workspace 联合开发 | 独立构建与行为测试；SDK 保持接口和授权语义，完成真实取令牌及 API 调用 | 已完成，SDK 已正式采用 |
-| M2 Onboarding 与机器客户端首版采用 | 用第二种调用约束检验公共实现，并完成首版组合采用 | Client + DuckLake Workspace / Onboarding | 凭据读取、认证方式、scope 和错误语义明确；独立消费成立，完成新组合适用的采用验证 | 已完成，DuckLake 两个入口已正式采用 |
-| D1 桌面能力与 PocketTenant 跨产品采用 | 提取交互式协议、浏览器与持久会话并回接真实产品 | Client / Desktop + PocketTenant | 实际登录、业务准入、刷新、重启恢复、注销和声明平台流程通过 | 协议、浏览器与会话协调已进入开发组合，现场验收待对应候选 |
-
-机器客户端首版的最小实现出口是 **M1 + M2**。M1 中公共提取与 SDK 回接按行为交替推进，不先完成所有抽象。M2 的 SDK/Onboarding 两个入口属于同一产品；D1 或其他产品实际采用后，才声明跨产品复用。
-
-Web 首次登录、Cookie/票据和 API Bearer 验证保持各自宿主职责。后续只有出现明确共性时才安排相应扩展，不把 Web 全面改造作为进入 D1 的前置条件。
+M1 + M2 为机器首版出口。SDK 与 Onboarding 属于同一产品。Web Cookie、票据和 API Bearer 验证由各自宿主负责，公共扩展按实际共性评估。PortableLocal 的服务端和消费方验证可分别推进。
 
 ## 下一项工作
 
-D1 按 PocketTenant 的实际接入验证交互式登录、桌面会话与跨产品复用。 [PocketTenant 接入](../integration/pockettenant.md)
+按 [Client 活动 OpenSpec](../../openspec/changes/govern-public-sdk-delivery/proposal.md) 规划后继机器与桌面候选，复核包内说明、样例、依赖来源和实装身份，交 Du.Identity.Workspace 对照实际 Host 做独立兼容与获取验证。采用、推荐和发布分别按回执更新。PocketTenant 原采用计划及暂停项按产品和 Du.Identity.Workspace 的[既有专题记录](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/goal/identity-product-delivery-plan.md#5-d--处理一处已有证据的跨仓耦合)管理。
 
-## 与既有产品工作的衔接
-
-DuckLake 新 Client 采用沿用其适用的组合验证要求。局部行为测试支持开发判断，不能代替声明正式采用所需的结果；也不为本次提取预设所有工作区全量升级或发布准备。
-
-PocketTenant 原身份采用、现场候选和 PortableLocal 产品合同由其原计划维护。Client 改序不改变原工作包完成情况。PortableLocal 的设计、服务端后端和产品采用可与 M1/M2/D1 并行，客户端会话结果不代替服务端私钥或 HTTPS 改造。
-
-## 更新本页时需要的信息
-
-真实交付后记录 Client、消费者与身份服务的版本组合，说明实际平台、已通过范围和剩余事项。未执行直接标为未执行，不沿用其他仓库的历史通过数量。
-
-行为标准维护在[验收约定](../quality/acceptance.md)，源码事实维护在[研究索引](../references/source-review-20261201.md)。进入实现后，具体执行任务由对应 OpenSpec change 维护，本页保留阶段状态并链接该变更。
-
-[文档导航](../README.md)
+[文档导航](../README.md) · [版本与交付](../development/sdk-delivery.md)
