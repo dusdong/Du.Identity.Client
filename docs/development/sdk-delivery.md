@@ -5,7 +5,7 @@ Client 负责 SDK API、包、测试和公共样例。Du.Identity.Workspace 统�
 ## 冻结候选与资料
 
 1. 为机器、桌面分别登记包 ID 和版本、可达的源码 exact、构建命令与 .NET SDK、目标框架、依赖及锁、许可证、nupkg 字节数和 SHA-256。关联对应样例 exact、精确包引用和适用锁。随包说明应能从独立安装环境直接定位样例和受控获取入口。
-2. 检查实际 nupkg 的 nuspec、README、许可证及 `lib` 资产。机器库将[仓库首页](../../README.md)装入包，桌面库使用自己的[打包说明](../../src/Du.Identity.Client.Desktop/README.md)。验证两份 README 中的包身份、版本化样例、依赖与目标框架说明和实际字节一致。样例保留历史回放用的引用时，为后继版本提供确实能还原到其原包的配套样例。
+2. 检查实际 nupkg 的 nuspec、README、许可证及 `lib` 资产。机器库使用独立的[打包说明](../../src/Du.Identity.Client/README.md)，桌面库使用自己的[打包说明](../../src/Du.Identity.Client.Desktop/README.md)。验证两份 README 中的包身份、版本化样例、依赖与目标框架说明和实际字节一致。样例保留历史回放用的引用时，为后继版本提供确实能还原到其原包的配套样例。
 3. 同 ID 同版本以原字节及回执为准。摘要不同或说明错版时记录实际差异，停止推进该候选。修正通过后继版本验收，保留旧原包和采用记录。DuckLake 五仓的机器 `.8` 原包 README 仍写 `.2`，该组合采用继续按原回执查询。[DuckLake 当前采用](machine-client.md#ducklake-当前采用)
 
 2026-12-12 已核对机器与桌面两份 `.2` 及 DuckLake 机器 `.8` 冻结字节。两份 `.2` 原包未声明许可证元数据，机器 `.8` 的原包 README 和公共样例引用登记为错版。新消费者的受控获取、后继包一致性及独立验收继续待验。[原件与处置核对](../../openspec/changes/govern-public-sdk-delivery/verification.md#历史原包回读)
