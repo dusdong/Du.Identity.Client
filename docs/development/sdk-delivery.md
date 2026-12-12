@@ -8,7 +8,7 @@ Client 负责 SDK API、包、测试和公共样例。Du.Identity.Workspace 统�
 2. 检查实际 nupkg 的 nuspec、README、许可证及 `lib` 资产。机器库使用独立的[打包说明](../../src/Du.Identity.Client/README.md)，桌面库使用自己的[打包说明](../../src/Du.Identity.Client.Desktop/README.md)。验证两份 README 中的包身份、版本化样例、依赖与目标框架说明和实际字节一致。样例保留历史回放用的引用时，为后继版本提供确实能还原到其原包的配套样例。
 3. 同 ID 同版本以原字节及回执为准。摘要不同或说明错版时记录实际差异，停止推进该候选。修正通过后继版本验收，保留旧原包和采用记录。DuckLake 五仓的机器 `.8` 原包 README 仍写 `.2`，该组合采用继续按原回执查询。[DuckLake 当前采用](machine-client.md#ducklake-当前采用)
 
-2026-12-12 已核对机器与桌面两份 `.2` 及 DuckLake 机器 `.8` 冻结字节。两份 `.2` 原包未声明许可证元数据，机器 `.8` 的原包 README 和公共样例引用登记为错版。机器 `.9` 与桌面 `.5` 见[受限交接清单](sdk-candidates.md)，独立验收继续待验。[原件与处置核对](../../openspec/changes/govern-public-sdk-delivery/verification.md#历史原包回读)
+2026-12-12 已核对机器与桌面两份 `.2` 及 DuckLake 机器 `.8` 冻结字节。两份 `.2` 原包未声明许可证元数据，机器 `.8` 的原包 README 和公共样例引用登记为错版。机器 `.9` 与桌面 `.5` 见[受限交接清单](sdk-candidates.md)，清单保留冻结时状态。后续[本机接收与实测](../../openspec/changes/govern-public-sdk-delivery/verification.md#本机独立接收与兼容交接)已通过，仅限同用户的 Workspace 验收端。[原件与处置核对](../../openspec/changes/govern-public-sdk-delivery/verification.md#历史原包回读)
 
 ## 独立安装验证
 

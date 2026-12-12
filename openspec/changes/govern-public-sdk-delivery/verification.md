@@ -56,4 +56,31 @@ FILE 是清单对应文件名，FEED 是空交接源目录。解包核实 nuspec
 | Du.Identity.Client.dll | `1778fa9a1aa8a32a1083de1256bc6e59e0884862ad33ffc592591f67c58be42a` |
 | Du.Identity.Client.Desktop.dll | `1b474acf22369b97c65d5cf0b622056a5ced162400b05c3dca67ba32271cb8bb` |
 
-macOS ARM64 反射加载两个样例输出中的 SDK，程序集版本均为 0.1.0.0，信息版本分别为清单中的精确包版本加构建提交。另从构建提交独立导出运行 `dotnet test Du.Identity.Client.slnx -c Release`，机器 61/61、桌面 44/44 通过。打包、安装、构建、加载与测试均退出 0。无 API、业务行为或第三方依赖升级。提供方自检仅覆盖本机，任务 2.1 的独立接收、2.2 的真实 Host 及 3.2 的兼容交接仍待验。
+macOS ARM64 反射加载两个样例输出中的 SDK，程序集版本均为 0.1.0.0，信息版本分别为清单中的精确包版本加构建提交。另从构建提交独立导出运行 `dotnet test Du.Identity.Client.slnx -c Release`，机器 61/61、桌面 44/44 通过。打包、安装、构建、加载与测试均退出 0。无 API、业务行为或第三方依赖升级。提供方自检仅覆盖本机。以下另记 Workspace 后续验收。
+
+## 本机独立接收与兼容交接
+
+2026-12-12 回读 [Workspace 发行矩阵](https://github.com/dusdong/Du.Identity.Workspace/blob/065cc865f239003ab247965f4e43fd3f2fba5a19/docs/operations/identity-product-release.md#可查验的交付与兼容范围)。Client `39e818926841cb651caa31220f88b612e3e73334` 的[冻结清单](../../../docs/development/sdk-candidates.md)保留交接时状态。两包构建于 `563e9c41d25878720e2c0994e17c23e1cd365800`，样例与锁为 `b157d0dbf9ff82373cb0ffd3ab8edb0daefa327f`。以下结论限同机、同一 OS 用户的获准 Workspace 验收端。无公共获取、外发、推荐或新采用。
+
+### 2.1 受限接收
+
+Workspace 以 `42cec54a660276b1afc122fe9ce4deaad4201f27` 加当次接收脚本执行，见[接收回执](https://github.com/dusdong/Du.Identity.Workspace/blob/66f39c5e3b44cb7a50fa63c5b3485259ce65aee0/openspec/changes/govern-identity-product-delivery/verification-sdk-receive.md)。在无上级 Workspace 的私有目录隔离 HOME 和空缓存。首次 SDK 11.0.100 在安装前被拒，固定 10.0.405 后两套样例按随包步骤还原、Release 构建和探针加载均退出 0。机器仅解析 `.9`，桌面按原锁解析含 `.5` 的 11 包。两个 SDK 均来自受限源，公开依赖来自 NuGet.org。接收与现场还原图各自的包版本和内容摘要一致，无项目引用。实载版本后缀为构建提交，DLL 与上表一致。
+
+临时副本或内存中拒绝未确认授权、路径失效、同版本换字节、两包说明错版、项目替代。DuckLake 机器 `.8` 的说明及样例实际指向 `.2`，拒作新入口。桌面公开依赖源置空时锁定还原以 NU1101 退出 1。原件保留，未实际撤回。命令、退出码、源和图见 Workspace 本机 governance-20261212 下 P34 的 handoff.md、install3.log、negative2.log 和 graphs3。
+
+### 2.2 兼容与清理
+
+复用上节同输入组件测试 61/61、44/44。服务 `2ac16333a9eb3fbd6a4f335ff9efc0decfd3c41b`，稳定契约 SHA-256 `7a6db0ff6d5495b793f24840f8ce9524fab95322fb57179fafd0a21e0c816965`。新包受测 Workspace `eae4324ecf600f0bef89f99d922a6f88a125c0f4`，[实测与恢复回执](https://github.com/dusdong/Du.Identity.Workspace/blob/065cc865f239003ab247965f4e43fd3f2fba5a19/openspec/changes/govern-identity-product-delivery/verification-sdk-host.md)对应 macOS 27.2.1 ARM64、.NET 10.0.16、同一 Development Host。
+
+- 机器 `.9` 的 Basic、PostBody 各五进程。初次与恢复受信端后均返回 200，错误凭据为 401，未授权 scope 为 400，不受信 TLS 被拒且上游零连接。两组退出码均依次为 0、−6、−6、−6、0，负例判定结合协议与连接观测。
+- 桌面 `.5` 的 PortableLocal 六进程依次为准入拒绝、重开为空、登录、在线恢复、再次恢复并注销、重开为空，退出码 4、3、0、0、0、3。两次恢复均观察到刷新兑换获接受并提交状态。显式 logout 确认内存清空、持久撤销、材料清除和浏览器注销。普通退出保留可恢复状态。未验证服务端令牌撤销、独立资源 API 或生产存储。
+- 临时信任移除超时，控制器和首次恢复均退出 1，开发重置延后。操作者在场后针对同一运行再次恢复退出 0，重置 Completed。复核信任、证书、凭据、监听、进程及临时目录清理完成。未重跑联调。以 P6sdk/evidence 下 machine.json、desktop.json 的 processes 及 host.json、recovery.json、recovery2.json 和后续独立清理检查为准，桌面顶层 commands 为旧模板。
+- [旧包与源码](https://github.com/dusdong/Du.Identity.Workspace/blob/42cec54a660276b1afc122fe9ce4deaad4201f27/openspec/changes/govern-identity-product-delivery/verification-clients.md)使用 Workspace `38a123f74885b0243a98463b3e365a9ba832df3b`，两份 `.2` 原包对新 Host 与机器 `.8`、桌面 `.4` 源码分别通过。[历史回放](https://github.com/dusdong/Du.Identity.Workspace/blob/eae4324ecf600f0bef89f99d922a6f88a125c0f4/openspec/changes/govern-identity-product-delivery/verification-sdk-history.md)以 `cff540dbbfddd7de31cf6a9f2447f57b936f0677` 核对 schema 7 和 8 原交付，恢复 34 和 1,097 份附件，原校验器均退出 0，临时副本已清。历史三平台材料仅支撑原采用。
+
+### 3.2 版本影响与通知输入
+
+[Workspace 生命周期演练](https://github.com/dusdong/Du.Identity.Workspace/blob/7bdae7d185c77cfa748b97920b7f0047f8d85ffd/openspec/changes/govern-identity-product-delivery/verification-lifecycle.md)已引用提供方清单与处置证据。后续本机实测补齐受测 Host 范围。推荐、替代、弃用和撤回仍为决策演练，未批准支持期或弃用窗口。
+
+- DuckLake 保留机器 `.8` 原件及历史采用。`.9` 修正独立安装入口。若获准迁移，按新摘要、同版样例和独立源安装，在产品目标 Host 复验凭据、scope、TLS 和资源 API。旧配置及状态相容且旧包可核时回退原部署，否则暂停。产品获取授权、升级实测与采用回读仍缺。
+- 桌面 `.5` 沿用当前基线契约。升级前核对绑定、存储兼容和可恢复备份，按产品复验准入、恢复和注销。不可恢复时暂停或重新登录。桌面 `.7` 仍属[公开 API 情景](#公开-api-情景)，未并入。PocketTenant 的 D 保持暂停，现场迁移与采用未确认。
+- Workspace 拟经获准渠道向 DuckLake、PocketTenant 及已核实的相关维护者分范围说明受影响版本、原件摘要、迁移、回退或重新登录条件，要求回报实际版本、平台、Host、结果或阻断。若来源失效或摘要异常，停止交接和推荐，按清单收回权限，要求获准接收者回报停用与清理。未发送外部通知，未取得送达或产品确认。其他平台和消费者各自待验。
