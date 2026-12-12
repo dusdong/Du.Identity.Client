@@ -1,0 +1,37 @@
+# 原包回读与变更演练
+
+2026-12-12，基于 Client 治理专题 `38530a028160f5824c3d0aafdd48f5db3a88fbb3` 完成任务 1.1 与 3.1。回读仅使用现有原件、源对象与已经验收的安装证据。
+
+## 历史原包回读
+
+| 原包 | 字节与 SHA-256 | 源码、说明与许可证 |
+| --- | --- | --- |
+| `Du.Identity.Client 0.1.0-preview.2` | 15,689 字节，`4586f1bff675599fd8d23f99689d5e0e406655a25423c22dbe4c26478177c74b` | 打包、nuspec 与样例均绑定 `d5abbc769c8f74a3308d4e7c0c00138f623c70c5`。README 与打包源一致，原包无许可证字段及 LICENSE 文件。[原包安装回执](https://github.com/dusdong/Du.Identity.Workspace/blob/42cec54a660276b1afc122fe9ce4deaad4201f27/docs/acceptance/independent-machine-client-20261203/formal-adoption/package-install.json) |
+| `Du.Identity.Client.Desktop 0.1.0-preview.2` | 61,792 字节，`d3980150cf2218fa36e6a52fef7bdd7a8a2dfe3cc11906ba3df986e5e7b27bf8` | 打包源为 `ae711fc306701c45eb15d5807bf6836526b0f9ab`，nuspec 的原嵌入提交为 `6f66088797ae2a06335424b8bcb178a10a849c50`，样例与锁固定 `d676639395f1fb4c7333a9b1b2c94a44f2b592e9`。README 与打包源一致，原包无许可证字段及 LICENSE 文件。[桌面冻结输入](https://github.com/dusdong/Du.Identity.Workspace/blob/42cec54a660276b1afc122fe9ce4deaad4201f27/adoption/README.md#从干净检出复核) |
+| `Du.Identity.Client 0.1.0-preview.8` | 36,345 字节，`095318bd14f11ea62d86b2fdaff6ccc34b005fa7c9a958b7417a9f7f57677920` | 打包及 nuspec 绑定 `5f939381f6933f720b64d9aa537bae471fe34079`。README 与打包源一致，正文仍描述首版 `.2`。nuspec 声明 MIT，包内 LICENSE 与打包源一致。[DuckLake 固定输入](https://github.com/dusdong/Du.DuckLake.Client/blob/dce8be4c3fd806ebf2d4c5f4c73c17cf00914972/eng/identity-client-input.json) |
+
+- **机器 `.2`**。无额外 NuGet 依赖，样例精确引用 `[0.1.0-preview.2]`，无样例锁文件。回读原安装记录，源包、隔离源和缓存原件 SHA-256 一致，`net10.0` 还原图仅此原包且无项目引用。包中 DLL 的 SHA-256 为 `08bc6166fcf83fddb22b4a222cd9c570a3fe8d80325e56d8b12ef7b8f2bd4cfc`，与原安装及 P1 实载回执一致。
+- **桌面 `.2`**。原件、原重建、样例隔离源与缓存内包字节一致。包依赖 Duende.IdentityModel.OidcClient 7.1.0、System.IdentityModel.Tokens.Jwt 8.22.0 和 ASP.NET Core 共享框架。样例精确引用 `[0.1.0-preview.2]`，冻结的锁与实际 `project.assets.json` 的 11 个包版本和内容摘要均吻合。编译与运行均指向包的 `lib/net10.0/Du.Identity.Client.Desktop.dll`。样例输出 DLL 与包内及 P1 实载的 SHA-256 `1d111fa7249f065ffa81380e39086c2042f0facc337870f7ba3d1630fb364ed7` 相同。
+- **机器 `.8`**。无额外 NuGet 依赖，包中 `lib/net10.0/Du.Identity.Client.dll` 的 SHA-256 为 `fdbe6a71a17ff4c36b600c5ad0a0a72f0033105f691b02aafa62d5d21ec7ad3a`。包源及当前主线的公共机器样例仍使用 `[0.1.0-preview.2]`。Du.DuckLake.Client `dce8be4` 的默认包模式解析到精确 `[0.1.0-preview.8]`，其历史原件及装配回执归 DuckLake。本次核对原件资产和接入约束，P1 的机器 `.8` 源码仍按源码路径解释，Windows 独立机器 `.8` 待验。[五仓历史采用](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md)
+
+## 影响与处置演练
+
+| 输入 | 判定与后续 |
+| --- | --- |
+| 真实机器 `.8` 原包写有 `.2`，同源公共样例也固定 `.2` | 确认公共接入问题。独立使用者按旧说明会装入另一版本，导致来源核对和兼容判断失真。Client 负责后继包的说明、配套样例及锁，交 Du.Identity.Workspace 将其纳入公共交付问题。保留 DuckLake 的范围、原件和回执，新的跨产品推荐等待后继版本实装及独立获取。已知消费者通知与回读留作后续实际工作。 |
+| 同 ID 同版本传入不同字节，或用项目引用冒充原包 | 在内存中将真实机器 `.2` 追加一字节，并另给固定验证器提供一个合成项目引用图。实际分别得到 `PACKAGE_SHA256_MISMATCH` 和 `SOURCE_REFERENCE_IN_RESTORE`。停止推进可获取和推荐，保留原件、差异、来源与负责人。原版本仅按原授权与 SHA-256 复验。 |
+| 业务准入或页面提示属于单个产品 | 归该产品独立处理。复用需求须有公共接口或多消费者证据后再交 Du.Identity.Workspace 排序。PocketTenant 的正式产品验收与暂停项继续由产品账本追踪。 |
+
+### 公开 API 情景
+
+用 PocketTenant 隔离专题 `1b534c1f6ced7b72cc0749efbd8134d20e6412b8` 的桌面 `.7` 演练。从现有 `.2` 原包及 `.4` 主线源码看，`InvalidateAsync` 清除本地状态，`SignOutAsync` 返回 `Task` 并在本地处理后发起浏览器退出。专题把返回值改为 `Task<DesktopSignOutResult>`，增加 `DesktopOidcOptions.RevocationEndpoint` 必填配置及 `IDesktopSessionProtocol.RevokeRefreshTokenAsync`，并将显式注销的凭据读取扩展到 `ReadForSignOutAsync`。专题仍独立于主线。[专题变更](https://github.com/dusdong/Du.Identity.Client/commit/1b534c1f6ced7b72cc0749efbd8134d20e6412b8) · [现有生命周期](../../../docs/architecture/client-lifecycle.md#7-d1注销关闭与迟到结果)
+
+受影响对象为构造桌面配置、实现协议或存储适配器、消费返回结果、依赖登录后可恢复会话的应用与样例。PocketTenant 开发适配具体版本及其他桌面消费者的覆盖须分别核实。迁移演练从旧包、旧锁、旧配置和同一绑定的会话状态记录开始。后继适配核对发现文档中的同源撤销端点，重新编译调用方，按结果区分本地删除、令牌撤销与浏览器确认，验证冷启动、无法确认目标、并发刷新与远端拒绝。先交 Client 维护公开 API 和样例，服务协议差异交 Du.Identity，产品准入和持久后端由消费方负责。Du.Identity.Workspace 接收影响范围、兼容和通知输入。
+
+- **可回退情景**。演练输入为旧原包与锁可核验、旧构建可恢复、候选尚未更改或撤销该安装绑定的会话，且目标组合通过旧宿主和状态回读。路径为恢复旧包、配置和允许恢复的状态，按旧组合复验登录、恢复和注销。本轮已核对旧原件，演练结果表示具备回退路径，实际产品回退仍需该产品回执。
+- **阻断情景**。候选已撤销原刷新令牌，或已写入旧版无法识别的会话状态且无已验证备份。保持升级及推荐待验。保留受控证据，按产品规则重新登录，或先验备份与服务状态再恢复。已撤销令牌不从本地备份恢复，远端接受请求也须经实际状态检验。后继包只有在迁移、可回退或可恢复路径、通知及对应消费方回读有证据时才推进。
+- 本轮为案头决策与失败输入演练。专题代码、实际会话状态和 PocketTenant 均未变更。两份旧原包的核验不授予后继包、跨平台或分发资格。
+
+## 开发组合回读与组件验证
+
+2026-12-12 P1 的 Workspace 受测源为 `38a123f74885b0243a98463b3e365a9ba832df3b`，回执为 `42cec54a660276b1afc122fe9ce4deaad4201f27`，服务文档交接为 `45bb656859c019985c8e0f4d6ca2bd712b1d8715`。macOS ARM64 的 Development、Integration 及同一 Development Host 四路结果按[联验与历史采用](../../../docs/integration/identity-workspace.md)回读。本轮 Client 组件验证在 .NET SDK 10.0.405 下，机器 61 项、桌面 44 项通过。直接 `dotnet test` 遇到上级 `global.json` 的测试运行器选择冲突，采用 MSBuild VSTest 目标及桌面程序集入口分别复核。测试覆盖源码组件，后继原包与真实 Host 组合继续待验。
