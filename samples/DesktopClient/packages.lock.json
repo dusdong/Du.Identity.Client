@@ -4,9 +4,9 @@
     "net10.0": {
       "Du.Identity.Client.Desktop": {
         "type": "Direct",
-        "requested": "[0.1.0-preview.2, 0.1.0-preview.2]",
-        "resolved": "0.1.0-preview.2",
-        "contentHash": "92iGMZLySxPNUXYZADjLI0tQuW6cPfwc5Hh9FrE4iVcrUZM4hsAZkf6Lg6zv0El2jDz1IkHx6jmaJY06bIWpsg==",
+        "requested": "[0.1.0-preview.5, 0.1.0-preview.5]",
+        "resolved": "0.1.0-preview.5",
+        "contentHash": "IQd4rF9n6hbJzC1bgHah100FBkhUydK2dy/y+2p5AoFuhTmE1wwChkw5+ycEZeX7jEIbZPze98wq4Ci+hfF02Q==",
         "dependencies": {
           "Duende.IdentityModel.OidcClient": "7.1.0",
           "System.IdentityModel.Tokens.Jwt": "8.22.0"
