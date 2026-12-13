@@ -163,4 +163,19 @@ public sealed class WorkerTests
             dir.Delete(true);
         }
     }
+
+    [TestMethod]
+    public void OfflineCheckRequiresSameVersionAndExactDigest()
+    {
+        const string version = "0.1.0-preview.11";
+        string[] args = ["--verify-sdk", new string('a', 64)];
+        Assert.AreEqual(0, Worker.VerifySdk(args, args[1], version));
+        Assert.AreEqual(1, Worker.VerifySdk(args, args[1], "0.1.0-preview.10"));
+        Assert.AreEqual(1, Worker.VerifySdk(args, new string('b', 64), version));
+        Assert.AreEqual(1, Worker.VerifySdk(args, null, null));
+        Assert.AreEqual(2, Worker.VerifySdk([args[0]], args[1], version));
+        Assert.AreEqual(2, Worker.VerifySdk([.. args, "extra"], args[1], version));
+        foreach (var bad in new[] { args[1].ToUpperInvariant(), args[1][..63], args[1] + "0", new string('z', 64) })
+            Assert.AreEqual(2, Worker.VerifySdk([args[0], bad], bad, version));
+    }
 }

@@ -10,7 +10,7 @@
 
 ## 确定要安装的版本
 
-获准独立示例项目的机器 .10 试用见 [Sample.Worker](samples/Sample.Worker/README.md)。实际交接范围以逐版清单和接收回执为准。
+获准独立示例项目的机器试用见[首版 .10 原件](docs/development/sdk-delivery.md#独立报表项目机器试用)与后继 .11 [Sample.Worker](samples/Sample.Worker/README.md)。实际交接范围以逐版清单和接收回执为准。
 
 - **内部候选。** 机器 `.9` 和桌面 `.5` 已由同机 Workspace 独立安装并在 macOS ARM64 的 Development Host 验证。仅限内部，未推荐或新增采用。[冻结清单](docs/development/sdk-candidates.md) · [验收记录](openspec/changes/archive/2026-12-13-govern-public-sdk-delivery/verification.md#本机独立接收与兼容交接)
 - **源码构建。** 本次核对的 Client `main` 快照声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。该快照的样例项目仍精确引用各自的 `[0.1.0-preview.2]`。源版本、包 ID 和实际所用字节分别确认。[固定源码及样例](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d)

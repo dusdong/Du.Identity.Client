@@ -38,3 +38,16 @@ python3 -B scripts/verify-independent-client-package.py \
 3. 向 Du.Identity.Workspace 提供影响范围、迁移入口、接续版本、弃用及通知输入。严重来源或安全问题由负责方核对后停止对应新推荐和分发，按受控路径通知并保留历史原件。各消费者写回各自结果，缺独立接收、平台或产品验收的范围维持原状态。
 
 交付要求见[稳定规范](../../openspec/specs/public-sdk-delivery/spec.md)，变更背景见[治理归档](../../openspec/changes/archive/2026-12-13-govern-public-sdk-delivery/proposal.md)。
+
+## 独立报表项目机器试用
+
+2026-12-13，首版 Du.Identity.Client 0.1.0-preview.10 已在提供方冻结。仅限获准的 Barn macos-clean 示例项目在 macOS ARM64 Development 内部试用。原件由维护者按授权核对，禁止外发、重打替换。独立接收、Web 兼容、推荐与采用各查 Workspace 回执。
+
+[构建与同版 Worker 提交](https://github.com/dusdong/Du.Identity.Client/tree/94c67df6e24b8e1560005d7ed2d03c1be8b9fa96/samples/Sample.Worker)为 `94c67df6e24b8e1560005d7ed2d03c1be8b9fa96`。使用 .NET SDK 10.0.405、Release、net10.0、MIT，无额外包依赖或锁文件。按[归档打包流程](../../openspec/changes/archive/2026-12-13-govern-public-sdk-delivery/verification.md)在独立 Git 导出目录用空源构建，指定 PackArchive.targets 和源码提交，单次归一化。原件清单 original.sha256 的 SHA-256 为 `0aa1702e3dc5e1e58b7f04e3a2c8c6b6a0f69a704f26453336694154cfed272b`，覆盖原包、仅映射该包的 NuGet.Config 与 Worker 四文件。
+
+| 原件或资产 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| Du.Identity.Client.0.1.0-preview.10.nupkg | 34093 | `8a9da192abd102ff190d419c0d1555f5236bfadc6ed94028496a7b2a89686526` |
+| lib/net10.0/Du.Identity.Client.dll | 28160 | `68760a179779e81fb714d784cd9fbb4e0f92253948892fd38760e71438871009` |
+
+提供方在无上级工作区的新目录按包内说明从空缓存还原 [0.1.0-preview.10] 并编译，核对 nuspec 提交、README、LICENSE、还原图、缓存和实际加载 DLL。无参数运行返回 invalid_input 和预期 DLL 摘要。该检查未访问服务。

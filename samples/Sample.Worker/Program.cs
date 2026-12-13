@@ -1,15 +1,32 @@
 using System.Net.Sockets;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Du.Identity.Client;
+
+if (args.FirstOrDefault() == "--verify-sdk")
+{
+    string? actual = null;
+    string? version = null;
+    try
+    {
+        (actual, version) = LoadedSdk();
+    }
+    catch (Exception)
+    {
+        // 来源不可读时仅报告验证失败。
+    }
+    var code = Worker.VerifySdk(args, actual, version);
+    Console.WriteLine(JsonSerializer.Serialize(new { sdkSha256 = actual, verified = code == 0 }));
+    return code;
+}
 
 var mode = args.FirstOrDefault() is "basic" or "post-body" ? args[0] : null;
 var result = new Outcome(null, "invalid_input", null, false);
 string? sdkSha256 = null;
 try
 {
-    using var file = File.OpenRead(typeof(MachineTokenClient).Assembly.Location);
-    sdkSha256 = Convert.ToHexStringLower(SHA256.HashData(file));
+    sdkSha256 = LoadedSdk().Hash;
     if (mode != null && args is [_, "sample-reports-reader" or "sample-reports-control",
         "reports.read" or "reports.other", var path] && Console.IsInputRedirected &&
         Worker.IsPrivatePath(path))
@@ -59,3 +76,13 @@ static SocketsHttpHandler Transport() => new()
     AllowAutoRedirect = false,
     UseCookies = false
 };
+
+// 隔离 SDK 类型加载，让入口也能捕获缺少程序集时的异常。
+[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+static (string Hash, string? Version) LoadedSdk()
+{
+    var assembly = typeof(MachineTokenClient).Assembly;
+    using var file = File.OpenRead(assembly.Location);
+    var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+    return (Convert.ToHexStringLower(SHA256.HashData(file)), version?.Split('+')[0]);
+}

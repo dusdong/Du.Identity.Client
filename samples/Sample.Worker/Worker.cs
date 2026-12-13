@@ -11,6 +11,14 @@ internal static class Worker
     private const string Issuer = "https://localhost:7443/";
     private const string Endpoint = Issuer + "connect/token";
 
+    public static int VerifySdk(string[] args, string? actual, string? version)
+    {
+        if (args is not ["--verify-sdk", { Length: 64 } expected] || !expected.All(char.IsAsciiHexDigitLower))
+            return 2;
+
+        return version == "0.1.0-preview.11" && actual == expected ? 0 : 1;
+    }
+
     public static async Task<string?> ReadSecretAsync(Stream input, CancellationToken ct)
     {
         // 多读一字节，只有第 64 字节后立即 EOF 才接受。
