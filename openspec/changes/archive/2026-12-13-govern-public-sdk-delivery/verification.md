@@ -24,7 +24,7 @@
 
 ### 公开 API 情景
 
-用 PocketTenant 隔离专题 `1b534c1f6ced7b72cc0749efbd8134d20e6412b8` 的桌面 `.7` 演练。从现有 `.2` 原包及 `.4` 主线源码看，`InvalidateAsync` 清除本地状态，`SignOutAsync` 返回 `Task` 并在本地处理后发起浏览器退出。专题把返回值改为 `Task<DesktopSignOutResult>`，增加 `DesktopOidcOptions.RevocationEndpoint` 必填配置及 `IDesktopSessionProtocol.RevokeRefreshTokenAsync`，并将显式注销的凭据读取扩展到 `ReadForSignOutAsync`。专题仍独立于主线。[专题变更](https://github.com/dusdong/Du.Identity.Client/commit/1b534c1f6ced7b72cc0749efbd8134d20e6412b8) · [现有生命周期](../../../docs/architecture/client-lifecycle.md#7-d1注销关闭与迟到结果)
+用 PocketTenant 隔离专题 `1b534c1f6ced7b72cc0749efbd8134d20e6412b8` 的桌面 `.7` 演练。从现有 `.2` 原包及 `.4` 主线源码看，`InvalidateAsync` 清除本地状态，`SignOutAsync` 返回 `Task` 并在本地处理后发起浏览器退出。专题把返回值改为 `Task<DesktopSignOutResult>`，增加 `DesktopOidcOptions.RevocationEndpoint` 必填配置及 `IDesktopSessionProtocol.RevokeRefreshTokenAsync`，并将显式注销的凭据读取扩展到 `ReadForSignOutAsync`。专题仍独立于主线。[专题变更](https://github.com/dusdong/Du.Identity.Client/commit/1b534c1f6ced7b72cc0749efbd8134d20e6412b8) · [现有生命周期](../../../../docs/architecture/client-lifecycle.md#7-d1注销关闭与迟到结果)
 
 受影响对象为构造桌面配置、实现协议或存储适配器、消费返回结果、依赖登录后可恢复会话的应用与样例。PocketTenant 开发适配具体版本及其他桌面消费者的覆盖须分别核实。迁移演练从旧包、旧锁、旧配置和同一绑定的会话状态记录开始。后继适配核对发现文档中的同源撤销端点，重新编译调用方，按结果区分本地删除、令牌撤销与浏览器确认，验证冷启动、无法确认目标、并发刷新与远端拒绝。先交 Client 维护公开 API 和样例，服务协议差异交 Du.Identity，产品准入和持久后端由消费方负责。Du.Identity.Workspace 接收影响范围、兼容和通知输入。
 
@@ -34,11 +34,11 @@
 
 ## 开发组合回读与组件验证
 
-2026-12-12 P1 的 Workspace 受测源为 `38a123f74885b0243a98463b3e365a9ba832df3b`，回执为 `42cec54a660276b1afc122fe9ce4deaad4201f27`，服务文档交接为 `45bb656859c019985c8e0f4d6ca2bd712b1d8715`。macOS ARM64 的 Development、Integration 及同一 Development Host 四路结果按[联验与历史采用](../../../docs/integration/identity-workspace.md)回读。本轮 Client 组件验证在 .NET SDK 10.0.405 下，机器 61 项、桌面 44 项通过。直接 `dotnet test` 遇到上级 `global.json` 的测试运行器选择冲突，采用 MSBuild VSTest 目标及桌面程序集入口分别复核。测试覆盖源码组件，后继原包与真实 Host 组合继续待验。
+2026-12-12 P1 的 Workspace 受测源为 `38a123f74885b0243a98463b3e365a9ba832df3b`，回执为 `42cec54a660276b1afc122fe9ce4deaad4201f27`，服务文档交接为 `45bb656859c019985c8e0f4d6ca2bd712b1d8715`。macOS ARM64 的 Development、Integration 及同一 Development Host 四路结果按[联验与历史采用](../../../../docs/integration/identity-workspace.md)回读。本轮 Client 组件验证在 .NET SDK 10.0.405 下，机器 61 项、桌面 44 项通过。直接 `dotnet test` 遇到上级 `global.json` 的测试运行器选择冲突，采用 MSBuild VSTest 目标及桌面程序集入口分别复核。测试覆盖源码组件，后继原包与真实 Host 组合继续待验。
 
 ## 内部候选提供方自检
 
-2026-12-12，任务 1.2。构建、样例、包字节与 SHA-256 见[交接清单](../../../docs/development/sdk-candidates.md)。从干净的构建提交导出普通 Git 归档，在仓外使用 .NET SDK 10.0.405。两包分别以项目名为 ID，使用空缓存与仅含 NuGet.org 的配置。下列命令中的 ROOT 是导出根，OUT 是新建的私有输出根，BUILD 是清单构建提交，CONFIG 是构建源配置，ID 是项目名。归一化仅在冻结前执行一次。
+2026-12-12，任务 1.2。构建、样例、包字节与 SHA-256 见[交接清单](../../../../docs/development/sdk-candidates.md)。从干净的构建提交导出普通 Git 归档，在仓外使用 .NET SDK 10.0.405。两包分别以项目名为 ID，使用空缓存与仅含 NuGet.org 的配置。下列命令中的 ROOT 是导出根，OUT 是新建的私有输出根，BUILD 是清单构建提交，CONFIG 是构建源配置，ID 是项目名。归一化仅在冻结前执行一次。
 
 ```sh
 dotnet pack "$ROOT/src/$ID/$ID.csproj" -c Release -p:RestoreConfigFile="$CONFIG" \
@@ -60,7 +60,7 @@ macOS ARM64 反射加载两个样例输出中的 SDK，程序集版本均为 0.1
 
 ## 本机独立接收与兼容交接
 
-2026-12-12 回读 [Workspace 发行矩阵](https://github.com/dusdong/Du.Identity.Workspace/blob/065cc865f239003ab247965f4e43fd3f2fba5a19/docs/operations/identity-product-release.md#可查验的交付与兼容范围)。Client `39e818926841cb651caa31220f88b612e3e73334` 的[冻结清单](../../../docs/development/sdk-candidates.md)保留交接时状态。两包构建于 `563e9c41d25878720e2c0994e17c23e1cd365800`，样例与锁为 `b157d0dbf9ff82373cb0ffd3ab8edb0daefa327f`。以下结论限同机、同一 OS 用户的获准 Workspace 验收端。无公共获取、外发、推荐或新采用。
+2026-12-12 回读 [Workspace 发行矩阵](https://github.com/dusdong/Du.Identity.Workspace/blob/065cc865f239003ab247965f4e43fd3f2fba5a19/docs/operations/identity-product-release.md#可查验的交付与兼容范围)。Client `39e818926841cb651caa31220f88b612e3e73334` 的[冻结清单](../../../../docs/development/sdk-candidates.md)保留交接时状态。两包构建于 `563e9c41d25878720e2c0994e17c23e1cd365800`，样例与锁为 `b157d0dbf9ff82373cb0ffd3ab8edb0daefa327f`。以下结论限同机、同一 OS 用户的获准 Workspace 验收端。无公共获取、外发、推荐或新采用。
 
 ### 2.1 受限接收
 

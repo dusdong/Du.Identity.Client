@@ -2,7 +2,7 @@
 
 ## Context
 
-以 [proposal](proposal.md) 的错版案例为起点。Client 的两套项目声明机器 `0.1.0-preview.8` 和桌面 `0.1.0-preview.4`，仓内两个样例分别精确引用各自原包 `[0.1.0-preview.2]`。机器包随根 README，桌面包随专有 README。当前入口见[交付规则](../../../docs/development/sdk-delivery.md)。
+以 [proposal](proposal.md) 的错版案例为起点。Client 的两套项目声明机器 `0.1.0-preview.8` 和桌面 `0.1.0-preview.4`，仓内两个样例分别精确引用各自原包 `[0.1.0-preview.2]`。机器包随根 README，桌面包随专有 README。当前入口见[交付规则](../../../../docs/development/sdk-delivery.md)。
 
 ## Goals / Non-Goals
 
@@ -25,4 +25,4 @@
 
 ## Migration Plan
 
-先回读历史参数和冻结原件，按 [交付规则](../../../docs/development/sdk-delivery.md) 为机器、桌面分别准备后继版本。独立安装与实测通过后把原件、适用范围、升级和恢复条件移交 Du.Identity.Workspace。消费者从原采用组合试迁，按其状态兼容决定回退旧原件或从已验证备份恢复。任一交付或恢复证据缺失时保留候选和原采用记录。
+先回读历史参数和冻结原件，按 [交付规则](../../../../docs/development/sdk-delivery.md) 为机器、桌面分别准备后继版本。独立安装与实测通过后把原件、适用范围、升级和恢复条件移交 Du.Identity.Workspace。消费者从原采用组合试迁，按其状态兼容决定回退旧原件或从已验证备份恢复。任一交付或恢复证据缺失时保留候选和原采用记录。

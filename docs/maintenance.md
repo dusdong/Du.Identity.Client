@@ -1,6 +1,6 @@
 # 文档维护约定
 
-2026-12-12 复核。
+2026-12-13 复核。
 
 ## 文档分别维护什么
 
@@ -13,7 +13,8 @@
 | `docs/architecture/` | 当前采用的设计基线与行为边界 |
 | `docs/decisions/` | 有长期影响的架构选择及理由 |
 | `docs/development/` | 开发、历史提取与[版本交付规则](development/sdk-delivery.md) |
-| `openspec/changes/` | 当前变更的 proposal、增量规范、设计和待执行任务 |
+| `openspec/specs/` | [公共 SDK 交付](../openspec/specs/public-sdk-delivery/spec.md)等稳定规范 |
+| `openspec/changes/` | 活动变更的提案、增量规范、设计和任务，归档后在 `archive/` 保留原记录 |
 | `docs/integration/` | 各消费者的配置、适配和采用责任 |
 | `docs/quality/` | 必要验证的行为与证据范围 |
 | `docs/references/` | 固定源码和外部一手资料 |
