@@ -6,6 +6,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../samples/Sample.Worker/Worker.cs" Link="Worker.cs" />
     <PackageReference Include="MSTest" Version="4.5.3" />
     <ProjectReference Include="../../src/Du.Identity.Client/Du.Identity.Client.csproj" />
   </ItemGroup>

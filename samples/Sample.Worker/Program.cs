@@ -1,0 +1,61 @@
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Du.Identity.Client;
+
+var mode = args.FirstOrDefault() is "basic" or "post-body" ? args[0] : null;
+var result = new Outcome(null, "invalid_input", null, false);
+string? sdkSha256 = null;
+try
+{
+    using var file = File.OpenRead(typeof(MachineTokenClient).Assembly.Location);
+    sdkSha256 = Convert.ToHexStringLower(SHA256.HashData(file));
+    if (mode != null && args is [_, "sample-reports-reader" or "sample-reports-control",
+        "reports.read" or "reports.other", var path] && Console.IsInputRedirected &&
+        Worker.IsPrivatePath(path))
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var input = Console.OpenStandardInput();
+        if (await Worker.ReadSecretAsync(input, timeout.Token) is { } secret)
+        {
+            using var identity = Transport();
+            using var reports = Transport();
+            reports.ConnectCallback = async (_, ct) =>
+            {
+                var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+                try
+                {
+                    await socket.ConnectAsync(new UnixDomainSocketEndPoint(path), ct);
+                    return new NetworkStream(socket, ownsSocket: true);
+                }
+                catch
+                {
+                    socket.Dispose();
+                    throw;
+                }
+            };
+            result = await Worker.RunAsync(identity, reports, mode, args[1], args[2],
+                secret, timeout.Token);
+        }
+    }
+}
+catch (Exception)
+{
+    // 入口或发现准备异常时，尚未兑换，禁止透传异常原文。
+    result = new Outcome(null, "discovery_failed", null, false);
+}
+
+Console.WriteLine(JsonSerializer.Serialize(new
+{
+    mode, pid = Environment.ProcessId, sdkSha256,
+    tokenStatus = result.TokenStatus, error = result.Error,
+    resourceStatus = result.ResourceStatus, reportVerified = result.ReportVerified
+}));
+return result.ReportVerified ? 0 : 1;
+
+static SocketsHttpHandler Transport() => new()
+{
+    UseProxy = false,
+    AllowAutoRedirect = false,
+    UseCookies = false
+};
