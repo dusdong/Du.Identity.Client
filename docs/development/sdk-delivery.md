@@ -51,3 +51,16 @@ python3 -B scripts/verify-independent-client-package.py \
 | lib/net10.0/Du.Identity.Client.dll | 28160 | `68760a179779e81fb714d784cd9fbb4e0f92253948892fd38760e71438871009` |
 
 提供方在无上级工作区的新目录按包内说明从空缓存还原 [0.1.0-preview.10] 并编译，核对 nuspec 提交、README、LICENSE、还原图、缓存和实际加载 DLL。无参数运行返回 invalid_input 和预期 DLL 摘要。该检查未访问服务。
+
+### 后继版本和回退
+
+2026-12-13，提供方从 [45e239ac312e739d61d4e51d3a70979152e1795b](https://github.com/dusdong/Du.Identity.Client/tree/45e239ac312e739d61d4e51d3a70979152e1795b/samples/Sample.Worker) 单独冻结 Du.Identity.Client 0.1.0-preview.11 与精确引用 [0.1.0-preview.11] 的同版 Worker。沿用首版试用范围和归档流程，.NET SDK 10.0.405、Release、net10.0、MIT，无额外依赖或锁文件。该版 original.sha256 的 SHA-256 为 `7663f3f46c179cc7911b66acd177e570fa66cd0ef7ff99d55b3ad80e40306f35`。
+
+| 原件或资产 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| Du.Identity.Client.0.1.0-preview.11.nupkg | 34646 | `f03861892f4da70b9abec5a920a4789c610c4eebd95d6cbd0e5c69ccdff2ac0a` |
+| lib/net10.0/Du.Identity.Client.dll | 28160 | `8a00e0c19e059eb2e9815c6c6d0f6f6a99c8320a76053d024f1ef5582b85a1d5` |
+
+后继增加 Worker 的 `--verify-sdk` 离线诊断，无 SDK API、配置或存储迁移。提供方已按首版方式从空缓存复核原包及实载资产。禁网且无凭据时，传入独立确认的本版 DLL 小写摘要应退出 0，缺件、错误摘要或混装首版 DLL 应退出 1，参数格式错误应退出 2。诊断失败先停用并复核清单及构建来源。
+
+切换前保留首版原包、配置、构建记录与完整输出。在同一实例、登记、Web 和 API 下停止 Worker，按版切换整套输出及可信构建摘要。回退时切回首版整套输出与对应记录。每阶段复核加载摘要、兑换事件、报表和拒绝结果。独立接收、切换与回退须另查现场回执。
