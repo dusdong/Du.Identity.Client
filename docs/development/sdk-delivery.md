@@ -64,3 +64,21 @@ python3 -B scripts/verify-independent-client-package.py \
 后继增加 Worker 的 `--verify-sdk` 离线诊断，无 SDK API、配置或存储迁移。提供方已按首版方式从空缓存复核原包及实载资产。禁网且无凭据时，传入独立确认的本版 DLL 小写摘要应退出 0，缺件、错误摘要或混装首版 DLL 应退出 1，参数格式错误应退出 2。诊断失败先停用并复核清单及构建来源。
 
 切换前保留首版原包、配置、构建记录与完整输出。在同一实例、登记、Web 和 API 下停止 Worker，按版切换整套输出及可信构建摘要。回退时切回首版整套输出与对应记录。每阶段复核加载摘要、兑换事件、报表和拒绝结果。独立接收、切换与回退须另查现场回执。
+
+### 独立接收与提供方复核
+
+2026-12-13，Client 对照 [Workspace 接收记录](https://github.com/dusdong/Du.Identity.Workspace/blob/8bbb777610a419308fd1a3a72bf66420e4869599/openspec/changes/deliver-controlled-machine-releases/verification-receive.md)和[回执索引](https://github.com/dusdong/Du.Identity.Workspace/blob/8bbb777610a419308fd1a3a72bf66420e4869599/openspec/changes/deliver-controlled-machine-releases/receipt-index.json)，逐份核对 Barn macos-clean 独立用户在 macOS ARM64 Development 接收 sample-reports 的安装原记录。各次均从空缓存和指定 feed 还原，缓存包、实载 SDK 的版本、提交和摘要均与上表对应原件一致。下表为 SHA-256 前八位，Worker 按各自安装记录核对。
+
+| 授权 | 安装记录 | Worker | 实载 SDK | 当次范围 |
+| --- | --- | --- | --- | --- |
+| reports-trial-10 | 095402fd | 7ac7b0c9 | .10 / 68760a17 | 首版主试用 |
+| reports-trial-11 | 09cbf363 | 0cac4481 | .11 / 8a00e0c1 | 后继主试用 |
+| reports-recall-10 | 221fcc2a | 9496df51 | .10 / 68760a17 | 撤回演练，已停用 |
+
+客体仅对首版主试用的独立副本验证六类安装拒绝。错误授权编号、入口不可达、依赖缺失分别返回 GRANT_MISMATCH、UNREACHABLE、DEPENDENCY_MISSING。同版 DLL 异字节、包内说明错版和项目引用替代分别返回 ARTIFACT_MISMATCH、README_MISMATCH、EXACT_PACKAGE_REQUIRED。均退出 1，未生成安装目录。
+
+**AC-18 提供方判断**。Client 在内存中将 .10 包内 README 的版本文字替换为 .11，复现客体演练的说明摘要变化（409d942e → 92351820）。复查 .10 与 .11 原包，说明分别与对应源码提交逐字节一致，真实 .11 说明摘要为 a076db79。影响仅限注入副本，维持拒绝，原件无需修正或重打。若原件出现错版，Workspace 应暂停受影响交接，由 Client 交付后继修正版，再按同一场景复验。
+
+**AC-19 授权撤回**。撤回原因是单独授权演练结束。Workspace 撤回 reports-recall-10 后，同编号再次交接返回 REVOKED。停止该授权的新交接和推荐，已有副本停用。前后历史清单一致，两项主试用未随之撤回，后续使用仍须重新核实授权。通知送达和设备最终清理暂无本次证明。
+
+**现场边界**。首次使用 reports-trial-10 时，Web 在传递凭据前返回 WEB_PROJECT_TRUST_REQUIRED。系统添加信任未获确认，未观测到兑换。恢复后原实例清理回执（SHA-256 前八位 1c0eeb34）记录移除 9 项、原已不存在 12 项，未写入信任，无已添加信任可供移除验证。两版装载已有证据，真实兑换、报表准入与拒绝、升级和回退仍待现场验收，不能据此推荐或认定采用。
