@@ -10,10 +10,10 @@
 
 ## 确定要安装的版本
 
-获准独立示例项目的机器试用见[首版 .10 原件](docs/development/sdk-delivery.md#独立报表项目机器试用)与后继 .11 [Sample.Worker](samples/Sample.Worker/README.md)。实际交接范围以逐版清单和接收回执为准。
+仅在 Barn `macos-clean` 隔离验收用户的 `sample-reports`、macOS ARM64 Development 内部试用范围，Workspace 推荐机器 `0.1.0-preview.11` 与[同版 Worker](samples/Sample.Worker/README.md)，首版 `.10` 仅作回退。现场已撤场，重新取件前须复核授权。[两版原件与验收](docs/development/sdk-delivery.md#独立报表项目机器试用) · [适用范围和恢复条件](docs/development/sdk-delivery.md#现场复核与限定选择) · [Worker 规范](openspec/specs/machine-report-worker/spec.md)
 
 - **内部候选。** 机器 `.9` 和桌面 `.5` 已由同机 Workspace 独立安装并在 macOS ARM64 的 Development Host 验证。仅限内部，未推荐或新增采用。[冻结清单](docs/development/sdk-candidates.md) · [验收记录](openspec/changes/archive/2026-12-13-govern-public-sdk-delivery/verification.md#本机独立接收与兼容交接)
-- **源码构建。** 本次核对的 Client `main` 快照声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。该快照的样例项目仍精确引用各自的 `[0.1.0-preview.2]`。源版本、包 ID 和实际所用字节分别确认。[固定源码及样例](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d)
+- **源码与样例。** 本专题机器包、MachineClient 与 Sample.Worker 均为 `0.1.0-preview.11`，桌面包与 DesktopClient 均为 `0.1.0-preview.5`。Workspace 开发组合固定的 Client `c1ff441` 快照声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。该快照的样例项目仍精确引用各自的 `[0.1.0-preview.2]`。源版本、包 ID 和实际所用字节分别确认。[固定源码及样例](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d)
 - **复验历史原包。** Du.Identity.Workspace 采用两份 `0.1.0-preview.2` 原件，分别对应机器 schema 7 和桌面 schema 8。按记录索取获准的原件、校验 SHA-256，用独立源和空缓存核对还原与实际加载。[原包采用与复验](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/adoption/README.md)
 - **复核产品组合。** DuckLake 五仓组合采用机器 `0.1.0-preview.8` 原包，源提交 `5f939381`，包内 README 仍描述 M2 首版 `.2`。其 Windows 独立机器 `.8` 待验。同 ID 同版本的历史原件保留，资料修正随经验证的后继版本交付。[五仓采用回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [Workspace 治理专题发行记录](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/operations/identity-product-release.md)
 

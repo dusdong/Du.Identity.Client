@@ -79,6 +79,18 @@ python3 -B scripts/verify-independent-client-package.py \
 
 **AC-18 提供方判断**。Client 在内存中将 .10 包内 README 的版本文字替换为 .11，复现客体演练的说明摘要变化（409d942e → 92351820）。复查 .10 与 .11 原包，说明分别与对应源码提交逐字节一致，真实 .11 说明摘要为 a076db79。影响仅限注入副本，维持拒绝，原件无需修正或重打。若原件出现错版，Workspace 应暂停受影响交接，由 Client 交付后继修正版，再按同一场景复验。
 
-**AC-19 授权撤回**。撤回原因是单独授权演练结束。Workspace 撤回 reports-recall-10 后，同编号再次交接返回 REVOKED。停止该授权的新交接和推荐，已有副本停用。前后历史清单一致，两项主试用未随之撤回，后续使用仍须重新核实授权。通知送达和设备最终清理暂无本次证明。
+**AC-19 授权撤回**。撤回原因是单独授权演练结束。Workspace 撤回 reports-recall-10 后，同编号再次交接返回 REVOKED。停止该授权的新交接和推荐，已有副本停用。前后历史清单一致，两项主试用未随之撤回，后续使用仍须重新核实授权。撤回当时尚未验证设备最终清理。通知送达未确认。
 
-**现场边界**。首次使用 reports-trial-10 时，Web 在传递凭据前返回 WEB_PROJECT_TRUST_REQUIRED。系统添加信任未获确认，未观测到兑换。恢复后原实例清理回执（SHA-256 前八位 1c0eeb34）记录移除 9 项、原已不存在 12 项，未写入信任，无已添加信任可供移除验证。两版装载已有证据，真实兑换、报表准入与拒绝、升级和回退仍待现场验收，不能据此推荐或认定采用。
+**早期失败记录**。首次使用 reports-trial-10 时，Web 在传递凭据前返回 WEB_PROJECT_TRUST_REQUIRED。系统添加信任未获确认，未观测到兑换。恢复后原实例清理回执（SHA-256 前八位 1c0eeb34）记录移除 9 项、原已不存在 12 项，未写入信任，无已添加信任可供移除验证。当时仅确认两版装载，未据此推荐或认定采用。
+
+### 现场复核与限定选择
+
+2026-12-13，Client 复核 Workspace 固定提交 [eca07d8b29a0c6c3c3f85ea2bd71ab08c4cb4567 的限定替代决定](https://github.com/dusdong/Du.Identity.Workspace/blob/eca07d8b29a0c6c3c3f85ea2bd71ab08c4cb4567/docs/operations/identity-product-release.md#限定替代决定)。上海时间 12:47 首次推荐 .10，13:01 改为 **.11 与同版 Worker**（reports-trial-11），**.10 与同版 Worker 仅作已验证回退**（reports-trial-10）。仅适用于 Barn macos-clean 隔离验收用户的 sample-reports、macOS ARM64 Development 内部试用，固定 Web 2df8af83、API 1375fed6。未扩大到其他用户、项目或生产，不表示已通知、公开发行或消费者采用。
+
+[早期两次准备](https://github.com/dusdong/Du.Identity.Workspace/blob/eca07d8b29a0c6c3c3f85ea2bd71ab08c4cb4567/openspec/changes/enable-independent-machine-product-integration/verification-trust.md)均在用户域信任确认处停止，未观测到兑换，各自清理原实例。[后续首版验收](https://github.com/dusdong/Du.Identity.Workspace/blob/eca07d8b29a0c6c3c3f85ea2bd71ab08c4cb4567/openspec/changes/enable-independent-machine-product-integration/verification-first.md)在新实例完成真实认证、业务访问、拒绝、重启和正常清理。另一次未受信实例演练验证清理中断后可在原实例恢复。
+
+[同实例升级与恢复](https://github.com/dusdong/Du.Identity.Workspace/blob/eca07d8b29a0c6c3c3f85ea2bd71ab08c4cb4567/openspec/changes/deliver-controlled-machine-releases/verification-transition.md)按 .10 → .11 → 原 .10 三阶段执行。Client 将各阶段原回执与接收记录、两版原件逐次比对，实载摘要依次为 68760a17、8a00e0c1、68760a17。登记、Web 和 API 保持同一组合，未重新准备或迁移。21 次调用各对应一次 Host 兑换事件。每阶段 Basic、PostBody 和普通重启后的新 Worker 均取得 200/200 并核验报表。错误凭据返回 401，未授 Scope 返回 400，均未访问资源。对照身份与业务规则拒绝均为 200/403，无令牌访问为 401 空体。六类安装拒绝仍仅在客体首版验证，错版反馈和单独撤回结论沿用上节。
+
+恢复原版后，在进入 detach_trust 函数体前注入 SIGINT，退出 130。原实例第二次清理成功，两项凭据均不存在，用户信任已移除，实例及相关进程、套接字、监听端口已清理。未验证系统写入时断电或跨状态格式迁移。撤场回执确认本次客体私有根含三份安装已回收，macos-clean 正常停机。撤场不改变授权，演练授权仍无效。
+
+试用结束或授权撤回即失效。再次使用前由 Workspace 维护者核实授权，重新受控取件并独立核对清单、票据、工具及安装。切换前确认旧版可用及状态可恢复。证据不符、环境变化或归属不明时停用重审，回退失败保留现场。[Client 验证归档](../../openspec/changes/archive/2026-12-13-trial-independent-machine-worker/verification.md)
