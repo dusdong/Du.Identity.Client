@@ -7,6 +7,52 @@ using Xunit.Abstractions;
 
 public sealed class PortableSessionTests(ITestOutputHelper output)
 {
+    [Fact]
+    public async Task EmptyProfileDoesNotReportRevocationOrBrowserSuccess()
+    {
+        using var root = new Context();
+        using var storage = root.Open(initialize: true);
+        var fixture = new Fixture();
+        using var output = new StringWriter();
+        await using var session = new PortableSession(fixture, storage, output);
+        Assert.Equal(3, await session.ExecuteAsync("logout", default));
+        Assert.Contains("logout:refresh=no-credential", output.ToString());
+        Assert.Contains("logout:remote=skipped", output.ToString());
+        Assert.Null(fixture.Revoked);
+    }
+
+    [Theory]
+    [InlineData("reauthenticate", true, false)]
+    [InlineData("switch", false, false)]
+    [InlineData("switch", true, true)]
+    public async Task ExplicitIntentControlsWhichSubjectCanReopen(string command, bool allow, bool accepted)
+    {
+        using var root = new Context();
+        var fixture = new Fixture();
+        using (var storage = root.Open(initialize: true))
+        {
+            await using var session = new PortableSession(fixture, storage, TextWriter.Null);
+            await session.LoginAsync();
+            Assert.Equal(0, await session.ExecuteAsync("reauthenticate", default));
+            if (!allow) await session.ExecuteAsync("admission deny", default);
+            fixture.Login = _ => Task.FromResult(Fixture.Tokens(subject: "fixture-b"));
+            Assert.Equal(accepted ? 0 : 4, await session.ExecuteAsync(command, default));
+            Assert.Equal(accepted, session.IsAuthenticated);
+        }
+        using var reopened = root.Open(initialize: false);
+        Assert.Equal(accepted ? "fixture-b" : null, (await reopened.ReadAsync(default))?.Subject);
+    }
+
+    [Fact]
+    public async Task DisconnectedRevocationStillClearsLocalStateAndConfirmsBrowser()
+    {
+        using var root = new Context();
+        await Run(root, "init", "none", 0, "login=accepted");
+        await Run(root, "logout", "offline", 4, "logout:persistent=revoked", "logout:material=cleared",
+            "logout:refresh=unconfirmed", "logout:remote=confirmed");
+        await Run(root, "restore", "none", 3, "restore=no-session");
+    }
+
     [Theory]
     [InlineData("login")]
     [InlineData("refresh")]
@@ -107,9 +153,13 @@ public sealed class PortableSessionTests(ITestOutputHelper output)
         }
         else
         {
-            Assert.True((await session.LogoutAsync()).Complete);
+            var logout = session.LogoutAsync();
+            Assert.False(session.IsAuthenticated);
+            complete.SetResult(Fixture.Tokens(refresh: "fixture-r2"));
+            Assert.True((await logout.WaitAsync(TimeSpan.FromSeconds(5))).Complete);
+            Assert.Equal("fixture-r2", fixture.Revoked);
         }
-        complete.SetResult(Fixture.Tokens(refresh: "fixture-r2"));
+        if (newLogin) complete.SetResult(Fixture.Tokens(refresh: "fixture-r2"));
         Assert.Equal("DESKTOP_IDENTITY_SESSION_CHANGED", (await Assert.ThrowsAsync<DesktopSessionException>(() => stale)).Code);
         Assert.Equal(newLogin ? "fixture-next-user" : null, (await storage.ReadAsync(default))?.Subject);
         Assert.Equal(newLogin, session.IsAuthenticated);
@@ -292,7 +342,7 @@ public sealed class PortableSessionTests(ITestOutputHelper output)
         }
         await Run(root, "restore-rotated", "none", 0, "restore=accepted");
         await Run(root, "logout", "none", 0, "logout:memory=cleared", "logout:persistent=revoked",
-            "logout:material=cleared", "logout:remote=confirmed");
+            "logout:material=cleared", "logout:refresh=accepted", "logout:remote=confirmed");
         Assert.False(File.Exists(Path.Combine(root.Path, "credential")));
         var empty = await Run(root, "restore", "none", 3, "restore=no-session");
         Assert.DoesNotContain("fixture:exchange=accepted", empty);
@@ -355,6 +405,7 @@ public sealed class PortableSessionTests(ITestOutputHelper output)
     {
         Issuer = issuer, ClientId = client, Scope = Fixture.Options.Scope,
         AuthorizeEndpoint = issuer + "connect/authorize", TokenEndpoint = issuer + "connect/token",
+        RevocationEndpoint = issuer + "connect/revocation",
         EndSessionEndpoint = issuer + "connect/logout", RedirectUri = Fixture.Options.RedirectUri,
         PostLogoutRedirectUri = Fixture.Options.PostLogoutRedirectUri,
     };

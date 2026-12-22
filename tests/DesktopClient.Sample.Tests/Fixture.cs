@@ -9,6 +9,7 @@ internal sealed class Fixture : IDesktopSessionProtocol
         Scope = "openid offline_access",
         AuthorizeEndpoint = "https://identity.example/connect/authorize",
         TokenEndpoint = "https://identity.example/connect/token",
+        RevocationEndpoint = "https://identity.example/connect/revocation",
         EndSessionEndpoint = "https://identity.example/connect/logout",
         RedirectUri = "http://127.0.0.1:18753/identity/callback",
         PostLogoutRedirectUri = "http://127.0.0.1:18753/identity/logout",
@@ -27,6 +28,15 @@ internal sealed class Fixture : IDesktopSessionProtocol
         Interlocked.Increment(ref Exchanges);
         return Refresh?.Invoke(refresh, subject, token) ??
             Task.FromResult(Tokens(refresh: refresh == "fixture-r1" ? "fixture-r2" : "fixture-r3", subject: subject));
+    }
+
+    internal string? Revoked;
+    internal bool RevocationFailure;
+    public Task RevokeRefreshTokenAsync(string refreshToken, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        Revoked = refreshToken;
+        return RevocationFailure ? Task.FromException(new HttpRequestException()) : Task.CompletedTask;
     }
 
     public Task LogoutAsync(CancellationToken token)

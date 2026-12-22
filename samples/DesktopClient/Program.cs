@@ -7,7 +7,7 @@ if (args is ["--help"])
 {
     Console.WriteLine("用法：DesktopClient <公开配置 JSON> [--browser-launcher <绝对路径>]");
     Console.WriteLine("PortableLocal 追加 --portable-init <上下文 JSON>，再次启动使用 --portable-local <上下文 JSON>");
-    Console.WriteLine("命令：login、refresh、status、logout、exit。PortableLocal 另有 restore、access、admission allow、admission deny");
+    Console.WriteLine("命令：login、refresh、status、logout、exit。PortableLocal 另有 reauthenticate、switch、restore、access、admission allow、admission deny");
     return 0;
 }
 

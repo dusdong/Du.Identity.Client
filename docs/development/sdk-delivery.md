@@ -94,3 +94,9 @@ python3 -B scripts/verify-independent-client-package.py \
 恢复原版后，在进入 detach_trust 函数体前注入 SIGINT，退出 130。原实例第二次清理成功，两项凭据均不存在，用户信任已移除，实例及相关进程、套接字、监听端口已清理。未验证系统写入时断电或跨状态格式迁移。撤场回执确认本次客体私有根含三份安装已回收，macos-clean 正常停机。撤场不改变授权，演练授权仍无效。
 
 试用结束或授权撤回即失效。再次使用前由 Workspace 维护者核实授权，重新受控取件并独立核对清单、票据、工具及安装。切换前确认旧版可用及状态可恢复。证据不符、环境变化或归属不明时停用重审，回退失败保留现场。[Client 验证归档](../../openspec/changes/archive/2026-12-13-trial-independent-machine-worker/verification.md)
+
+## 桌面会话开发候选
+
+2026-12-22，`Du.Identity.Client.Desktop 0.1.0-preview.13` 从 [97bf5dd](https://github.com/dusdong/Du.Identity.Client/commit/97bf5dddaf0f7b74e1d816ac42ad47b5a0cf1aa5) 的 Git 归档构建。使用 .NET SDK 10.0.405、独立缓存、已有公开依赖的本地源和 `eng/PackArchive.targets`，按原有归一化脚本冻结。包 SHA-256 为 `30b1221c208065d29e5dc8d98f78f4cb1036d0555f8bcb1b9304584195db8237`，程序集 SHA-256 为 `9356c2c43ac009c608ea8aeff45250fa6591685e4d438c3e00873dbc7d29eb60`。[配套样例](../../samples/DesktopClient/README.md) 精确锁定该包。此前 .12 只是工作树临时验证，不是交付输入。
+
+新增公开配置 `RevocationEndpoint` 和适配器方法 `RevokeRefreshTokenAsync`。仅用于本机开发验证。原受测桌面 .5、机器 SDK 和消费者采用记录不变。未发布到公共源。

@@ -12,6 +12,7 @@
 
 仅在 Barn `macos-clean` 隔离验收用户的 `sample-reports`、macOS ARM64 Development 内部试用范围，Workspace 推荐机器 `0.1.0-preview.11` 与[同版 Worker](samples/Sample.Worker/README.md)，首版 `.10` 仅作回退。现场已撤场，重新取件前须复核授权。[两版原件与验收](docs/development/sdk-delivery.md#独立报表项目机器试用) · [适用范围和恢复条件](docs/development/sdk-delivery.md#现场复核与限定选择) · [Worker 规范](openspec/specs/machine-report-worker/spec.md)
 
+- **桌面会话开发版**　[DesktopClient](samples/DesktopClient/README.md) 固定 `0.1.0-preview.13`。显式退出分别核对持久状态、刷新撤销和浏览器结果。PortableLocal 支持本人重验和换人。需要已登记刷新撤销权限且支持显式重验的服务。原 .5 的验收、授权与采用范围不变。
 - **内部候选。** 机器 `.9` 和桌面 `.5` 已由同机 Workspace 独立安装并在 macOS ARM64 的 Development Host 验证。仅限内部，未推荐或新增采用。[冻结清单](docs/development/sdk-candidates.md) · [验收记录](openspec/changes/archive/2026-12-13-govern-public-sdk-delivery/verification.md#本机独立接收与兼容交接)
 - **源码与样例。** 本专题机器包、MachineClient 与 Sample.Worker 均为 `0.1.0-preview.11`，桌面包与 DesktopClient 均为 `0.1.0-preview.5`。Workspace 开发组合固定的 Client `c1ff441` 快照声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。该快照的样例项目仍精确引用各自的 `[0.1.0-preview.2]`。源版本、包 ID 和实际所用字节分别确认。[固定源码及样例](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d)
 - **复验历史原包。** Du.Identity.Workspace 采用两份 `0.1.0-preview.2` 原件，分别对应机器 schema 7 和桌面 schema 8。按记录索取获准的原件、校验 SHA-256，用独立源和空缓存核对还原与实际加载。[原包采用与复验](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/adoption/README.md)

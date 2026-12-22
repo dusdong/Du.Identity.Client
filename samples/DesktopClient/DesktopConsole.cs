@@ -48,9 +48,26 @@ internal sealed class DesktopConsole(DesktopOidcClient identity, TextWriter outp
                     output.WriteLine("refresh=accepted");
                     break;
                 case "logout":
+                    output.WriteLine("logout:memory=cleared");
+                    var accepted = false;
+                    if (previous is null)
+                        output.WriteLine("logout:refresh=no-credential");
+                    else
+                    {
+                        try
+                        {
+                            await identity.RevokeRefreshTokenAsync(previous.RefreshToken, cancellationToken);
+                            accepted = true;
+                        }
+                        catch (DesktopSessionException)
+                        {
+                            // 刷新撤销未确认时仍单独请求浏览器注销。
+                        }
+                        output.WriteLine(accepted ? "logout:refresh=accepted" : "logout:refresh=unconfirmed");
+                    }
                     await identity.LogoutAsync(cancellationToken);
-                    output.WriteLine("logout=confirmed");
-                    break;
+                    output.WriteLine("logout:remote=confirmed");
+                    return previous is null ? 3 : accepted ? 0 : 4;
             }
             return 0;
         }
@@ -77,7 +94,7 @@ internal sealed class DesktopConsole(DesktopOidcClient identity, TextWriter outp
         "DESKTOP_IDENTITY_CALLBACK_UNAVAILABLE" => "operation=callback-unavailable",
         "DESKTOP_IDENTITY_BROWSER_TIMEOUT" => "operation=browser-timeout",
         "DESKTOP_IDENTITY_BROWSER_FAILED" => "operation=browser-failed",
-        "DESKTOP_IDENTITY_LOGOUT_UNCONFIRMED" => "logout=unconfirmed",
+        "DESKTOP_IDENTITY_LOGOUT_UNCONFIRMED" => "logout:remote=unconfirmed",
         "DESKTOP_IDENTITY_REAUTHENTICATION_REQUIRED" => "session=reauthentication-required",
         "DESKTOP_IDENTITY_CALLBACK_REJECTED" or "DESKTOP_IDENTITY_LOGIN_REJECTED" or
         "DESKTOP_IDENTITY_REFRESH_REJECTED" or "DESKTOP_IDENTITY_SUBJECT_CHANGED" or

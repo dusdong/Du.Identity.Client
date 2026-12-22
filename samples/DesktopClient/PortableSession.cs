@@ -112,6 +112,9 @@ internal sealed class PortableSession : IDesktopSessionProtocol, IDesktopConsole
         return admitted;
     }
 
+    Task IDesktopSessionProtocol.RevokeRefreshTokenAsync(string refreshToken, CancellationToken token) =>
+        _identity.RevokeRefreshTokenAsync(refreshToken, token);
+
     Task IDesktopSessionProtocol.LogoutAsync(CancellationToken token) => _identity.LogoutAsync(token);
 
     private DesktopIdentityTokens Admit(string operation, DesktopIdentityTokens tokens, CancellationToken token)
@@ -130,18 +133,12 @@ internal sealed class PortableSession : IDesktopSessionProtocol, IDesktopConsole
     internal async Task<LogoutResult> LogoutAsync(CancellationToken token = default)
     {
         _store.StartLogoutObservation();
-        try { await _coordinator.InvalidateAsync(); }
-        catch (DesktopSessionException error) when (error.Code == "DESKTOP_IDENTITY_CLEANUP_INCOMPLETE")
-        {
-            _trace?.Invoke(error.Code);
-        }
-
-        var remote = "confirmed";
-        try { await _identity.LogoutAsync(token); }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { remote = "cancelled"; }
-        catch (Exception error) when (error is DesktopSessionException or OperationCanceledException) { remote = "unconfirmed"; }
-
-        return new LogoutResult(!IsAuthenticated, _store.RevocationConfirmed, _store.MaterialCleared, remote);
+        var result = await _coordinator.SignOutAsync(token);
+        var browser = result.BrowserLogoutConfirmed ? "confirmed" :
+            result.RefreshRevocation == DesktopRefreshRevocation.NoCredential || !result.LocalTargetKnown ? "skipped" :
+            token.IsCancellationRequested ? "cancelled" : "unconfirmed";
+        return new LogoutResult(!IsAuthenticated, _store.RevocationConfirmed, _store.MaterialCleared,
+            result.RefreshRevocation, browser);
     }
 
     public async Task<int> ExecuteAsync(string command, CancellationToken token)
@@ -158,6 +155,13 @@ internal sealed class PortableSession : IDesktopSessionProtocol, IDesktopConsole
                 case "login":
                     await LoginAsync(token);
                     _output.WriteLine("login=accepted");
+                    return 0;
+                case "reauthenticate":
+                case "switch":
+                    if (command == "reauthenticate") await _coordinator.ReauthenticateAsync(token);
+                    else await _coordinator.SwitchAccountAsync(token);
+                    _trace?.Invoke("session=published");
+                    _output.WriteLine(command + "=accepted");
                     return 0;
                 case "restore":
                     await RestoreAsync(token);
@@ -176,7 +180,14 @@ internal sealed class PortableSession : IDesktopSessionProtocol, IDesktopConsole
                     _output.WriteLine($"logout:memory={(result.MemoryCleared ? "cleared" : "active")}");
                     _output.WriteLine($"logout:persistent={(result.PersistentRevoked ? "revoked" : "unconfirmed")}");
                     _output.WriteLine($"logout:material={(result.MaterialCleared ? "cleared" : "incomplete")}");
+                    _output.WriteLine("logout:refresh=" + (result.Refresh switch
+                    {
+                        DesktopRefreshRevocation.Accepted => "accepted",
+                        DesktopRefreshRevocation.NoCredential => "no-credential",
+                        _ => "unconfirmed",
+                    }));
                     _output.WriteLine($"logout:remote={result.Remote}");
+                    if (result.Refresh == DesktopRefreshRevocation.NoCredential) return 3;
                     return result.Remote == "cancelled" ? DesktopConsole.Cancelled : result.Complete ? 0 : 4;
                 default:
                     _output.WriteLine("command=invalid");
@@ -202,9 +213,11 @@ internal sealed class PortableSession : IDesktopSessionProtocol, IDesktopConsole
 
     public ValueTask DisposeAsync() => _coordinator.DisposeAsync();
 
-    internal sealed record LogoutResult(bool MemoryCleared, bool PersistentRevoked, bool MaterialCleared, string Remote)
+    internal sealed record LogoutResult(bool MemoryCleared, bool PersistentRevoked, bool MaterialCleared,
+        DesktopRefreshRevocation Refresh, string Remote)
     {
-        internal bool Complete => MemoryCleared && PersistentRevoked && MaterialCleared && Remote == "confirmed";
+        internal bool Complete => MemoryCleared && PersistentRevoked && MaterialCleared &&
+            Refresh == DesktopRefreshRevocation.Accepted && Remote == "confirmed";
     }
 }
 
@@ -213,5 +226,7 @@ internal sealed class BrowserSessionProtocol(DesktopOidcClient client) : IDeskto
     public Task<DesktopIdentityTokens> LoginAsync(CancellationToken token) => client.LoginAsync(token);
     public Task<DesktopIdentityTokens> RefreshAsync(string refreshToken, string subject, CancellationToken token) =>
         client.RefreshAsync(refreshToken, subject, token);
+    public Task RevokeRefreshTokenAsync(string refreshToken, CancellationToken token) =>
+        client.RevokeRefreshTokenAsync(refreshToken, token);
     public Task LogoutAsync(CancellationToken token) => client.LogoutAsync(token);
 }

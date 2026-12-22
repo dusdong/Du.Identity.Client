@@ -6,6 +6,7 @@ if (args is not [var root, var operation, var failure])
 var expectedRefresh = operation == "restore-rotated" ? "fixture-r2" : "fixture-r1";
 var fixture = new Fixture
 {
+    RevocationFailure = failure == "offline",
     RemoteFailure = failure == "remote",
     Refresh = (refresh, subject, _) =>
     {
