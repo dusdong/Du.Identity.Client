@@ -1,4 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
+using System.Net;
 using System.Security.Cryptography;
 using Duende.IdentityModel.Client;
 using Duende.IdentityModel.OidcClient;
@@ -39,13 +40,16 @@ public sealed class DesktopOidcClient : IDisposable
         { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = 131072 };
     }
 
-    private async Task<OidcClient> ClientAsync(CancellationToken token)
-    {
-        var discovery = await _http.GetDiscoveryDocumentAsync(new DiscoveryDocumentRequest
+    private Task<DiscoveryDocumentResponse> DiscoverAsync(CancellationToken token) =>
+        _http.GetDiscoveryDocumentAsync(new DiscoveryDocumentRequest
         {
             Address = _identity.Issuer,
             Policy = new DiscoveryPolicy { RequireHttps = true, ValidateIssuerName = true, ValidateEndpoints = true }
         }, token);
+
+    private async Task<OidcClient> ClientAsync(CancellationToken token)
+    {
+        var discovery = await DiscoverAsync(token);
         if (discovery.IsError || discovery.Issuer != _identity.Issuer ||
             discovery.AuthorizeEndpoint != _identity.AuthorizeEndpoint ||
             discovery.TokenEndpoint != _identity.TokenEndpoint ||
@@ -128,6 +132,41 @@ public sealed class DesktopOidcClient : IDisposable
         catch (OperationCanceledException) { throw; }
         catch (DesktopOidcException) { throw; }
         catch { throw new DesktopOidcException("DESKTOP_IDENTITY_REFRESH_FAILED"); }
+    }
+
+    public async Task RevokeRefreshTokenAsync(string refreshToken, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(refreshToken) || refreshToken.Length > 32768)
+            throw new DesktopOidcException("DESKTOP_IDENTITY_REVOCATION_UNCONFIRMED");
+
+        try
+        {
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+            deadline.CancelAfter(TimeSpan.FromSeconds(30));
+            var discovery = await DiscoverAsync(deadline.Token);
+            if (discovery.IsError || discovery.Issuer != _identity.Issuer ||
+                discovery.RevocationEndpoint != _identity.RevocationEndpoint)
+                throw new DesktopOidcException("DESKTOP_IDENTITY_REVOCATION_UNCONFIRMED");
+
+            using var request = new HttpRequestMessage(HttpMethod.Post, _identity.RevocationEndpoint)
+            {
+                Content = new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["client_id"] = _identity.ClientId,
+                    ["token"] = refreshToken,
+                    ["token_type_hint"] = "refresh_token",
+                })
+            };
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+            if (response.StatusCode != HttpStatusCode.OK)
+                throw new DesktopOidcException("DESKTOP_IDENTITY_REVOCATION_UNCONFIRMED");
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+        catch (Exception error) when (error is not DesktopOidcException)
+        {
+            // 只传播固定错误码，避免外部响应或传输异常把表单内容带入诊断。
+            throw new DesktopOidcException("DESKTOP_IDENTITY_REVOCATION_UNCONFIRMED");
+        }
     }
 
     public async Task LogoutAsync(CancellationToken token)

@@ -6,6 +6,118 @@ public sealed class DesktopSessionCoordinatorTests
     { Subject = subject, AccessToken = "access-" + suffix, RefreshToken = "refresh-" + suffix,
       ExpiresAt = DateTimeOffset.UtcNow.AddSeconds(expired ? 10 : 300) };
     [Fact]
+    public async Task SignOutCancelsPendingSwitchBeforeLateIdentityCanBePublished()
+    {
+        var protocol = new Protocol();
+        var store = new Store();
+        await using var session = new DesktopSessionCoordinator(protocol, store);
+        await session.LoginAsync();
+        var pending = new TaskCompletionSource<DesktopIdentityTokens>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var requested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        protocol.Login = token =>
+        {
+            token.Register(() => requested.TrySetResult());
+            return pending.Task;
+        };
+        var writes = 0;
+        store.OnWrite = () => writes++;
+        var switching = session.SwitchAccountAsync();
+        var logout = session.SignOutAsync();
+        await requested.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        pending.SetResult(Tokens("user-b", "b"));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => switching);
+        Assert.Equal(DesktopRefreshRevocation.NoCredential, (await logout).RefreshRevocation);
+        Assert.Equal(0, writes);
+        Assert.Null(store.Value);
+        Assert.False(session.IsAuthenticated);
+    }
+
+    [Fact]
+    public async Task CancelledBrowserDoesNotPreventLocalSignOut()
+    {
+        var protocol = new Protocol
+        {
+            Revoke = (_, token) => Task.FromCanceled(token),
+            Logout = token => Task.FromCanceled(token)
+        };
+        var store = new Store();
+        await using var session = new DesktopSessionCoordinator(protocol, store);
+        await session.LoginAsync();
+        var result = await session.SignOutAsync(new CancellationToken(true));
+        Assert.Equal(new DesktopSignOutResult(true, DesktopRefreshRevocation.Unconfirmed, false), result);
+        Assert.Null(store.Value);
+        Assert.False(session.IsAuthenticated);
+    }
+
+    [Fact]
+    public async Task ExplicitReauthenticationRequiresTheOriginalSubjectAndDoesNotRestoreOnMismatch()
+    {
+        var protocol = new Protocol();
+        var store = new Store();
+        await using var session = new DesktopSessionCoordinator(protocol, store);
+        await Assert.ThrowsAsync<DesktopSessionException>(() => session.ReauthenticateAsync());
+        Assert.Equal(0, protocol.Logins);
+        await session.LoginAsync();
+        protocol.Login = _ => Task.FromResult(Tokens(suffix: "verified"));
+        await session.ReauthenticateAsync();
+        Assert.Equal("access-verified", await session.GetAccessTokenAsync());
+        protocol.Login = _ => Task.FromResult(Tokens("user-b", "b"));
+        var error = await Assert.ThrowsAsync<DesktopSessionException>(() => session.ReauthenticateAsync());
+        Assert.Equal("DESKTOP_IDENTITY_SUBJECT_CHANGED", error.Code);
+        Assert.Null(store.Value);
+        Assert.Null(await session.GetAccessTokenAsync());
+        await using var reopened = new DesktopSessionCoordinator(protocol, store);
+        await reopened.RestoreAsync();
+        Assert.False(reopened.IsAuthenticated);
+    }
+
+    [Fact]
+    public async Task SwitchClearsOldViewBeforePromptAndPublishesOnlyAfterCommit()
+    {
+        var protocol = new Protocol();
+        var store = new Store();
+        await using var session = new DesktopSessionCoordinator(protocol, store);
+        await session.LoginAsync();
+        var pending = new TaskCompletionSource<DesktopIdentityTokens>(TaskCreationOptions.RunContinuationsAsynchronously);
+        protocol.Login = _ => pending.Task;
+        var switching = session.SwitchAccountAsync();
+        Assert.False(session.IsAuthenticated);
+        Assert.Null(store.Value);
+        store.OnWrite = () => Assert.False(session.IsAuthenticated);
+        pending.SetResult(Tokens("user-b", "b"));
+        await switching;
+        Assert.Equal("user-b", store.Value?.Subject);
+        Assert.Equal("access-b", await session.GetAccessTokenAsync());
+        Assert.Equal(0, protocol.Logouts);
+    }
+
+    [Theory]
+    [InlineData("cancel")]
+    [InlineData("denied")]
+    [InlineData("write")]
+    public async Task FailedSwitchLeavesNeitherSubjectAvailable(string reason)
+    {
+        var protocol = new Protocol();
+        var store = new Store();
+        await using var session = new DesktopSessionCoordinator(protocol, store);
+        await session.LoginAsync();
+        store.FailWrite = reason == "write";
+        protocol.Login = _ => reason switch
+        {
+            "cancel" => throw new OperationCanceledException(),
+            "denied" => throw new DesktopSessionException("DESKTOP_IDENTITY_ADMISSION_REJECTED"),
+            _ => Task.FromResult(Tokens("user-b", "b"))
+        };
+        if (reason == "cancel")
+            await Assert.ThrowsAsync<OperationCanceledException>(() => session.SwitchAccountAsync());
+        else
+            await Assert.ThrowsAsync<DesktopSessionException>(() => session.SwitchAccountAsync());
+        Assert.Null(store.Value);
+        Assert.False(session.IsAuthenticated);
+        Assert.Null(await session.GetAccessTokenAsync());
+    }
+
+    [Fact]
     public async Task LoginStoresOnlyRefreshCredentialAndManagerExitRetainsRecovery()
     {
         var protocol = new Protocol(); var store = new Store();
@@ -31,7 +143,7 @@ public sealed class DesktopSessionCoordinatorTests
         Assert.Equal(1, protocol.Refreshes); Assert.Equal("refresh-new", store.Value?.RefreshToken);
     }
     [Fact]
-    public async Task LogoutDoesNotWaitForNetworkRefreshAndLateResultCannotRestoreSession()
+    public async Task LogoutRevokesLateRotatedCredentialWithoutRestoringSession()
     {
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var completion = new TaskCompletionSource<DesktopIdentityTokens>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -40,12 +152,108 @@ public sealed class DesktopSessionCoordinatorTests
         var store = new Store(); await using var session = new DesktopSessionCoordinator(protocol, store);
         await session.LoginAsync();
         var pending = session.GetAccessTokenAsync(); await entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
-        await session.SignOutAsync().WaitAsync(TimeSpan.FromSeconds(3));
+        var localRemoved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        protocol.Logout = _ => { localRemoved.SetResult(); return Task.CompletedTask; };
+        var signOut = session.SignOutAsync();
+        await localRemoved.Task.WaitAsync(TimeSpan.FromSeconds(3));
         Assert.False(session.IsAuthenticated); Assert.Null(store.Value);
+        Assert.False(signOut.IsCompleted);
         completion.SetResult(Tokens(suffix: "late"));
         await Assert.ThrowsAsync<DesktopSessionException>(() => pending);
+        var result = await signOut.WaitAsync(TimeSpan.FromSeconds(3));
+        Assert.Equal(new DesktopSignOutResult(true, DesktopRefreshRevocation.Accepted, true), result);
+        Assert.Equal(["refresh-late"], protocol.RevokedCredentials);
         Assert.Null(store.Value); Assert.Null(await session.GetAccessTokenAsync());
     }
+    [Fact]
+    public async Task UnknownExchangeOutcomeReportsUnconfirmedAndNeverSubmitsOldCredential()
+    {
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completion = new TaskCompletionSource<DesktopIdentityTokens>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var protocol = new Protocol
+        {
+            Login = _ => Task.FromResult(Tokens(expired: true)),
+            Refresh = (_, _, _) => { entered.SetResult(); return completion.Task; }
+        };
+        var store = new Store();
+        await using var session = new DesktopSessionCoordinator(protocol, store);
+        await session.LoginAsync();
+        var refresh = session.GetAccessTokenAsync();
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+
+        var signOut = session.SignOutAsync();
+        completion.SetException(new DesktopSessionException("DESKTOP_IDENTITY_REFRESH_FAILED"));
+        await Assert.ThrowsAsync<DesktopSessionException>(() => refresh);
+        Assert.Equal(new DesktopSignOutResult(true, DesktopRefreshRevocation.Unconfirmed, true), await signOut);
+        Assert.Empty(protocol.RevokedCredentials);
+        Assert.Null(store.Value);
+    }
+
+    [Fact]
+    public async Task RevocationAndBrowserFailuresStillCommitLocalRemoval()
+    {
+        var protocol = new Protocol
+        {
+            Revoke = (_, _) => throw new HttpRequestException("offline"),
+            Logout = _ => throw new DesktopSessionException("DESKTOP_IDENTITY_LOGOUT_UNCONFIRMED")
+        };
+        var store = new Store();
+        await using (var original = new DesktopSessionCoordinator(protocol, store))
+            await original.LoginAsync();
+
+        await using (var reopened = new DesktopSessionCoordinator(protocol, store))
+            Assert.Equal(new DesktopSignOutResult(true, DesktopRefreshRevocation.Unconfirmed, false), await reopened.SignOutAsync());
+
+        Assert.Single(protocol.RevokedCredentials);
+        Assert.Equal(1, protocol.Logouts);
+        await using var third = new DesktopSessionCoordinator(protocol, store);
+        await third.RestoreAsync();
+        Assert.False(third.IsAuthenticated);
+        Assert.Equal(0, protocol.Refreshes);
+    }
+
+    [Fact]
+    public async Task SignOutReadFailurePreservesUnknownCredentialAndDoesNotCallDeleteOrNetwork()
+    {
+        var unknown = new DesktopSessionCredential
+        {
+            Subject = "fixture-unknown", RefreshToken = "fixture-unknown-refresh",
+            AbsoluteExpiry = DateTimeOffset.UtcNow.AddHours(1),
+        };
+        var store = new Store { Value = unknown, ReadFailure = new DesktopSessionException("TEST_INITIAL_READ_FAILED") };
+        var protocol = new Protocol();
+        await using var session = new DesktopSessionCoordinator(protocol, store);
+
+        var result = await session.SignOutAsync();
+
+        Assert.False(result.LocalRemovalConfirmed);
+        Assert.Equal(DesktopRefreshRevocation.Unconfirmed, result.RefreshRevocation);
+        Assert.False(result.BrowserLogoutConfirmed);
+        Assert.False(session.IsAuthenticated);
+        Assert.False(result.LocalTargetKnown);
+        Assert.Equal("TEST_INITIAL_READ_FAILED", result.LocalFailureCode);
+        Assert.Same(unknown, store.Value);
+        Assert.Equal(1, store.ReadAttempts);
+        Assert.Equal(0, store.DeleteAttempts);
+        Assert.Empty(protocol.RevokedCredentials);
+        Assert.Equal(0, protocol.Logouts);
+    }
+
+    [Fact]
+    public async Task SignOutWithoutCredentialDoesNotCallRevocationOrBrowser()
+    {
+        var store = new Store();
+        var protocol = new Protocol();
+        await using var session = new DesktopSessionCoordinator(protocol, store);
+
+        var result = await session.SignOutAsync();
+
+        Assert.Equal(new DesktopSignOutResult(true, DesktopRefreshRevocation.NoCredential, false), result);
+        Assert.Equal(0, store.DeleteAttempts);
+        Assert.Empty(protocol.RevokedCredentials);
+        Assert.Equal(0, protocol.Logouts);
+    }
+
     [Fact]
     public async Task RestoreTriggeredByRevocationDoesNotReadTheOldCredential()
     {
@@ -304,8 +512,8 @@ public sealed class DesktopSessionCoordinatorTests
     {
         var store = new Store(); await using var session = new DesktopSessionCoordinator(new Protocol(), store);
         await session.LoginAsync(); store.FailDelete = true;
-        var error = await Assert.ThrowsAsync<DesktopSessionException>(() => session.SignOutAsync());
-        Assert.Equal("DESKTOP_IDENTITY_CLEANUP_INCOMPLETE", error.Code);
+        Assert.Equal(new DesktopSignOutResult(false, DesktopRefreshRevocation.Accepted, true) { LocalFailureCode = "DESKTOP_IDENTITY_CLEANUP_INCOMPLETE" }, await session.SignOutAsync());
+        Assert.NotNull(store.Value);
         Assert.False(session.IsAuthenticated); Assert.Null(await session.GetAccessTokenAsync());
         await session.RestoreAsync();
         Assert.False(session.IsAuthenticated);
@@ -397,6 +605,13 @@ public sealed class DesktopSessionCoordinatorTests
         public Task<DesktopIdentityTokens> RefreshAsync(string refreshToken, string subject, CancellationToken token)
         { Interlocked.Increment(ref Refreshes); return Refresh(refreshToken, subject, token); }
         public Func<CancellationToken, Task> Logout = _ => Task.CompletedTask;
+        public List<string> RevokedCredentials { get; } = [];
+        public Func<string, CancellationToken, Task> Revoke = (_, _) => Task.CompletedTask;
+        public Task RevokeRefreshTokenAsync(string refreshToken, CancellationToken token)
+        {
+            RevokedCredentials.Add(refreshToken);
+            return Revoke(refreshToken, token);
+        }
         public Task LogoutAsync(CancellationToken token) { Logouts++; return Logout(token); }
     }
 }

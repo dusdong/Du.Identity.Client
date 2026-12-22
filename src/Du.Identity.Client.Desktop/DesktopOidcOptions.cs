@@ -9,6 +9,7 @@ public sealed class DesktopOidcOptions
     public required string Scope { get; init; }
     public required string AuthorizeEndpoint { get; init; }
     public required string TokenEndpoint { get; init; }
+    public required string RevocationEndpoint { get; init; }
     public required string EndSessionEndpoint { get; init; }
     public required string RedirectUri { get; init; }
     public required string PostLogoutRedirectUri { get; init; }
@@ -21,7 +22,9 @@ public sealed class DesktopOidcOptions
             string.IsNullOrWhiteSpace(ClientId) || string.IsNullOrWhiteSpace(Scope) ||
             BrowserTimeout <= TimeSpan.Zero || BrowserTimeout > TimeSpan.FromMinutes(5) ||
             !IsEndpoint(AuthorizeEndpoint, issuer) || !IsEndpoint(TokenEndpoint, issuer) ||
-            !IsEndpoint(EndSessionEndpoint, issuer))
+            !IsEndpoint(RevocationEndpoint, issuer) || !IsEndpoint(EndSessionEndpoint, issuer) ||
+            RevocationEndpoint == AuthorizeEndpoint || RevocationEndpoint == TokenEndpoint ||
+            RevocationEndpoint == EndSessionEndpoint)
             throw new DesktopOidcException("DESKTOP_IDENTITY_CONFIGURATION_INVALID");
 
         var login = ParseCallback(RedirectUri);
