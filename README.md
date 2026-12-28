@@ -10,7 +10,7 @@
 
 ## 确定要安装的版本
 
-新项目的机器 SDK [Du.Identity.Client 0.1.0-preview.13](docs/development/sdk-delivery.md#新项目机器开发版) 已配套 [MachineClient](samples/MachineClient/README.md) 安装样例，打包来源与原件待冻结。机器 .12 仅供本地开发验证，禁止交接。
+新项目的机器 SDK [Du.Identity.Client 0.1.0-preview.13](docs/development/sdk-delivery.md#新项目机器开发版) 已在提供方冻结，配套 [MachineClient](samples/MachineClient/README.md) 安装样例。仅限获准的合成订单试点，独立接收和业务验证待完成。机器 .12 仅供本地开发验证，禁止交接。
 
 仅在 Barn `macos-clean` 隔离验收用户的 `sample-reports`、macOS ARM64 Development 内部试用范围，Workspace 推荐机器 `0.1.0-preview.11` 与[同版 Worker](https://github.com/dusdong/Du.Identity.Client/tree/45e239ac312e739d61d4e51d3a70979152e1795b/samples/Sample.Worker)，首版 `.10` 仅作回退。现场已撤场，重新取件前须复核授权。[两版原件与验收](docs/development/sdk-delivery.md#独立报表项目机器试用) · [适用范围和恢复条件](docs/development/sdk-delivery.md#现场复核与限定选择) · [Worker 规范](openspec/specs/machine-report-worker/spec.md)
 

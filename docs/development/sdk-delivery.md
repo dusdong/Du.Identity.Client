@@ -103,6 +103,17 @@ python3 -B scripts/verify-independent-client-package.py \
 
 ## 新项目机器开发版
 
-Du.Identity.Client 0.1.0-preview.13 计划用于单独获准的 macOS ARM64 Development 新项目。使用 .NET SDK 10.0.405、Release、net10.0、MIT，无额外包依赖或锁文件。按[随包说明](../../src/Du.Identity.Client/README.md)隔离安装 [MachineClient](../../samples/MachineClient/README.md)，另用 [Sample.Worker](../../samples/Sample.Worker/README.md) 做提供方离线回归。两个样例都精确引用本版。SDK API、配置和持久状态无迁移。
+2026-12-28，提供方冻结 `Du.Identity.Client 0.1.0-preview.13`，仅供 Barn `macos-clean` 独立验收用户在 macOS ARM64、Development localhost 试点合成订单。Workspace 须另核本批授权、期限、清单和平台资格。尚未交接、推荐或发布。
 
-机器 0.1.0-preview.12 已用工作树开发包完成本机验证。该包缺打包提交，保留原件与记录，禁止补写来源、重打同版或用于交接。后继机器 .13 与桌面 Du.Identity.Client.Desktop .13 的包 ID 不同，分别核验。机器 .13 待从可达提交单次打包，按[冻结规则](#冻结候选与资料)核查来源、许可、样例、字节及摘要。同版异字节停止推进并换后继版本。由 Workspace 单独核准接收对象、用途、期限和清单，验证同批标准 Host 与业务程序。订单身份、权限与调用项目不进入 SDK。报表 .10 和 .11 的授权、回执与回退范围不变。新项目尚无独立接收、兼容、跨版回退、推荐或采用结论。
+打包、[MachineClient](https://github.com/dusdong/Du.Identity.Client/tree/bd4b2c3d07235c90dcc8cbc4d4833b7cdfb12ac2/samples/MachineClient) 和 [Sample.Worker](https://github.com/dusdong/Du.Identity.Client/tree/bd4b2c3d07235c90dcc8cbc4d4833b7cdfb12ac2/samples/Sample.Worker) 均取提交 `bd4b2c3d07235c90dcc8cbc4d4833b7cdfb12ac2`。从 Git 归档按[提供方打包流程](../../openspec/changes/archive/2026-12-13-govern-public-sdk-delivery/verification.md#内部候选提供方自检)使用 .NET SDK 10.0.405、Release、net10.0、空源与空缓存，指定 `eng/PackArchive.targets` 和完整提交，单次打包并归一化。后续仅更新文档时沿用本原件和上述提交，禁止重打同版。
+
+| 原件或资产 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| Du.Identity.Client.0.1.0-preview.13.nupkg | 35364 | `06d80a71a99d875e09a44a52cb5c84afab6f03991e2db085627d1543616bc053` |
+| lib/net10.0/Du.Identity.Client.dll | 28160 | `c112a7411737c31d93655c455fb9fed0790b8cd74460519ce497afe45571771e` |
+| README.md | 2881 | `f704b11152b6fd20e4898fe9eccf885c2a44a8a38bf95455866730a9be1db9eb` |
+| LICENSE | 1092 | `74815636c5dbd45dae4e6f439b06d9837c1a39fa785511556de81e46318da0a7` |
+
+已核 nuspec 中的仓库、提交、版本和 MIT 许可。包内 LICENSE 与[随包说明](../../src/Du.Identity.Client/README.md)均与源码一致。机器库无外部包依赖，两个样例均只引用 `[0.1.0-preview.13]`，无锁文件。提供方本机分别用本批 NuGet.Config、独立空缓存和单包源还原、构建，核对还原图、缓存原包及输出 DLL。探针在 .NET 10.0.16 中加载两份输出的 SDK，信息版本均为本版加上述完整提交，摘要一致。MachineClient 无参退出 2。报表 Worker 仅做离线自检，摘要匹配、错误摘要、缺参分别退出 0、1、2。独立接收、真实 Host、订单程序实载、业务访问和清理待 Workspace 另验。
+
+机器 .12 工作树包缺提交，仅保留开发记录与原件，禁止补写或交接。桌面 .13 的包 ID 不同，报表 .10 和 .11 的范围不变。SDK API、配置和持久状态无迁移。首次接入未验证跨版回退。
