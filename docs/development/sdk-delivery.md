@@ -100,3 +100,9 @@ python3 -B scripts/verify-independent-client-package.py \
 2026-12-22，`Du.Identity.Client.Desktop 0.1.0-preview.13` 从 [97bf5dd](https://github.com/dusdong/Du.Identity.Client/commit/97bf5dddaf0f7b74e1d816ac42ad47b5a0cf1aa5) 的 Git 归档构建。使用 .NET SDK 10.0.405、独立缓存、已有公开依赖的本地源和 `eng/PackArchive.targets`，按原有归一化脚本冻结。包 SHA-256 为 `30b1221c208065d29e5dc8d98f78f4cb1036d0555f8bcb1b9304584195db8237`，程序集 SHA-256 为 `9356c2c43ac009c608ea8aeff45250fa6591685e4d438c3e00873dbc7d29eb60`。[配套样例](../../samples/DesktopClient/README.md) 精确锁定该包。此前 .12 只是工作树临时验证，不是交付输入。
 
 新增公开配置 `RevocationEndpoint` 和适配器方法 `RevokeRefreshTokenAsync`。仅用于本机开发验证。原受测桌面 .5、机器 SDK 和消费者采用记录不变。未发布到公共源。
+
+## 新项目机器开发版
+
+Du.Identity.Client 0.1.0-preview.13 计划用于单独获准的 macOS ARM64 Development 新项目。使用 .NET SDK 10.0.405、Release、net10.0、MIT，无额外包依赖或锁文件。按[随包说明](../../src/Du.Identity.Client/README.md)隔离安装 [MachineClient](../../samples/MachineClient/README.md)，另用 [Sample.Worker](../../samples/Sample.Worker/README.md) 做提供方离线回归。两个样例都精确引用本版。SDK API、配置和持久状态无迁移。
+
+机器 0.1.0-preview.12 已用工作树开发包完成本机验证。该包缺打包提交，保留原件与记录，禁止补写来源、重打同版或用于交接。后继机器 .13 与桌面 Du.Identity.Client.Desktop .13 的包 ID 不同，分别核验。机器 .13 待从可达提交单次打包，按[冻结规则](#冻结候选与资料)核查来源、许可、样例、字节及摘要。同版异字节停止推进并换后继版本。由 Workspace 单独核准接收对象、用途、期限和清单，验证同批标准 Host 与业务程序。订单身份、权限与调用项目不进入 SDK。报表 .10 和 .11 的授权、回执与回退范围不变。新项目尚无独立接收、兼容、跨版回退、推荐或采用结论。
