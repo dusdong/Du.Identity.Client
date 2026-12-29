@@ -32,11 +32,12 @@ try
         Worker.IsPrivatePath(path))
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var leaf = await ReportTls.ReadAsync(timeout.Token);
         using var input = Console.OpenStandardInput();
         if (await Worker.ReadSecretAsync(input, timeout.Token) is { } secret)
         {
-            using var identity = Transport();
-            using var reports = Transport();
+            using var identity = ReportTls.Transport(leaf);
+            using var reports = new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false, UseCookies = false };
             reports.ConnectCallback = async (_, ct) =>
             {
                 var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
@@ -56,6 +57,10 @@ try
         }
     }
 }
+catch (InvalidDataException)
+{
+    result = new Outcome(null, "invalid_input", null, false);
+}
 catch (Exception)
 {
     // 入口或发现准备异常时，尚未兑换，禁止透传异常原文。
@@ -69,13 +74,6 @@ Console.WriteLine(JsonSerializer.Serialize(new
     resourceStatus = result.ResourceStatus, reportVerified = result.ReportVerified
 }));
 return result.ReportVerified ? 0 : 1;
-
-static SocketsHttpHandler Transport() => new()
-{
-    UseProxy = false,
-    AllowAutoRedirect = false,
-    UseCookies = false
-};
 
 // 隔离 SDK 类型加载，让入口也能捕获缺少程序集时的异常。
 [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]

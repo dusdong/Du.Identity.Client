@@ -167,12 +167,13 @@ public sealed class WorkerTests
     [TestMethod]
     public void OfflineCheckRequiresSameVersionAndExactDigest()
     {
-        const string version = "0.1.0-preview.13";
+        const string version = "0.1.0-preview.14";
         string[] args = ["--verify-sdk", new string('a', 64)];
         Assert.AreEqual(0, Worker.VerifySdk(args, args[1], version));
         Assert.AreEqual(1, Worker.VerifySdk(args, args[1], "0.1.0-preview.10"));
         Assert.AreEqual(1, Worker.VerifySdk(args, args[1], "0.1.0-preview.11"));
         Assert.AreEqual(1, Worker.VerifySdk(args, args[1], "0.1.0-preview.12"));
+        Assert.AreEqual(1, Worker.VerifySdk(args, args[1], "0.1.0-preview.13"));
         Assert.AreEqual(1, Worker.VerifySdk(args, new string('b', 64), version));
         Assert.AreEqual(1, Worker.VerifySdk(args, null, null));
         Assert.AreEqual(2, Worker.VerifySdk([args[0]], args[1], version));

@@ -10,13 +10,13 @@
 
 ## 确定要安装的版本
 
-新项目的机器 SDK [Du.Identity.Client 0.1.0-preview.13](docs/development/sdk-delivery.md#新项目机器开发版) 已在提供方冻结，配套 [MachineClient](samples/MachineClient/README.md) 安装样例。仅限获准的合成订单试点，独立接收和业务验证待完成。机器 .12 仅供本地开发验证，禁止交接。
+新项目的机器 SDK [Du.Identity.Client 0.1.0-preview.13](docs/development/sdk-delivery.md#新项目机器开发版) 已在提供方冻结，配套 [MachineClient](https://github.com/dusdong/Du.Identity.Client/blob/bd4b2c3d07235c90dcc8cbc4d4833b7cdfb12ac2/samples/MachineClient/README.md) 安装样例。仅限获准的合成订单试点，独立接收和业务验证待完成。机器 .12 仅供本地开发验证，禁止交接。
 
 仅在 Barn `macos-clean` 隔离验收用户的 `sample-reports`、macOS ARM64 Development 内部试用范围，Workspace 推荐机器 `0.1.0-preview.11` 与[同版 Worker](https://github.com/dusdong/Du.Identity.Client/tree/45e239ac312e739d61d4e51d3a70979152e1795b/samples/Sample.Worker)，首版 `.10` 仅作回退。现场已撤场，重新取件前须复核授权。[两版原件与验收](docs/development/sdk-delivery.md#独立报表项目机器试用) · [适用范围和恢复条件](docs/development/sdk-delivery.md#现场复核与限定选择) · [Worker 规范](openspec/specs/machine-report-worker/spec.md)
 
 - **桌面会话开发版**　[DesktopClient](samples/DesktopClient/README.md) 固定 `0.1.0-preview.13`。显式退出分别核对持久状态、刷新撤销和浏览器结果。PortableLocal 支持本人重验和换人。需要已登记刷新撤销权限且支持显式重验的服务。原 .5 的验收、授权与采用范围不变。
 - **内部候选。** 机器 `.9` 和桌面 `.5` 已由同机 Workspace 独立安装并在 macOS ARM64 的 Development Host 验证。仅限内部，未推荐或新增采用。[冻结清单](docs/development/sdk-candidates.md) · [验收记录](openspec/changes/archive/2026-12-13-govern-public-sdk-delivery/verification.md#本机独立接收与兼容交接)
-- **源码与样例。** 当前机器源码、MachineClient 与报表回归用 [Sample.Worker](samples/Sample.Worker/README.md) 均为 `0.1.0-preview.13`。历史 Workspace 开发组合固定的 Client `c1ff441` 快照声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。该快照的样例项目仍精确引用各自的 `[0.1.0-preview.2]`。源版本、包 ID 和实际所用字节分别确认。[固定源码及样例](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d)
+- **源码与样例。** 当前机器源码、[MachineClient](samples/MachineClient/README.md) 与报表 [Sample.Worker](samples/Sample.Worker/README.md) 均为 [`0.1.0-preview.14` 开发版](docs/development/sdk-delivery.md#报表机器开发版)，尚未冻结。历史 Workspace 开发组合固定的 Client `c1ff441` 快照声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。该快照的样例项目仍精确引用各自的 `[0.1.0-preview.2]`。源版本、包 ID 和实际所用字节分别确认。[固定源码及样例](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d)
 - **复验历史原包。** Du.Identity.Workspace 采用两份 `0.1.0-preview.2` 原件，分别对应机器 schema 7 和桌面 schema 8。按记录索取获准的原件、校验 SHA-256，用独立源和空缓存核对还原与实际加载。[原包采用与复验](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/adoption/README.md)
 - **复核产品组合。** DuckLake 五仓组合采用机器 `0.1.0-preview.8` 原包，源提交 `5f939381`，包内 README 仍描述 M2 首版 `.2`。其 Windows 独立机器 `.8` 待验。同 ID 同版本的历史原件保留，资料修正随经验证的后继版本交付。[五仓采用回执](https://github.com/dusdong/Du.DuckLake.Workspace/blob/9662472db2caacea83e224a8408b49036ccc8e44/docs/acceptance/five-repo-adoption-20261205/README.md) · [Workspace 治理专题发行记录](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/operations/identity-product-release.md)
 

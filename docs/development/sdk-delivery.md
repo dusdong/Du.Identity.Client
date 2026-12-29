@@ -114,6 +114,12 @@ python3 -B scripts/verify-independent-client-package.py \
 | README.md | 2881 | `f704b11152b6fd20e4898fe9eccf885c2a44a8a38bf95455866730a9be1db9eb` |
 | LICENSE | 1092 | `74815636c5dbd45dae4e6f439b06d9837c1a39fa785511556de81e46318da0a7` |
 
-已核 nuspec 中的仓库、提交、版本和 MIT 许可。包内 LICENSE 与[随包说明](../../src/Du.Identity.Client/README.md)均与源码一致。机器库无外部包依赖，两个样例均只引用 `[0.1.0-preview.13]`，无锁文件。提供方本机分别用本批 NuGet.Config、独立空缓存和单包源还原、构建，核对还原图、缓存原包及输出 DLL。探针在 .NET 10.0.16 中加载两份输出的 SDK，信息版本均为本版加上述完整提交，摘要一致。MachineClient 无参退出 2。报表 Worker 仅做离线自检，摘要匹配、错误摘要、缺参分别退出 0、1、2。独立接收、真实 Host、订单程序实载、业务访问和清理待 Workspace 另验。
+已核 nuspec 中的仓库、提交、版本和 MIT 许可。包内 LICENSE 与[随包说明](https://github.com/dusdong/Du.Identity.Client/blob/bd4b2c3d07235c90dcc8cbc4d4833b7cdfb12ac2/src/Du.Identity.Client/README.md)均与源码一致。机器库无外部包依赖，两个样例均只引用 `[0.1.0-preview.13]`，无锁文件。提供方本机分别用本批 NuGet.Config、独立空缓存和单包源还原、构建，核对还原图、缓存原包及输出 DLL。探针在 .NET 10.0.16 中加载两份输出的 SDK，信息版本均为本版加上述完整提交，摘要一致。MachineClient 无参退出 2。报表 Worker 仅做离线自检，摘要匹配、错误摘要、缺参分别退出 0、1、2。独立接收、真实 Host、订单程序实载、业务访问和清理待 Workspace 另验。
 
 机器 .12 工作树包缺提交，仅保留开发记录与原件，禁止补写或交接。桌面 .13 的包 ID 不同，报表 .10 和 .11 的范围不变。SDK API、配置和持久状态无迁移。首次接入未验证跨版回退。
+
+## 报表机器开发版
+
+`Du.Identity.Client 0.1.0-preview.14` 是面向 macOS ARM64 Development 合成报表的源码开发版。[随包说明](../../src/Du.Identity.Client/README.md)、[MachineClient](../../samples/MachineClient/README.md) 安装样例和 [Sample.Worker](../../samples/Sample.Worker/README.md) 报表样例须同版交接。此处没有冻结原件、授权或报表通过结论。与订单组合和桌面版本分别管理。
+
+机器 SDK API 和持久状态不变。Worker 的启动方须增加公开叶管道及独立摘要，旧入口不能直接启用。缺输入时停用并重新核准实例，不自动切回默认链。另获准后按本页流程核实来源、原包摘要、同版样例及单包锁，分别核查安装和运行进程加载。再由原 Worker 逐次验证发现与兑换间换证、Basic、PostBody、拒绝、重启、报表和清理。历史试用及离线自检不能替代。
