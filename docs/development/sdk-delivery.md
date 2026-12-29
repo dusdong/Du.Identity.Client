@@ -120,6 +120,20 @@ python3 -B scripts/verify-independent-client-package.py \
 
 ## 报表机器开发版
 
-`Du.Identity.Client 0.1.0-preview.14` 是面向 macOS ARM64 Development 合成报表的源码开发版。[随包说明](../../src/Du.Identity.Client/README.md)、[MachineClient](../../samples/MachineClient/README.md) 安装样例和 [Sample.Worker](../../samples/Sample.Worker/README.md) 报表样例须同版交接。此处没有冻结原件、授权或报表通过结论。与订单组合和桌面版本分别管理。
+2026-12-29，提供方在 `codex/enable-report-worker-leaf-trust` 冻结 `Du.Identity.Client 0.1.0-preview.14` 私有候选，限 macOS ARM64 Development 合成报表验证。未进入 main、正式获取或推荐，不用于订单。仅通过提供方离线自检。禁止重打、再次归一化、替换或外发。
+
+机器库、[随包说明](https://github.com/dusdong/Du.Identity.Client/blob/49c112bad6d3c0da7d8376da60bf4bef2d79d422/src/Du.Identity.Client/README.md)、[MachineClient](https://github.com/dusdong/Du.Identity.Client/tree/49c112bad6d3c0da7d8376da60bf4bef2d79d422/samples/MachineClient) 和 [Sample.Worker](https://github.com/dusdong/Du.Identity.Client/tree/49c112bad6d3c0da7d8376da60bf4bef2d79d422/samples/Sample.Worker) 均取提交 `49c112bad6d3c0da7d8376da60bf4bef2d79d422`。从 Git 归档用 .NET SDK 10.0.405、Release、net10.0 和空包源打包并归一化各一次。已核 nuspec 来源、版本、MIT 许可及零包依赖，包内说明和许可与源码一致。
+
+| 原件或资产 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| Du.Identity.Client.0.1.0-preview.14.nupkg | 36223 | `a8f24131ae92dabd28e1560fa3b4357caf3fd390503ab2a3fb0f8c9ef4a26892` |
+| lib/net10.0/Du.Identity.Client.dll | 28160 | `9fcd1eee3feab9f6eb400faa3dca219e8433380c362f050201907dbf1c6f7155` |
+| README.md | 3740 | `fc5c8f6e538a780902c45c76b39a11e0fff85f97a1f01f4ee5c7958aa2ae5d44` |
+| LICENSE | 1092 | `74815636c5dbd45dae4e6f439b06d9837c1a39fa785511556de81e46318da0a7` |
+| original.sha256（13 项） | 1231 | `c271629abc4df6477f3919fb4bc63900ebda38d4b4733b47474a9e0b439c71c6` |
+
+先核清单摘要和全部原件。两样例仅引用 `[0.1.0-preview.14]`，原件不含锁。首次 MachineClient 副本继承只读目录权限，无法创建 obj，还原退出 1。保留首败副本和原件，在交接根外将两样例分别复制到属主可写的新私有目录（0700）。指定交接根原 `NuGet.Config`，仅用其相对源 `./feed`，各用空缓存生成单包锁，再各换空缓存锁定还原。两份 `packages.lock.json` 的 SHA-256 均为 `a49c160074cefcc80db6191381a317a802b04932e0b5f2a8fcd7b894f83c1af4`。
+
+复验四次还原与构建均通过，已核还原图、缓存原包及输出 DLL。四个 .NET 10.0.16 探针进程均加载上表 SDK，信息版本为本版加上述完整提交。两轮 MachineClient 无参退出 2，Worker `--verify-sdk` 摘要正确、错误、缺参分别退出 0、1、2，缺失或改动 DLL 均退出 1。
 
 机器 SDK API 和持久状态不变。Worker 的启动方须增加公开叶管道及独立摘要，旧入口不能直接启用。缺输入时停用并重新核准实例，不自动切回默认链。另获准后按本页流程核实来源、原包摘要、同版样例及单包锁，分别核查安装和运行进程加载。再由原 Worker 逐次验证发现与兑换间换证、Basic、PostBody、拒绝、重启、报表和清理。历史试用及离线自检不能替代。
