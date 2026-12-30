@@ -97,23 +97,81 @@ public sealed class DesktopIdentityProtocolTests
         Assert.Null(fixture.LastStart);
     }
 
+    public static TheoryData<string> InvalidDiscovery => new()
+    {
+        "discovery-issuer", "revocation-missing", "revocation-null", "revocation-external",
+        "revocation-path", "revocation-http", "revocation-query"
+    };
+
     [Theory]
-    [InlineData("discovery-issuer")]
-    [InlineData("revocation-missing")]
-    [InlineData("revocation-external")]
-    [InlineData("revocation-path")]
-    [InlineData("revocation-http")]
-    [InlineData("revocation-query")]
+    [MemberData(nameof(InvalidDiscovery))]
+    public async Task LoginRejectsInvalidDiscoveryBeforeBrowserOrExchange(string fault)
+    {
+        using var fixture = new Fixture { Fault = fault };
+        var error = await Record.ExceptionAsync(() => fixture.Client.LoginAsync(CancellationToken.None));
+        AssertDiscoveryOnly(fixture, error);
+        Assert.Equal("DESKTOP_IDENTITY_DISCOVERY_REJECTED", Assert.IsType<DesktopOidcException>(error).Code);
+        Assert.DoesNotContain("sentinel", error.ToString());
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidDiscovery))]
+    public async Task RefreshRejectsChangedDiscoveryBeforeSubmittingCredential(string fault)
+    {
+        using var fixture = new Fixture();
+        var login = await fixture.Client.LoginAsync(CancellationToken.None);
+        fixture.Calls.Clear();
+        fixture.Fault = fault;
+        var error = await Record.ExceptionAsync(() =>
+            fixture.Client.RefreshAsync(login.RefreshToken, login.Subject, CancellationToken.None));
+        AssertDiscoveryOnly(fixture, error);
+        Assert.Equal("DESKTOP_IDENTITY_DISCOVERY_REJECTED", Assert.IsType<DesktopOidcException>(error).Code);
+        Assert.DoesNotContain("sentinel", error.ToString());
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidDiscovery))]
+    public async Task RevocationRejectsChangedDiscoveryBeforePosting(string fault)
+    {
+        using var fixture = new Fixture();
+        var login = await fixture.Client.LoginAsync(CancellationToken.None);
+        fixture.Calls.Clear();
+        fixture.Fault = fault;
+        var error = await Assert.ThrowsAsync<DesktopOidcException>(() =>
+            fixture.Client.RevokeRefreshTokenAsync(login.RefreshToken, CancellationToken.None));
+        AssertDiscoveryOnly(fixture, error);
+        Assert.Equal("DESKTOP_IDENTITY_REVOCATION_UNCONFIRMED", error.Code);
+        Assert.DoesNotContain("sentinel", error.ToString());
+    }
+
+    private static void AssertDiscoveryOnly(Fixture fixture, Exception? error)
+    {
+        Assert.True(fixture.Calls is ["discovery"] or ["discovery", "keys"],
+            $"{error?.GetType().Name ?? "success"} [{string.Join(", ", fixture.Calls)}]");
+    }
+
+    [Theory]
     [InlineData("revocation-redirect")]
-    public async Task RevocationRejectsUntrustedDestinationOrRedirect(string fault)
+    [InlineData("revocation-response-lost")]
+    public async Task RevocationDoesNotFollowRedirectOrRetryLostResponse(string fault)
     {
         using var fixture = new Fixture { Fault = fault };
         var error = await Assert.ThrowsAsync<DesktopOidcException>(() =>
             fixture.Client.RevokeRefreshTokenAsync("refresh-sentinel", CancellationToken.None));
         Assert.Equal("DESKTOP_IDENTITY_REVOCATION_UNCONFIRMED", error.Code);
-        Assert.Equal(fault == "revocation-redirect" ? 1 : 0, fixture.Revocations);
-        Assert.Equal(0, fixture.Exchanges);
-        Assert.DoesNotContain("refresh-sentinel", error.ToString());
+        Assert.Equal(["discovery", "keys", "revocation-post", "revocation-form"], fixture.Calls);
+        Assert.DoesNotContain("sentinel", error.ToString());
+    }
+
+    [Fact]
+    public async Task ValidDiscoveryAllowsRefreshWithoutReopeningBrowser()
+    {
+        using var fixture = new Fixture();
+        var login = await fixture.Client.LoginAsync(CancellationToken.None);
+        fixture.Calls.Clear();
+        var refreshed = await fixture.Client.RefreshAsync(login.RefreshToken, login.Subject, CancellationToken.None);
+        Assert.Equal(login.Subject, refreshed.Subject);
+        Assert.Equal(["discovery", "keys", "token-post", "refresh-token"], fixture.Calls);
     }
 
     private sealed class Fixture : IDisposable
@@ -133,6 +191,7 @@ public sealed class DesktopIdentityProtocolTests
             PostLogoutRedirectUri = "http://127.0.0.1:18573/identity/logout",
         };
         public string? Fault;
+        public List<string> Calls { get; } = [];
         public int Exchanges;
         public int Revocations;
         public Uri? LastStart;
@@ -148,9 +207,20 @@ public sealed class DesktopIdentityProtocolTests
         { Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json") };
         private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
         {
+            // 在解析表单前记录实际目标，避免协议层转换异常后漏掉错误请求。
+            Calls.Add((request.Method.Method, request.RequestUri!.AbsoluteUri) switch
+            {
+                ("GET", _) when request.Content != null || request.Headers.Authorization != null => "unexpected",
+                ("GET", "https://localhost:7443/.well-known/openid-configuration") => "discovery",
+                ("GET", "https://localhost:7443/keys") => "keys",
+                ("POST", "https://localhost:7443/connect/token") => "token-post",
+                ("POST", "https://localhost:7443/connect/revocation") => "revocation-post",
+                _ => "unexpected"
+            });
             Assert.Equal("localhost", request.RequestUri!.Host); Assert.Equal(7443, request.RequestUri.Port);
             if (request.RequestUri.AbsolutePath == "/.well-known/openid-configuration")
-                return Json(new
+            {
+                var document = JsonSerializer.SerializeToNode(new
                 { issuer = Fault == "discovery-issuer" ? "https://wrong.invalid/" : _options.Issuer, authorization_endpoint = _options.Issuer + "connect/authorize",
                   token_endpoint = Fault == "external-token" ? "https://outside.invalid/token" : _options.Issuer + "connect/token",
                   revocation_endpoint = Fault switch
@@ -159,7 +229,7 @@ public sealed class DesktopIdentityProtocolTests
                       "revocation-path" => _options.Issuer + "connect/other",
                       "revocation-http" => "http://localhost:7443/connect/revocation",
                       "revocation-query" => _options.RevocationEndpoint + "?extra=true",
-                      "revocation-missing" => null,
+                      "revocation-null" => null,
                       _ => _options.RevocationEndpoint,
                   },
                   end_session_endpoint = _options.Issuer + "connect/logout",
@@ -167,7 +237,10 @@ public sealed class DesktopIdentityProtocolTests
                   response_types_supported = new[] { "code" }, response_modes_supported = new[] { "query" },
                   grant_types_supported = new[] { "authorization_code", "refresh_token" },
                   subject_types_supported = new[] { "public" }, id_token_signing_alg_values_supported = new[] { "RS256" },
-                  token_endpoint_auth_methods_supported = new[] { "none" }, code_challenge_methods_supported = new[] { "S256" } });
+                  token_endpoint_auth_methods_supported = new[] { "none" }, code_challenge_methods_supported = new[] { "S256" } })!.AsObject();
+                if (Fault == "revocation-missing") document.Remove("revocation_endpoint");
+                return Json(document);
+            }
             if (request.RequestUri.AbsolutePath == "/keys")
             {
                 var key = _key.ExportParameters(false);
@@ -185,6 +258,8 @@ public sealed class DesktopIdentityProtocolTests
                 Assert.Equal(_options.ClientId, form["client_id"]);
                 Assert.Equal("refresh_token", form["token_type_hint"]);
                 Assert.Equal("refresh-sentinel", form["token"]);
+                Calls.Add("revocation-form");
+                if (Fault == "revocation-response-lost") throw new HttpRequestException("private-provider-sentinel");
                 return Fault == "revocation-redirect"
                     ? new(HttpStatusCode.TemporaryRedirect) { Headers = { Location = new Uri(_options.TokenEndpoint) } }
                     : new(HttpStatusCode.OK);
@@ -194,11 +269,17 @@ public sealed class DesktopIdentityProtocolTests
             Assert.Equal(_options.ClientId, form["client_id"]);
             if (form["grant_type"] == "authorization_code")
             {
+                Calls.Add("authorization-code");
                 Assert.Equal(_options.RedirectUri, form["redirect_uri"]);
                 Assert.Equal("code-sentinel", form["code"]);
                 Assert.Equal(_challenge, Base64UrlEncoder.Encode(SHA256.HashData(Encoding.ASCII.GetBytes(form["code_verifier"].ToString()))));
             }
-            else Assert.Equal("refresh_token", form["grant_type"]);
+            else
+            {
+                Assert.Equal("refresh_token", form["grant_type"]);
+                Assert.Equal("refresh-sentinel", form["refresh_token"]);
+                Calls.Add("refresh-token");
+            }
             if (Fault == "invalid-grant") return Json(new { error = "invalid_grant", error_description = "private-provider-sentinel" }, HttpStatusCode.BadRequest);
             var claims = new List<Claim> { new("sub", Fault == "refresh-subject" ? "user-b" : "user-a"),
                 new("iat", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64) };
@@ -218,6 +299,7 @@ public sealed class DesktopIdentityProtocolTests
         {
             public Task<string> InvokeAsync(Uri start, Uri callback, string state, TimeSpan timeout, CancellationToken token)
             {
+                fixture.Calls.Add("browser");
                 fixture.LastStart = start;
                 var query = QueryHelpers.ParseQuery(start.Query);
                 if (start.AbsolutePath == "/connect/logout") return Task.FromResult(callback + "?state=" + state);

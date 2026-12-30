@@ -23,7 +23,7 @@ internal sealed class PortableSessionStorage : IDesktopSessionStorage, IDisposab
     private readonly Action<string>? _boundary;
     private readonly object _gate = new();
 
-    internal PortableSessionStorage(PortableContext context, DesktopOidcOptions identity, bool initialize,
+    internal PortableSessionStorage(PortableContext context, DesktopOidcOptions identity, DesktopBinding binding, bool initialize,
         Action<string>? trace = null, Action<string>? boundary = null)
     {
         if (context.InstallationId == Guid.Empty || context.Profile is not { Length: > 0 and <= 100 } ||
@@ -39,7 +39,7 @@ internal sealed class PortableSessionStorage : IDesktopSessionStorage, IDisposab
         _boundary = boundary;
         _binding = JsonSerializer.SerializeToUtf8Bytes(new
         {
-            Version = 1, Backend = "PortableLocal", Root = _root, context.InstallationId, context.Profile,
+            Version = 2, Backend = "PortableLocal", binding, Root = _root, context.InstallationId, context.Profile,
             identity.Issuer, identity.ClientId, identity.Scope,
         });
 

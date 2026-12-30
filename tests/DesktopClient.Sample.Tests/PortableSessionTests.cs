@@ -286,7 +286,7 @@ public sealed class PortableSessionTests(ITestOutputHelper output)
         {
             await Assert.ThrowsAsync<DesktopSessionException>(async () =>
             {
-                using var storage = new PortableSessionStorage(binding, options, false);
+                using var storage = new PortableSessionStorage(binding, options, Fixture.Binding, false);
                 await using var session = new PortableSession(fixture, storage, TextWriter.Null);
                 await session.RestoreAsync();
             });
@@ -351,7 +351,9 @@ public sealed class PortableSessionTests(ITestOutputHelper output)
     [Theory]
     [InlineData("write")]
     [InlineData("kill")]
-    public async Task ConfirmedExchangeAndInterruptedCommitCannotReplayOldCredential(string failure)
+    [InlineData("before-marker")]
+    [InlineData("after-marker")]
+    public async Task ReopeningDependsOnCommittedExchangeMarker(string failure)
     {
         using var root = new Context();
         await Run(root, "init", "none", 0, "login=accepted");
@@ -362,19 +364,35 @@ public sealed class PortableSessionTests(ITestOutputHelper output)
         }
         else
         {
-            using var interrupted = ProcessFor(root, "restore", "kill");
+            var point = failure switch
+            {
+                "before-marker" => "state-staged",
+                "after-marker" => "storage=exchange-pending",
+                _ => "credential-written",
+            };
+            using var interrupted = ProcessFor(root, "restore", failure);
+            var lines = new List<string>();
             try
             {
-                var line = "";
-                while (line != "fixture:kill-point=credential-written")
-                    line = (await interrupted.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(15))) ??
-                        throw new IOException("Fixture ended before interrupt.");
+                do
+                {
+                    lines.Add(await interrupted.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(15)) ??
+                        throw new IOException("Fixture ended before interrupt."));
+                } while (lines[^1] != "fixture:kill-point=" + point);
             }
             finally { await StopIfRunning(interrupted); }
             Assert.NotEqual(0, interrupted.ExitCode);
-            output.WriteLine($"restore/kill pid={interrupted.Id} reached=credential-written exit={interrupted.ExitCode}");
+            Assert.Equal(failure == "kill", lines.Contains("fixture:exchange=accepted"));
+            Assert.DoesNotContain("event:session=published", lines);
+            output.WriteLine($"restore/{failure} pid={interrupted.Id} reached={point} exit={interrupted.ExitCode}");
         }
-        var reopened = await Run(root, "restore", "none", 4, "session=reauthentication-required");
+        if (failure == "before-marker")
+        {
+            await Run(root, "restore", "none", 0, "event:storage=read-active", "fixture:exchange=accepted", "restore=accepted");
+            return;
+        }
+        var reopened = await Run(root, "restore", "none", 4, "session=reauthentication-required",
+            failure == "write" ? "event:storage=read-reauthenticate" : "event:storage=read-exchangepending");
         Assert.DoesNotContain("fixture:exchange=accepted", reopened);
     }
 
@@ -392,6 +410,43 @@ public sealed class PortableSessionTests(ITestOutputHelper output)
         Assert.Equal(material == "incomplete", File.Exists(Path.Combine(root.Path, "credential")));
         var reopened = await Run(root, "restore", "none", restore, restore == 3 ? "restore=no-session" : "restore=accepted");
         Assert.Equal(restore == 0, reopened.Contains("fixture:exchange=accepted"));
+    }
+
+    [Fact]
+    public async Task UnreadableSignOutTargetIsPreservedAcrossReopen()
+    {
+        using var root = new Context();
+        await Seed(root, new Fixture());
+        var path = Path.Combine(root.Path, "credential");
+        var damaged = File.ReadAllBytes(path);
+        damaged[^1] ^= 1;
+        File.WriteAllBytes(path, damaged);
+        var state = File.ReadAllBytes(Path.Combine(root.Path, "state"));
+        var lines = await Run(root, "logout", "none", 4, "logout:memory=cleared", "logout:persistent=unconfirmed",
+            "logout:material=incomplete", "logout:refresh=unconfirmed", "logout:remote=skipped");
+        Assert.DoesNotContain("event:storage=revoked", lines);
+        Assert.Equal(damaged, File.ReadAllBytes(path));
+        Assert.Equal(state, File.ReadAllBytes(Path.Combine(root.Path, "state")));
+        using var reopened = root.Open();
+        await Assert.ThrowsAsync<DesktopSessionException>(() => reopened.ReadAsync(default));
+    }
+
+    [Fact]
+    public async Task NewInstanceAtSameAuthorityCannotReadOrReplacePreviousSession()
+    {
+        using var root = new Context();
+        await Seed(root, new Fixture());
+        foreach (var binding in new[]
+        {
+            Fixture.Binding with { InstanceId = Guid.NewGuid() },
+            Fixture.Binding with { DecisionId = Guid.NewGuid() },
+            Fixture.Binding with { LeafSha256 = new string('c', 64) },
+            Fixture.Binding with { RegistrationSha256 = new string('d', 64) },
+        })
+            Assert.Throws<DesktopSessionException>(() => new PortableSessionStorage(root.Binding, Fixture.Options, binding, false));
+
+        using var reopened = root.Open();
+        Assert.True((await reopened.ReadAsync(default))?.RefreshToken == "fixture-r1");
     }
 
     private static async Task Seed(Context root, Fixture fixture)
@@ -536,7 +591,7 @@ public sealed class PortableSessionTests(ITestOutputHelper output)
         }
 
         internal PortableSessionStorage Open(bool initialize = false, Action<string>? trace = null) =>
-            new(Binding, Fixture.Options, initialize, trace);
+            new(Binding, Fixture.Options, Fixture.Binding, initialize, trace);
 
         public void Dispose() => Directory.Delete(_parent, recursive: true);
     }

@@ -53,6 +53,7 @@ public sealed class DesktopOidcClient : IDisposable
         if (discovery.IsError || discovery.Issuer != _identity.Issuer ||
             discovery.AuthorizeEndpoint != _identity.AuthorizeEndpoint ||
             discovery.TokenEndpoint != _identity.TokenEndpoint ||
+            discovery.RevocationEndpoint != _identity.RevocationEndpoint ||
             discovery.EndSessionEndpoint != _identity.EndSessionEndpoint || discovery.KeySet?.Keys.Count is null or 0)
             throw new DesktopOidcException("DESKTOP_IDENTITY_DISCOVERY_REJECTED");
         return new OidcClient(new OidcClientOptions

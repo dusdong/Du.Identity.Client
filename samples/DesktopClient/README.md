@@ -1,43 +1,33 @@
 # DesktopClient 独立 Console
 
-样例用 .NET 10 和开发验证包 `Du.Identity.Client.Desktop 0.1.0-preview.13`，通过默认系统浏览器登录、向令牌端点即时刷新，并通过浏览器请求远端退出。请准备受信的非生产 Du.Identity HTTPS Host，核对已登记的 DesktopPublic 客户端允许 authorization code、PKCE、refresh token 和撤销端点。
+本次 .NET 10 源码面向受控 macOS 开发实例。本人批准后，样例以系统浏览器完成 Code/S256 登录，后台仅连接批准的本机 HTTPS 实例。服务须登记 DesktopPublic、精确回调、刷新与撤销。登录、重验、切换、刷新和恢复都要求发现中的撤销地址与登记逐字一致。缺失或不一致时，停止本次操作。单独撤销会重新发现并独立报告结果。
 
-该操作说明对应样例的 `[0.1.0-preview.13]` 精确包引用和锁。仅限本机 Workspace 受控安装与构建验证，以下服务运行说明只供另行授权的联调参考。
+**交付状态**　工程和锁仍指向历史开发包 `[0.1.0-preview.13]`。该包未包含本次 SDK 发现修复。新的样例源码须与同次 SDK 源码联合验证，不能拿旧包运行后宣称后继通过。正式安装须等待后继包、同版样例与完整锁独立核实。历史安装流程见原样例提交 `2fa4f25`。
 
-## 准备包源
+## 配置与受控启动
 
-本轮仅本地开发验证。向隔离源放入与锁文件对应的桌面构建包 `Du.Identity.Client.Desktop.0.1.0-preview.13.nupkg`，SHA-256 为 `30b1221c208065d29e5dc8d98f78f4cb1036d0555f8bcb1b9304584195db8237`。在本次的 NuGet.Config 里把该 ID 精确映射到隔离源，其他依赖映射到 NuGet.org。将环境变量 `NUGET_PACKAGES` 指向本次新建的空缓存，`DESKTOP_NUGET_CONFIG` 指向此配置。在样例目录执行：
+启动方先核实本人决定、实例归属、当前版本、Host 身份、有效期限、回环登记与本次公开叶原件。它直接创建子进程，保持运行并单独交付以下输入。子进程核对父 PID、当前有效 UID 和启动意图。PID、UID 和环境值本身不能证明用户已批准，授权与父进程可信性由受控启动方负责。不要把批准值写入业务 JSON、全局环境或日志。
 
-```sh
-dotnet restore DesktopClient.csproj --configfile "$DESKTOP_NUGET_CONFIG" --no-http-cache --locked-mode
-dotnet build DesktopClient.csproj --configuration Release --no-restore
-```
+- 命令形式为 `DesktopClient <公开配置 JSON> --instance <实例 UUID> --decision <本人决定 UUID> [--browser-launcher <绝对可执行路径>]`。两个 UUID 均使用非空 D 格式。标准输入留给逐行命令。
+- 子进程环境 `DU_DESKTOP_APPROVAL` 是独立 JSON 对象，含整数 `ParentPid` 和 `OwnerUid`、布尔值 `Approved`（必须为 true）、含完整日期、时间及显式 `Z` 或 `±HH:mm` 偏移的 ISO 8601 截止时间 `ExpiresAt`、规范的 `Issuer` 和对象 `Binding`。后者含 `InstanceId`、`DecisionId`、`RegistrationSha256` 和 `LeafSha256`。两个摘要分别对应已核准的原始配置文件字节与单张公开 DER，格式为 64 位小写十六进制。不得从待校验配置、浏览器或网络取信任锚。
+- 启动方创建匿名管道，只让子进程继承大于 2 的只读端，将其十进制描述符放在 `DU_DESKTOP_LEAF_FD`。启动后立即写入一张公开 DER（最多 16384 字节）并关闭写端。读取须在五秒内完成。样例关闭读端，并在调用启动器前移除这两个环境值。输入缺失、错属、未批准、过期或平台不支持时拒绝启动。
+- 每次后台请求新建至 `127.0.0.1` 指定端口的连接，TLS 名称为 `localhost`。仅信本次自签 RSA/SHA-256 叶，要求显式 `CA=false`、仅 Server Authentication 用途、匹配的 DNS SAN、有效期限与精确 DER。先验证链与名称，交给 HTTP 层前再核对当前连接的实际叶和授权时限。禁用代理、跳转、Cookie、连接复用、TLS 恢复和系统根回退。浏览器独立执行正常 TLS 校验，不能继承后台例外。
 
-还原后核对缓存里的 nupkg 和本次开发包 SHA-256 相同。ASP.NET Core 共享框架随 .NET 10 Web 运行时提供。
-
-## 配置与运行
-
-以下是配置格式示例。把 `identity.example`、公开 Client ID、Scope、各端点及回环地址替换成核对后的登记值，写入本次专用的 JSON 文件。Issuer 使用规范的 HTTPS origin 根路径并保留结尾斜杠。四个端点与 Issuer 同源，并与服务发现结果一致。两个回调都使用 `127.0.0.1`、同一个非特权端口和不同的精确路径。Scope 包含 `openid` 和 `offline_access`，业务 Scope 按实际登记选取。可省略 `BrowserTimeout`，默认两分钟，上限五分钟。
+公开配置使用无 BOM 的 UTF-8。下列 `{hostPort}` 与 `{callbackPort}` 必须替换为本次实际分配、已登记的非特权端口。Issuer 是以斜杠结束的 HTTPS origin，四个端点与之同源。两个回调指向同一 IPv4 回环端口、不同精确路径。Scope 包含 `openid` 和 `offline_access`，业务 Scope 按登记选择。`BrowserTimeout` 默认两分钟，上限五分钟。
 
 ```json
 {
-  "Issuer": "https://identity.example/",
+  "Issuer": "https://localhost:{hostPort}/",
   "ClientId": "desktop-example",
   "Scope": "openid offline_access",
-  "AuthorizeEndpoint": "https://identity.example/connect/authorize",
-  "TokenEndpoint": "https://identity.example/connect/token",
-  "RevocationEndpoint": "https://identity.example/connect/revocation",
-  "EndSessionEndpoint": "https://identity.example/connect/logout",
-  "RedirectUri": "http://127.0.0.1:18753/identity/callback",
-  "PostLogoutRedirectUri": "http://127.0.0.1:18753/identity/logout",
+  "AuthorizeEndpoint": "https://localhost:{hostPort}/connect/authorize",
+  "TokenEndpoint": "https://localhost:{hostPort}/connect/token",
+  "RevocationEndpoint": "https://localhost:{hostPort}/connect/revocation",
+  "EndSessionEndpoint": "https://localhost:{hostPort}/connect/logout",
+  "RedirectUri": "http://127.0.0.1:{callbackPort}/identity/callback",
+  "PostLogoutRedirectUri": "http://127.0.0.1:{callbackPort}/identity/logout",
   "BrowserTimeout": "00:02:00"
 }
-```
-
-样例使用平台默认 TLS 信任。先确认它会启动本次专用的系统浏览器会话，再把 `DESKTOP_CLIENT_CONFIGURATION` 指向配置文件。程序从标准输入逐行读取命令。
-
-```sh
-dotnet bin/Release/net10.0/DesktopClient.dll "$DESKTOP_CLIENT_CONFIGURATION"
 ```
 
 需要指定独立浏览器会话时，可以额外传入 `--browser-launcher <绝对可执行路径>`。启动器从标准输入读取一行地址，由它在专用图形浏览器中打开并保持该会话直至回调完成，随后退出 0。浏览器启动失败时返回非零退出码。启动器应遵循浏览器正常 TLS 校验，地址及查询参数须始终留在会话内存和本次专用浏览器上下文中。
@@ -62,7 +52,7 @@ dotnet bin/Release/net10.0/DesktopClient.dll "$DESKTOP_CLIENT_CONFIGURATION"
 
 ## 显式启用 PortableLocal
 
-PortableLocal 使用和上文相同的开发验证包及公开 OIDC 配置。它是新安装/profile 的独立样例。首次使用前，创建一个仅当前账户可以访问的父目录，再选一个尚不存在的子目录作为会话根。Unix 父目录权限为 `0700`，从文件系统根到会话根的路径必须使用真实目录。Windows 在当前用户拥有的父目录上禁用 ACL 继承，给予当前用户 FullControl，并让子目录和文件继承该规则。样例要求专用本地文件系统，例如 APFS、NTFS 或 ext4。
+PortableLocal 使用相同的批准输入和公开 OIDC 配置。只用于新安装和新 profile。首次使用前，创建一个仅当前账户可以访问的父目录，再选一个尚不存在的子目录作为会话根。macOS 父目录权限为 `0700`，从文件系统根到会话根的路径必须使用真实目录。请使用专用本地文件系统，例如 APFS。
 
 另外创建上下文 JSON，用新生成的 UUID 和本次 profile 名。示例中的根路径须换成上述子目录的绝对路径。应保留这份设置供后续启动使用。
 
@@ -74,10 +64,7 @@ PortableLocal 使用和上文相同的开发验证包及公开 OIDC 配置。它
 }
 ```
 
-```sh
-dotnet bin/Release/net10.0/DesktopClient.dll "$DESKTOP_CLIENT_CONFIGURATION" --portable-init "$DESKTOP_PORTABLE_CONTEXT"
-dotnet bin/Release/net10.0/DesktopClient.dll "$DESKTOP_CLIENT_CONFIGURATION" --portable-local "$DESKTOP_PORTABLE_CONTEXT"
-```
+在上述受控启动命令中，首次追加 `--portable-init <上下文 JSON>`，后续追加 `--portable-local <原上下文 JSON>`。每次都由受控父进程重新核对批准并提供本次只读管道。
 
 | 命令 | PortableLocal 行为 |
 | --- | --- |
@@ -92,16 +79,36 @@ dotnet bin/Release/net10.0/DesktopClient.dll "$DESKTOP_CLIENT_CONFIGURATION" --p
 
 `logout:refresh=accepted` 只表示服务受理。中断时显示 `unconfirmed`，不会以浏览器结果代替撤销。无目标时显示 `no-credential` 和浏览器 `skipped`，返回 3。重验和切换保留浏览器上下文，无法验证、取消或业务拒绝均不恢复旧视图。替换本地会话不承诺终止旧的刷新资格。如有这一需求先执行 `logout`。
 
-每次登录建立八小时绝对会话期限，刷新和恢复沿用该截止点。PortableLocal 的退出码 3 也包括无可恢复会话。若返回 `session=reauthentication-required`，在同一个可核验上下文用 `login` 建立新会话。目录存在时 `--portable-init` 失败。缺失密钥、解密失败、上下文错配或权限不符时，应由这份样例数据的所有者检查，保留未知对象原件。
+每次登录建立八小时绝对会话期限，刷新和恢复沿用该截止点。PortableLocal 的退出码 3 也包括无可恢复会话。若返回 `session=reauthentication-required`，停止恢复，保全原状态。目录存在时 `--portable-init` 失败。缺失密钥、解密失败、上下文错配或权限不符时，应由这份样例数据的所有者检查，保留未知对象原件。
 
-样例终身持有会话根的进程锁。恢复材料以 AES-GCM 加密，校验格式、根路径、安装 UUID、profile、Issuer、ClientId 和 Scope。Subject、Refresh Token 与原截止点一起写入加密记录。根密钥保存在同一用户专用目录，安全性由该 OS 账户与文件系统权限保障。同一用户的备份回滚、掉电持久性和产品 Native 迁移不在样例资格内。存储先发布交换中的状态，再调用远端；提交前进程中止时再次启动要求重认证。注销先提交持久撤销，再尝试清理记录和完成远端浏览器回调。若持久撤销未确认，样例仍报告注销失败且旧状态可能恢复。
+样例终身持有会话根的进程锁。恢复材料以 AES-GCM 加密，校验格式、根路径、安装 UUID、profile、Issuer、ClientId、Scope 及完整的 `Binding`。Subject、Refresh Token 与原截止点一起写入加密记录。根密钥保存在同一用户专用目录，安全性由该 OS 账户与文件系统权限保障。同一用户的备份回滚、掉电持久性和产品 Native 迁移不在样例资格内。存储先发布交换中的状态，再调用远端；提交前进程中止时再次启动要求重认证。注销先提交持久撤销，再尝试清理记录和完成远端浏览器回调。若持久撤销未确认，样例仍报告注销失败且旧状态可能恢复。
+
+交换标记提交前中断且原提交仍有效时，可以按原条件恢复。标记已提交但结果未知时保留 `ExchangePending`，兑换后取消或提交失败时可能进入 `Reauthenticate`。这两种状态都禁止重放旧刷新凭据。读取目标失败时不删除未知材料。持久撤销成功而材料清理失败时，重开应读空。刷新撤销未确认和浏览器取消分别处置。
+
+仅在同一获准版本、实例、决定、登记、原始材料和提交状态可核时重开。旧格式与新格式不互读，不自动迁移。换版、换叶、换实例、登记漂移、交换未决或退出未知时，保全原资料并停用，另获准后新建实例和配置，显式重登。不得覆盖原登记或从备份复活已撤销的会话。
 
 ## 样例测试
 
-用上一节的隔离 NuGet 源从 Client 仓根运行下列命令。夹具生成合成凭据，并启动独立的 .NET 进程测试操作系统权限、锁和重启。可在 macOS、Windows、Linux 上分别执行。每个平台的独立输出才说明该平台实际执行过样例。
+`tests/DesktopClient.Sample.Tests` 使用合成输入，分项校验传输限制、签名与主体、持久提交、异常中断、进程锁和重开。管道和回环传输检查针对 macOS。源码测试只说明当前源码组合，原件安装、浏览器资格、现场业务和其他平台另验。
+
+### 直接复验本仓源码
+
+从 Client 仓根启动。准备 .NET SDK 10.0.405、可用的 NuGet 配置文件 `DESKTOP_NUGET_CONFIG` 和只含所需公开依赖的本地源 `PUBLIC_PACKAGES`，两个路径均用绝对路径。无需取得历史桌面私有包。[VerifySource.targets](../../tests/DesktopClient.Sample.Tests/VerifySource.targets) 只在显式传入时生效。还原和测试都须传同一导入路径，使用独立空缓存及构建目录。以下命令在仓外新目录中运行 VSTest，避免继承外层工程的测试运行器选择。
 
 ```sh
-dotnet restore tests/DesktopClient.Sample.Tests/DesktopClient.Sample.Tests.csproj --configfile "$DESKTOP_NUGET_CONFIG"
-dotnet test tests/DesktopClient.Sample.Tests/DesktopClient.Sample.Tests.csproj -c Release --no-restore \
-  --logger 'trx;LogFileName=portable-session.trx' --results-directory "$DESKTOP_TEST_OUTPUT"
+test_dir="$PWD/tests/DesktopClient.Sample.Tests"
+project="$test_dir/DesktopClient.Sample.Tests.csproj"
+import="$test_dir/VerifySource.targets"
+work=$(mktemp -d) || exit 1
+cd "$work" || exit 1
+export NUGET_PACKAGES="$work/packages" DOTNET_CLI_HOME="$work/cli"
+export DOTNET_GENERATE_ASPNET_CERTIFICATE=false DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1
+printf '%s\n' '{"sdk":{"version":"10.0.405","rollForward":"disable"}}' > global.json
+dotnet restore "$project" --artifacts-path "$work/build" --configfile "$DESKTOP_NUGET_CONFIG" \
+  --source "$PUBLIC_PACKAGES" --disable-build-servers -p:NuGetAudit=false \
+  -p:CustomAfterMicrosoftCommonTargets="$import" || exit 1
+dotnet test "$project" --no-restore --artifacts-path "$work/build" --disable-build-servers \
+  -p:CustomAfterMicrosoftCommonTargets="$import"
 ```
+
+检查 `$work/build/obj` 下 `DesktopClient` 和 `DesktopClient.Sample.Tests` 两份 `project.assets.json`。两者的 `libraries` 中 `Du.Identity.Client.Desktop/` 项均须为 `type: project`，`msbuildProject` 指向 `../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj`。项目的版本字段可能仍为 .13。确认缓存只含公开依赖、原工程和锁未改。此方式验证源码，不能证明原包可安装。将来验收同版原件时必须去掉该导入，另用空缓存、原件源、精确引用及完整锁，独立核实还原图和进程实载。

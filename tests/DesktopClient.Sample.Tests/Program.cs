@@ -27,18 +27,23 @@ void Boundary(string boundary)
         throw new IOException("FIXTURE_REVOCATION_FAILED");
     if (failure == "cleanup" && boundary == "revoked")
         throw new IOException("FIXTURE_CLEANUP_INTERRUPTED");
-    if (failure == "kill" && boundary == "credential-written")
+    if ((failure, boundary) is ("kill", "credential-written") or
+        ("before-marker", "state-staged") or ("after-marker", "storage=exchange-pending"))
     {
-        Console.WriteLine("fixture:kill-point=credential-written");
+        Console.WriteLine("fixture:kill-point=" + boundary);
         Console.Out.Flush();
         Thread.Sleep(Timeout.Infinite);
     }
 }
 
-Action<string> trace = value => Console.WriteLine("event:" + value);
+Action<string> trace = value =>
+{
+    Console.WriteLine("event:" + value);
+    if (value == "storage=exchange-pending") Boundary(value);
+};
 try
 {
-    using var storage = new PortableSessionStorage(new(root, Fixture.Installation, "fixture"), Fixture.Options,
+    using var storage = new PortableSessionStorage(new(root, Fixture.Installation, "fixture"), Fixture.Options, Fixture.Binding,
         operation == "init", trace, Boundary);
     await using var session = new PortableSession(fixture, storage, Console.Out, trace: trace);
     Console.WriteLine("ready");

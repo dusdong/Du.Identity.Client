@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'DesktopClient'">
+    <PackageReference Remove="Du.Identity.Client.Desktop" />
+    <ProjectReference Include="$(MSBuildProjectDirectory)/../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DesktopClient'">
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <NuGetLockFilePath>$(MSBuildProjectExtensionsPath)source.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>

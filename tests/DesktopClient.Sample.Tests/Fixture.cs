@@ -16,6 +16,8 @@ internal sealed class Fixture : IDesktopSessionProtocol
     };
 
     internal static readonly Guid Installation = new("572ec77a-bf66-4827-ac89-361e6cb69db0");
+    internal static readonly DesktopBinding Binding = new(Installation,
+        new Guid("e09df710-5db6-4cfe-83db-0e99a533f4fc"), new string('a', 64), new string('b', 64));
     internal Func<CancellationToken, Task<DesktopIdentityTokens>>? Login;
     internal Func<string, string, CancellationToken, Task<DesktopIdentityTokens>>? Refresh;
     internal bool RemoteFailure;

@@ -57,6 +57,7 @@ public sealed class RefreshIdentityTests
                     {
                         issuer = _options.Issuer, authorization_endpoint = _options.AuthorizeEndpoint,
                         token_endpoint = _options.TokenEndpoint, end_session_endpoint = _options.EndSessionEndpoint,
+                        revocation_endpoint = _options.RevocationEndpoint,
                         jwks_uri = _options.Issuer + "keys", response_types_supported = new[] { "code" },
                         response_modes_supported = new[] { "query" }, grant_types_supported = new[] { "refresh_token" },
                         subject_types_supported = new[] { "public" }, id_token_signing_alg_values_supported = new[] { "RS256" },

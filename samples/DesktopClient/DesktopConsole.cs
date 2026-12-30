@@ -65,7 +65,12 @@ internal sealed class DesktopConsole(DesktopOidcClient identity, TextWriter outp
                         }
                         output.WriteLine(accepted ? "logout:refresh=accepted" : "logout:refresh=unconfirmed");
                     }
-                    await identity.LogoutAsync(cancellationToken);
+                    try { await identity.LogoutAsync(cancellationToken); }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        output.WriteLine("logout:remote=cancelled");
+                        throw;
+                    }
                     output.WriteLine("logout:remote=confirmed");
                     return previous is null ? 3 : accepted ? 0 : 4;
             }
