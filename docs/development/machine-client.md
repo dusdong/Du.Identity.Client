@@ -1,12 +1,14 @@
 # 机器客户端开发与消费
 
+当前开发和验证只用[统一机器候选](sdk-delivery.md#统一机器候选)对应的最新有效源码与最新候选。下文旧版打包及采用记录只供追溯。
+
 目标框架为 .NET 10。M1 的提取输入为 DuckLake SDK `f2f2c7699766a704160053746a56a213e8f777e0`，对应公共包 `0.1.0-preview.1`。M2 的公共包 `0.1.0-preview.2` 增加逐次表单认证，已随 SDK 和 Onboarding 完成正式组合采用。协议使用 BCL HttpClient 和 System.Text.Json。
 
 ## 技术栈与构建输入
 
-机器和 Desktop SDK 目标为 C# / `net10.0`。机器库使用 .NET 的 `HttpClient`、JSON 和并发原语。Desktop 包直接依赖 Duende.IdentityModel.OidcClient 7.1.0、System.IdentityModel.Tokens.Jwt 8.22.0 和 ASP.NET Core 共享框架。源码通过各项目 NuGet 引用与 `Du.Identity.Client.slnx` 构建。桌面样例持有自己的 NuGet 锁文件，机器与桌面样例各自声明精确的冻结包版本。
+机器和 Desktop SDK 目标为 C# / `net10.0`。机器库使用 .NET 的 `HttpClient`、JSON 和并发原语。Desktop 包直接依赖 Duende.IdentityModel.OidcClient 7.1.0、System.IdentityModel.Tokens.Jwt 8.22.0 和 ASP.NET Core 共享框架。源码通过各项目 NuGet 引用与 `Du.Identity.Client.slnx` 构建。桌面样例持有自己的 NuGet 锁文件，机器与桌面样例各自声明精确包版本。
 
-独立检出没有根 `global.json`。历史打包按下文受测机器 SDK 10.0.404、桌面 SDK 10.0.401 与临时调用目录的 `global.json` 复验。统一本地源码入口为仓根的 `dotnet build Du.Identity.Client.slnx -c Release`，测试矩阵见[验收范围](../quality/acceptance.md#当前源码验证入口)。包归档经仓内 MSBuild 目标与 Python 工具处理。运行地址、ClientId、scope、凭据或桌面端点由调用方输入，样例读公开配置并通过受控输入交付敏感内容。
+独立检出没有根 `global.json`。统一本地源码入口为仓根的 `dotnet build Du.Identity.Client.slnx -c Release`，测试矩阵见[验收范围](../quality/acceptance.md#当前源码验证入口)。包归档经仓内 MSBuild 目标与 Python 工具处理。运行地址、ClientId、scope、凭据或桌面端点由调用方输入，样例读公开配置并通过受控输入交付敏感内容。
 
 [解决方案](../../Du.Identity.Client.slnx)、[机器项目](../../src/Du.Identity.Client/Du.Identity.Client.csproj)、[Desktop 项目](../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj)、[打包目标](../../eng/PackArchive.targets)、[桌面锁](../../samples/DesktopClient/packages.lock.json)。
 
@@ -35,7 +37,7 @@ MachineAuthenticationException 提供可空的 StatusCode、Error 和 ErrorDescr
 
 `MachineTokenClientTests.Invalid_response_is_structured_and_does_not_enter_cache` 覆盖两个字段的解码失败、状态、安全字段、脱敏和同一实例同 scope 的恢复。`Client_factory_failure_is_propagated` 验证调用方工厂抛出的 `InvalidOperationException` 原样传播。macOS .NET 10 Release 源码测试 44 项通过，覆盖正常、拒绝、调用方取消、超时、并发及 PostBody。 [Basic 测试入口](../../tests/Du.Identity.Client.Tests/MachineTokenClientTests.cs) · [PostBody 测试入口](../../tests/Du.Identity.Client.Tests/PostBodyTokenTests.cs)
 
-源码通过后，沿用下方本地打包和隔离还原入口，从确切修订产生新预发布原件。在临时目录复制测试项目及用例，将副本中的 `ProjectReference` 改为精确版本的 `Du.Identity.Client` 包引用。显式将公共包 ID 映射到临时源，其他测试依赖沿用允许的依赖源。用 `dotnet restore --configfile` 指定该配置，分配新缓存并停用 HTTP 缓存。按下方的摘要校验方式比较安装包与新候选，再运行已还原的测试项目，复用同一个内存 handler 用例。冻结包样例的版本、摘要与历史结果继续用于 M2。公共原件的仓库、提交、包 ID、版本和 SHA-256 交给 DuckLake SDK 候选按实际传递依赖验证。跨仓任务在 SDK 的 `normalize-basic-token-response-errors` OpenSpec 维护。
+源码通过并另获授权后，按[交付规则](sdk-delivery.md)从确切修订产生新预发布原件。在临时目录复制测试项目及用例，将副本中的 `ProjectReference` 改为精确版本的 `Du.Identity.Client` 包引用。显式将公共包 ID 映射到临时源，其他测试依赖沿用允许的依赖源。用 `dotnet restore --configfile` 指定该配置，分配新缓存并停用 HTTP 缓存。按下方的摘要校验方式比较安装包与新候选，再运行已还原的测试项目，复用同一个内存 handler 用例。冻结包样例的版本、摘要与历史结果继续用于 M2。公共原件的仓库、提交、包 ID、版本和 SHA-256 交给 DuckLake SDK 候选按实际传递依赖验证。跨仓任务在 SDK 的 `normalize-basic-token-response-errors` OpenSpec 维护。
 
 ## 逐次读取凭据与表单认证
 

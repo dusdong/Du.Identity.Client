@@ -8,6 +8,11 @@
   <ItemGroup>
     <Compile Include="../../samples/Sample.Worker/ReportTls.cs" Link="ReportTls.cs" />
     <Compile Include="../../samples/Sample.Worker/Worker.cs" Link="Worker.cs" />
+    <None Include="../../src/Du.Identity.Client/README.md" Link="delivery/README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/MachineClient/MachineClient.csproj;../../samples/MachineClient/README.md"
+          Link="delivery/MachineClient/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/Sample.Worker/Sample.Worker.csproj;../../samples/Sample.Worker/README.md"
+          Link="delivery/Sample.Worker/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="MSTest" Version="4.5.3" />
     <ProjectReference Include="../../src/Du.Identity.Client/Du.Identity.Client.csproj" />
   </ItemGroup>

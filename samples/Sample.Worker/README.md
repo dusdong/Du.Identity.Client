@@ -1,10 +1,10 @@
-# Sample.Worker 0.1.0-preview.14
+# Sample.Worker 0.1.0-preview.15
 
-本版用于单独获准的 macOS ARM64 Development 报表验证，支持真实发现、兑换和读取报表。使用 .NET SDK 10.0.405，唯一包为 Du.Identity.Client [0.1.0-preview.14]，MIT 见包内 LICENSE。沿用包内 README 的单包本地源与空缓存步骤，在此目录将项目名替换为 Sample.Worker.csproj。该样例固定报表身份、权限与资源路径，不用于新项目订单接入。
+本版用于单独获准的 macOS ARM64 Development 报表验证，支持真实发现、兑换和读取报表。使用 .NET SDK 10.0.405，唯一包为 Du.Identity.Client [0.1.0-preview.15]，MIT 见包内 LICENSE。沿用包内 README 的单包本地源与空缓存步骤，在此目录将项目名替换为 Sample.Worker.csproj。该样例固定报表身份、权限与资源路径，不用于新项目订单接入。
 
 完成来源核验和构建后、准备实例前，用 `dotnet "$WORKER" --verify-sdk "$EXPECTED_DLL_SHA256"` 离线核对来源。WORKER 指向本次构建的 Sample.Worker.dll 规范绝对路径，EXPECTED_DLL_SHA256 从独立确认的清单读取包内 lib/net10.0/Du.Identity.Client.dll 的 64 位小写 SHA-256。无需凭据或网络。仅输出 sdkSha256 与 verified，匹配退出 0，版本或摘要不符、读取失败退出 1，参数格式错误退出 2。失败时停止，复核清单、缓存和输出，禁止以诊断输出替换预期值。
 
-如需回放历史试用，先重新核实原授权，分别取 [.10](https://github.com/dusdong/Du.Identity.Client/tree/94c67df6e24b8e1560005d7ed2d03c1be8b9fa96/samples/Sample.Worker) 或 [.11](https://github.com/dusdong/Du.Identity.Client/tree/45e239ac312e739d61d4e51d3a70979152e1795b/samples/Sample.Worker) 的原包、同版代码和说明。当前检出不替代历史 Worker，不继承历史授权和跨版回退结论。
+报表与独立订单使用同一机器原包，分别授权。只需取得本次报表所需的同版样例，按随包说明生成单包锁、换空缓存锁定复验并重新构建。失败时保留原件和脱敏记录，仅在最新候选未变且授权、实例及状态重新核实后恢复，不切回旧版。
 
 ## 受控报表入口
 

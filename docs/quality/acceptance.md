@@ -60,7 +60,7 @@ M1 + M2 可交付需要：基础组件独立构建和测试；SDK 与 Onboarding
 
 ## 4. D1：桌面库、样例与产品会话
 
-D1 由公共桌面库实现协议、浏览器回调和会话协调，PocketTenant 在实际产品入口验证宿主存储、业务准入及声明平台。独立控制台样例和组件测试各有入口。[桌面项目](../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [样例测试](../../samples/DesktopClient/README.md#样例测试) · [产品接入](../integration/pockettenant.md)
+D1 由公共桌面库实现协议、浏览器回调和会话协调，PocketTenant 在实际产品入口验证宿主存储、业务准入及声明平台。独立控制台样例和组件测试各有入口。[桌面项目](../../src/Du.Identity.Client.Desktop/Du.Identity.Client.Desktop.csproj) · [样例测试](../../samples/DesktopClient/README.md#仓内样例测试) · [产品接入](../integration/pockettenant.md)
 
 | 范围 | 必要场景 | 可观察的通过条件 |
 |---|---|---|
@@ -79,15 +79,15 @@ D1 状态转换见[客户端生命周期](../architecture/client-lifecycle.md)�
 
 `Du.Identity.Client.slnx` 包含机器库 MSTest 4.5.3 和桌面库 xUnit 2.9.3 测试。桌面库和样例的适配器是 VSTest。2026-12-04 的 Du.Identity.Workspace 三仓验收固定 Client `a3b5fbf`，macOS ARM64 Release 机器库 61 项、桌面库 44 项通过，零失败、零跳过。[组件回执](https://github.com/dusdong/Du.Identity.Workspace/blob/74a0b3c6f358952074fc38538134bd233a759a81/openspec/changes/archive/2026-12-04-refresh-three-repo-development-baseline/verification-components.md)
 
-独立控制台的跨进程恢复测试位于另一个项目，按其锁定包和隔离 NuGet 源执行。[解决方案](../../Du.Identity.Client.slnx) · [机器测试项目](../../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [桌面测试项目](../../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [样例测试入口](../../samples/DesktopClient/README.md#样例测试)
+独立控制台的跨进程恢复测试位于另一个项目，按其锁定包和隔离 NuGet 源执行。[解决方案](../../Du.Identity.Client.slnx) · [机器测试项目](../../tests/Du.Identity.Client.Tests/Du.Identity.Client.Tests.csproj) · [桌面测试项目](../../tests/Du.Identity.Client.Desktop.Tests/Du.Identity.Client.Desktop.Tests.csproj) · [样例测试入口](../../samples/DesktopClient/README.md#仓内样例测试)
 
 机器测试以注入的 HTTP handler 和时钟检查认证、缓存、并发和错误返回。桌面组件用协议、时钟和存储替身验证操作代次，loopback 测试直接验证回调生命周期。样例测试用隔离 NuGet 源的冻结包，启动 .NET 子进程验证权限、进程锁和会话恢复。仓内测试项目和样例入口未见覆盖率百分比门禁。
 
-- 证据见 [机器断言](../../tests/Du.Identity.Client.Tests/MachineTokenClientTests.cs)、[桌面断言](../../tests/Du.Identity.Client.Desktop.Tests/DesktopSessionCoordinatorTests.cs)、[loopback 测试](../../tests/Du.Identity.Client.Desktop.Tests/DesktopLoopbackTests.cs)、[样例夹具](../../tests/DesktopClient.Sample.Tests/Fixture.cs)、[样例验证命令](../../samples/DesktopClient/README.md#样例测试)。
+- 证据见 [机器断言](../../tests/Du.Identity.Client.Tests/MachineTokenClientTests.cs)、[桌面断言](../../tests/Du.Identity.Client.Desktop.Tests/DesktopSessionCoordinatorTests.cs)、[loopback 测试](../../tests/Du.Identity.Client.Desktop.Tests/DesktopLoopbackTests.cs)、[样例夹具](../../tests/DesktopClient.Sample.Tests/Fixture.cs)、[样例验证命令](../../samples/DesktopClient/README.md#仓内样例测试)。
 
 ### SDK 交付资格
 
-按[交付规则](../development/sdk-delivery.md#独立安装验证)验证获准获取、原件 SHA-256、nuspec、包内 README、公共样例引用、适用锁、还原图和实际加载资产。另按实测组合记录旧包对新 Host、新包对拟支持 Host 和历史原包回放。同版换字节、资料错版、实际加载来源不符、未授权或缺依赖时登记拒绝。该范围继续待验，原包与原回执保留。
+按[交付规则](../development/sdk-delivery.md#独立安装验证)验证获准获取、原件 SHA-256、nuspec、包内 README、公共样例引用、适用锁、还原图和实际加载资产。仅验最新有效源码及最新候选。订单与报表使用同一机器原包，分别核对授权、实际 Host、调用方、业务结果和清理。同版换字节、资料错版、实际加载来源不符、未授权或缺依赖时登记拒绝。该范围继续待验，原包与原回执保留。
 
 桌面主线验证显式本地失效、持久清理、浏览器注销、错误回调和迟到结果拒绝。PocketTenant `.7` 专题的刷新令牌远端撤销及分阶段结果按该专题和实际 Host 单独验证。[主线行为](../architecture/client-lifecycle.md#7-d1注销关闭与迟到结果) · [PocketTenant 专题](../integration/pockettenant.md#专题-preview7-的增强注销)
 

@@ -1,6 +1,8 @@
 using System.Net;
+using System.Reflection;
 using System.Security.Authentication;
 using System.Text.Json;
+using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Du.Identity.Client.Tests;
@@ -164,16 +166,39 @@ public sealed class WorkerTests
         }
     }
 
+    private static string SdkVersion => typeof(MachineTokenClient).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
+
+    [TestMethod]
+    public void BothSamplesAndPackageReadmeMatchLoadedSdk()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "delivery");
+        var package = File.ReadAllText(Path.Combine(root, "README.md"));
+        Assert.StartsWith($"# Du.Identity.Client {SdkVersion}\n", package.ReplaceLineEndings("\n"));
+        Assert.Contains($"Du.Identity.Client [{SdkVersion}]", package);
+        Assert.Contains("Sample.Orders", package);
+        Assert.Contains("Sample.Worker", package);
+        foreach (var sample in new[] { "MachineClient", "Sample.Worker" })
+        {
+            var project = XDocument.Load(Path.Combine(root, sample, sample + ".csproj"));
+            var reference = project.Descendants("PackageReference").Single();
+            Assert.AreEqual("Du.Identity.Client", (string?)reference.Attribute("Include"));
+            Assert.AreEqual($"[{SdkVersion}]", (string?)reference.Attribute("Version"));
+            Assert.IsFalse(project.Descendants("ProjectReference").Any());
+            var readme = File.ReadAllText(Path.Combine(root, sample, "README.md"));
+            Assert.AreEqual($"# {sample} {SdkVersion}", readme.Split('\n')[0].TrimEnd());
+            Assert.Contains($"Du.Identity.Client [{SdkVersion}]", readme);
+        }
+    }
+
     [TestMethod]
     public void OfflineCheckRequiresSameVersionAndExactDigest()
     {
-        const string version = "0.1.0-preview.14";
+        var version = SdkVersion;
         string[] args = ["--verify-sdk", new string('a', 64)];
         Assert.AreEqual(0, Worker.VerifySdk(args, args[1], version));
-        Assert.AreEqual(1, Worker.VerifySdk(args, args[1], "0.1.0-preview.10"));
-        Assert.AreEqual(1, Worker.VerifySdk(args, args[1], "0.1.0-preview.11"));
-        Assert.AreEqual(1, Worker.VerifySdk(args, args[1], "0.1.0-preview.12"));
-        Assert.AreEqual(1, Worker.VerifySdk(args, args[1], "0.1.0-preview.13"));
+        Assert.AreEqual(1, Worker.VerifySdk(args, args[1], version + "-mismatch"));
+        Assert.AreEqual(1, Worker.VerifySdk(args, args[1], null));
         Assert.AreEqual(1, Worker.VerifySdk(args, new string('b', 64), version));
         Assert.AreEqual(1, Worker.VerifySdk(args, null, null));
         Assert.AreEqual(2, Worker.VerifySdk([args[0]], args[1], version));

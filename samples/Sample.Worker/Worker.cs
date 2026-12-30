@@ -16,7 +16,7 @@ internal static class Worker
         if (args is not ["--verify-sdk", { Length: 64 } expected] || !expected.All(char.IsAsciiHexDigitLower))
             return 2;
 
-        return version == "0.1.0-preview.14" && actual == expected ? 0 : 1;
+        return version == "0.1.0-preview.15" && actual == expected ? 0 : 1;
     }
 
     public static async Task<string?> ReadSecretAsync(Stream input, CancellationToken ct)

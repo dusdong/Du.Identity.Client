@@ -4,6 +4,10 @@
 
 ## 当前状态
 
+[统一机器候选](../development/sdk-delivery.md#统一机器候选)正在开发，订单与报表分别授权。原包、独立接收和组合验证待办。
+
+## 历史组合快照
+
 | 组合或来源 | 回读结果 |
 | --- | --- |
 | Client `main` 源码 | 基线 `c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d` 声明机器 `0.1.0-preview.8`、桌面 `0.1.0-preview.4`。该基线的两个样例各自精确依赖 `[0.1.0-preview.2]`。[基线快照](https://github.com/dusdong/Du.Identity.Client/tree/c1ff4418ca9a43b5aea77b70fc0e6d0a33d70e2d) |
