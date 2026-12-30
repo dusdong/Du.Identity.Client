@@ -10,7 +10,7 @@
 
 ## 确定要安装的版本
 
-机器 SDK [0.1.0-preview.15](docs/development/sdk-delivery.md#统一机器候选) 是开发号，尚未冻结或交接。订单由 Workspace 的 Sample.Orders 调用，报表由 Sample.Worker 调用。两项使用同一原包，各自授权、安装、核对实载和业务结果。MachineClient 只作安装检查。
+机器 SDK [0.1.0-preview.15](docs/development/sdk-delivery.md#统一机器候选) 已在提供方冻结并通过本机离线验收。独立接收、组合验证和采用各查对应回执。订单由 Workspace 的 Sample.Orders 调用，报表由 Sample.Worker 调用。两项使用同一原包，各自授权、安装、核对实载和业务结果。MachineClient 只作安装检查。
 
 新开发、验证、示范和交付只用提供方最新有效源码与最新候选。缺件即停。旧版仅保留原件、摘要和记录，不取件、重验、适配、回退或新增交付。
 

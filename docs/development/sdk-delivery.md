@@ -4,9 +4,36 @@ Client 负责 SDK API、包、测试和公共样例。Du.Identity.Workspace 统�
 
 ## 统一机器候选
 
-`Du.Identity.Client 0.1.0-preview.15` 是机器开发号，与 Workspace 交付编号独立。尚未冻结原包、交接、推荐或发布。冻结前须复核最新有效源码、版本占用和可达提交。新开发、验证、示范与交付只用最新有效源码和最新候选，旧版只保留原件、摘要及历史记录，不取件、重验、适配、回退或新增交付。
+2026-12-30，Client 已冻结 **Du.Identity.Client 0.1.0-preview.15**，完成提供方维护端在本机 macOS ARM64 的离线验收。机器版本与 Workspace 交付编号独立。本次未向外分发，未验 Workspace 独立接收、组合或消费者采用，未作推荐或发布决定。
 
-按[随包说明](../../src/Du.Identity.Client/README.md)准备同一机器原包、独立摘要及同版 [MachineClient](../../samples/MachineClient/README.md) 和 [Sample.Worker](../../samples/Sample.Worker/README.md)。接入方仅取本次获准所需材料。安装检查与业务分开。Workspace 的 Sample.Orders 和报表 Worker 使用同一原包，分别核准调用方、实例与资源，各自验证 Basic、PostBody、拒绝、恢复和清理。SDK API、配置与状态不变。
+**适用范围。** 仅限 Development 下连接 localhost 标准 Host 的合成订单与报表。Workspace 的 Sample.Orders 和报表 Sample.Worker 须使用同一原包，每次分别核准调用方、实例、期限和资源。MachineClient 只检查安装，接入方仅取本次获准所需材料。此回执不授予取件、运行或转交权限。SDK API、配置与状态不变。
+
+### 来源与原件
+
+打包与两套样例均取 [734c2481a1dd03e43f3efcd42143b2529496be9b](https://github.com/dusdong/Du.Identity.Client/commit/734c2481a1dd03e43f3efcd42143b2529496be9b)。核对[随包说明](https://github.com/dusdong/Du.Identity.Client/blob/734c2481a1dd03e43f3efcd42143b2529496be9b/src/Du.Identity.Client/README.md)、[MachineClient 三件](https://github.com/dusdong/Du.Identity.Client/tree/734c2481a1dd03e43f3efcd42143b2529496be9b/samples/MachineClient)和 [Sample.Worker 五件](https://github.com/dusdong/Du.Identity.Client/tree/734c2481a1dd03e43f3efcd42143b2529496be9b/samples/Sample.Worker)。核定提供方当前版本时，另行回读 Client 默认分支的最新有效提交，逐项比对打包与样例输入。只新增回执的提交不改变原包来源。禁止同版重打、重新归一化或替换。
+
+从普通 Git 归档核对 17 个输入后，使用 .NET SDK 10.0.405、空源和空缓存执行一次 `dotnet pack`，目标 Release、net10.0。通过 `eng/PackArchive.targets`、`PathMap` 和完整提交绑定源码，再以 `eng/normalize-desktop-package.py --package-id Du.Identity.Client` 归一化一次。SDK 提示工作负载校验异常，未更新工作负载，打包与归一化均退出 0。未签名，MIT，无外部包依赖。已核 nuspec 来源、包内说明、许可和程序集。下表登记冻结原件与接收时生成的两份锁，摘要按文件原字节计算。
+
+| 文件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| original.sha256（13 项） | 1231 | `c767318a40089b7a8086da1898f5eb35dfea33395c8022a97d9c2f15dfba53e5` |
+| Du.Identity.Client.0.1.0-preview.15.nupkg | 36889 | `438fdc9d92d8951980b8e1e5ec9a0a124fdc30aaa2a5b75721121a3701160254` |
+| lib/net10.0/Du.Identity.Client.dll | 28160 | `4bc93fb43e169943172ffccd5ab3ed723b7856e68196458d9940302d2e226c28` |
+| README.md | 4406 | `cf8f804b6dda7171d62dfc7bf989a95108f09a68b6c75f76867127a35fd61467` |
+| LICENSE | 1092 | `74815636c5dbd45dae4e6f439b06d9837c1a39fa785511556de81e46318da0a7` |
+| NuGet.Config | 241 | `cae55f253137607ed39529d36bc9647b15b5126c383870ca3387a915cecaa9d9` |
+| source.json | 2995 | `22b57eb2efb697a9fba5e322ce1c9bf06d0b29e58b386300fcf1e5f4f4085da5` |
+| MachineClient 安装锁 | 345 | `b7bd961218547f096fa5e60f6c42c508d48db6e082144ed4012078e4d124e4cb` |
+| Sample.Worker 安装锁 | 345 | `b7bd961218547f096fa5e60f6c42c508d48db6e082144ed4012078e4d124e4cb` |
+
+冻结包 SHA-512 为 `4c33f56e7d223f644d0d8d28698761224e041c0571ae46890e3c1bc52c4b5b8eea720b28e321a401478fef5f6339481250753fa60b9fa8abab16a443ca5effc2`。NuGet `contentHash` 为 `TDP1bn0iP2RNDY0oaYdhIk4EHAVxrkaJDjwbxSxLW47qcgso4yGkAUeP719jOUgSUHU/pgufqKurFqRDyl7/wg==`。
+
+### 提供方离线验收
+
+- 核对只读目录、13 项清单和唯一包源。两份样例均精确引用 `[0.1.0-preview.15]`，原件不含锁。按本次核准配置的相对源 `feed`，每个样例分别在新副本与独立空缓存完成基础还原、生成单包锁、换空缓存锁定还原，三次均构建并核对还原图、缓存原包和输出 DLL。
+- 首次样例脚本因 Bash 空数组处理在还原前停止，外层提前退出，未记录该脚本的数值退出码。仅修正仓外验证脚本后接续成功。六个独立探针进程在 .NET 10.0.16 中分别加载六份输出目录的 SDK，摘要均与表中程序集一致，信息版本均为 `0.1.0-preview.15+734c2481a1dd03e43f3efcd42143b2529496be9b`。
+- MachineClient 无参退出 2。Worker `--verify-sdk` 的正确摘要、错误摘要、缺参分别退出 0、1、2。隔离副本缺失或改动 DLL 均退出 1。独立复审核对原件和结果，并确认清单、包源或内容异常会被拒绝。已清理本次临时缓存，保留原件、锁及脱敏回执。
+- [源码阶段的 84 项测试和订单 39 个断言](../../openspec/changes/archive/2026-12-30-unify-machine-sdk-scenarios/verification.md)使用独立源码构建。原包阶段未请求令牌或业务资源。两项仍须分别核对真实进程实载、Basic、PostBody、拒绝、恢复和清理。缺件即停，旧版仅供追溯，不取件、复验、适配、回退或新增交付。
 
 ## 冻结候选与资料
 
