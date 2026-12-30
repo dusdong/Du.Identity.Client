@@ -103,7 +103,7 @@ python3 -B scripts/verify-independent-client-package.py \
 
 ## 桌面受控交接
 
-2026-12-30，Workspace 在本机 macOS ARM64 独立接收 **Du.Identity.Client.Desktop 0.1.0-preview.14**，完成离线锁定安装、合成回环和拒绝验证。原样例与仅附采集器的应用分别构建，只有后者核实了七个进程的实载。范围限本批内部验收，未进入 main 或 Workspace 固定组合，未推荐、发布或由消费者采用。
+2026-12-30，Workspace 在本机 macOS ARM64 独立接收 **Du.Identity.Client.Desktop 0.1.0-preview.14**，完成离线锁定安装、合成回环和拒绝验证。原样例与仅附采集器的应用分别构建，只有后者核实了七个进程的实载。范围限本批内部验收。交接时该版本尚未进入 main 或 Workspace 固定组合，未推荐、发布或由消费者采用。
 
 **获取与失效。** 仅本轮获准的同机 Workspace 接收端可按包 ID、版本向 Client 维护者取得只读交接目录。本阶段收口、用户撤回、`2026-12-31T05:51:04Z` 三者最早发生时授权即失效。每次使用前须复核。失效后停止新操作、停用已有副本并保全原件及回执。再次接收须另获授权。禁止外发、转交、重打、重新归一化或替换。机器同号包、历史桌面 .5 和 .13 均保留各自用途。
 
@@ -114,7 +114,7 @@ python3 -B scripts/verify-independent-client-package.py \
 | 打包 | [`fbfdba510591e7b2ba8aa2ad534985e9555270ea`](https://github.com/dusdong/Du.Identity.Client/commit/fbfdba510591e7b2ba8aa2ad534985e9555270ea) · [随包说明](https://github.com/dusdong/Du.Identity.Client/blob/fbfdba510591e7b2ba8aa2ad534985e9555270ea/src/Du.Identity.Client.Desktop/README.md) |
 | 样例 | [`af6baa227aef0ff7c88b221c2a1fa746f133ad9b`](https://github.com/dusdong/Du.Identity.Client/commit/af6baa227aef0ff7c88b221c2a1fa746f133ad9b) · [原样例和安装说明](https://github.com/dusdong/Du.Identity.Client/blob/af6baa227aef0ff7c88b221c2a1fa746f133ad9b/samples/DesktopClient/README.md#在仓库外安装同版原包) |
 
-交接时 GitHub 专题 `codex/secure-desktop-sample-transport` 回读为样例提交，其直接父提交为打包提交。默认分支 `main` 仍为 `94ca26a25ca4eac6f904bb4c83503c84dba56acc`。相对该基线，打包提交涉及 23 个文件，样例提交累计 25 个。两提交之间仅修改顶层说明、样例说明、项目和锁，六个样例 C# 文件及 SDK 输入不变。打包提交中的样例工程仍引用 .13，须使用上表样例提交。后续仅补交付记录，不改变受测提交。Workspace 如登记本批输入，`deliveryRecord` 应显式设为 `development/sdk-delivery.md`。
+交接时 GitHub 专题 `codex/secure-desktop-sample-transport` 回读为样例提交，其直接父提交为打包提交。默认分支 `main` 仍为 `94ca26a25ca4eac6f904bb4c83503c84dba56acc`。相对该基线，打包提交涉及 23 个文件，样例提交累计 25 个。两提交之间仅修改顶层说明、样例说明、项目和锁，六个样例 C# 文件及 SDK 输入不变。打包提交中的样例工程仍引用 .13，须使用上表样例提交。交接后的记录补充与规范归档不改变受测提交。Workspace 如登记本批输入，`deliveryRecord` 应显式设为 `development/sdk-delivery.md`。
 
 .NET SDK 10.0.405 从打包提交的 Git 归档离线生成 Release、net10.0 未签名包并归一化各一次。核对 nuspec 的 Git 来源、提交和 MIT 许可，README 与 LICENSE 均和归档原字节一致。依赖 Microsoft.AspNetCore.App 10 共享框架、Duende.IdentityModel.OidcClient 7.1.0 和 System.IdentityModel.Tokens.Jwt 8.22.0。
 
@@ -138,7 +138,7 @@ python3 -B scripts/verify-independent-client-package.py \
 
 相较 .13，须预先核准独立同源 HTTPS 撤销端点并与发现逐字比对。缺失或错配会阻止登录、重验、切换和刷新或恢复。两种模式均须由受控 macOS 父进程独立传入本人决定、实例、登记、截止时间和只读公开叶管道。PortableLocal 格式 2 不自动迁移。换版、材料漂移、交换未决或退出未知时停用并保全原状态，另获准后准备新实例、新配置与新 profile，显式重登。禁止以旧凭据或备份恢复已撤销登录。
 
-[打包与独立复核记录](../../openspec/changes/secure-desktop-sample-transport/verification.md#桌面原包与同机独立接收)列明实际命令、应用摘要差异、七组实载、九项拒绝、取消与资源终态。未核外部接收、配置与回调观测、Workspace 受限接线、Chrome 正常 TLS、C3 完整组合或 C5 业务现场。
+[打包与独立复核记录](../../openspec/changes/archive/2026-12-30-secure-desktop-sample-transport/verification.md#桌面原包与同机独立接收)列明实际命令、应用摘要差异、七组实载、九项拒绝、取消与资源终态。未核外部接收、配置与回调观测、Workspace 受限接线、Chrome 正常 TLS、C3 完整组合或 C5 业务现场。
 
 ## 新项目机器开发版
 

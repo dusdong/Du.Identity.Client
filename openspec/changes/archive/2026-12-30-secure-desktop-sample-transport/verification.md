@@ -2,7 +2,7 @@
 
 ## 首轮源码验证
 
-范围为 Client `94ca26a` 上的本变更，macOS ARM64、.NET SDK 10.0.405、运行时 10.0.16。本节及以下 D1、D2 记录来自当时的本机隔离源码测试和独立复核，未使用桌面私包。两份样例还原图中的桌面 SDK 均为本仓项目引用。[源码复验方法](../../../samples/DesktopClient/README.md#直接复验本仓源码)
+范围为 Client `94ca26a` 上的本变更，macOS ARM64、.NET SDK 10.0.405、运行时 10.0.16。本节及以下 D1、D2 记录来自当时的本机隔离源码测试和独立复核，未使用桌面私包。两份样例还原图中的桌面 SDK 均为本仓项目引用。[源码复验方法](../../../../samples/DesktopClient/README.md#直接复验本仓源码)
 
 ### 调用方复核
 
@@ -16,7 +16,7 @@
 | S02 内嵌宿主 | tools/EmbeddedDesktop/Prepare.cs 生成的配置缺 RevocationEndpoint。tools/embedded_desktop.py 的 registration-client、endpoint-discovery 仍按旧字段检查，原启动命令缺实例、决定和叶管道。须同步登记、发现与受控启动 |
 | S02 驱动与观测 | tools/embedded_desktop_faults.py 按旧文件集构建，未复制声明 DesktopBinding 的 DesktopTls.cs，并校验夹具与 HEAD 相同。tools/EmbeddedDesktop/Faults.cs 仍调用旧存储构造。tools/s02_desktop_probe.py 固定 56a9ce4 的旧构造点。须按新输入适配，分开验证原项目、配置与回调观测、受限接线。组合目标和 embedded_desktop_verify.py 的历史 .5 判据不变 |
 
-[历史桌面 .13 登记](../../../docs/development/sdk-delivery.md#桌面会话开发候选)对应打包提交 `97bf5dd`、样例及锁 `2fa4f25`。首轮源码验证时样例工程和锁与该样例提交相同，旧 SDK 源码没有本次发现修复。未重新获取或核验历史原包。当时后继尚无版本、冻结原件、同版精确引用和完整锁。不得据现有项目版本认定已交付。
+[历史桌面 .13 登记](../../../../docs/development/sdk-delivery.md#桌面会话开发候选)对应打包提交 `97bf5dd`、样例及锁 `2fa4f25`。首轮源码验证时样例工程和锁与该样例提交相同，旧 SDK 源码没有本次发现修复。未重新获取或核验历史原包。当时后继尚无版本、冻结原件、同版精确引用和完整锁。不得据现有项目版本认定已交付。
 
 ### 复现与复验
 
@@ -26,13 +26,13 @@
 
 ### 首轮迁移与未验项
 
-按[桌面 SDK 说明](../../../src/Du.Identity.Client.Desktop/README.md)核对发现与受控启动。PortableLocal 从原格式 1 改为绑定批准输入的格式 2，不自动迁移。换版或材料漂移保全原状态，另获准准备新实例和配置，显式重登。已整理通知内容，未向接入方发送通知，未取得消费回读。
+按[桌面 SDK 说明](../../../../src/Du.Identity.Client.Desktop/README.md)核对发现与受控启动。PortableLocal 从原格式 1 改为绑定批准输入的格式 2，不自动迁移。换版或材料漂移保全原状态，另获准准备新实例和配置，显式重登。已整理通知内容，未向接入方发送通知，未取得消费回读。
 
 首轮源码验证未核后继原包安装或进程实载、真实浏览器资格、Workspace 业务现场、其他平台、推荐、发行或消费者采用。
 
 ## 桌面原包与同机独立接收
 
-2026-12-30，任务 3.1 和 3.2 按本机 macOS ARM64 离线范围验证。包、DLL、清单、九文件样例及锁的身份与授权期限见[桌面受控交接](../../../docs/development/sdk-delivery.md#桌面受控交接)。以下一律使用合成身份、动态回环和模拟启动器，未触及真实账户、系统信任或钥匙串。
+2026-12-30，任务 3.1 和 3.2 按本机 macOS ARM64 离线范围验证。包、DLL、清单、九文件样例及锁的身份与授权期限见[桌面受控交接](../../../../docs/development/sdk-delivery.md#桌面受控交接)。以下一律使用合成身份、动态回环和模拟启动器，未触及真实账户、系统信任或钥匙串。
 
 ### 提供方构建与锁定
 
