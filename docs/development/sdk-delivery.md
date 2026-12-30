@@ -97,9 +97,48 @@ python3 -B scripts/verify-independent-client-package.py \
 
 ## 桌面会话开发候选
 
-2026-12-22，`Du.Identity.Client.Desktop 0.1.0-preview.13` 从 [97bf5dd](https://github.com/dusdong/Du.Identity.Client/commit/97bf5dddaf0f7b74e1d816ac42ad47b5a0cf1aa5) 的 Git 归档构建。使用 .NET SDK 10.0.405、独立缓存、已有公开依赖的本地源和 `eng/PackArchive.targets`，按原有归一化脚本冻结。包 SHA-256 为 `30b1221c208065d29e5dc8d98f78f4cb1036d0555f8bcb1b9304584195db8237`，程序集 SHA-256 为 `9356c2c43ac009c608ea8aeff45250fa6591685e4d438c3e00873dbc7d29eb60`。[配套样例](../../samples/DesktopClient/README.md) 精确锁定该包。此前 .12 只是工作树临时验证，不是交付输入。
+2026-12-22，`Du.Identity.Client.Desktop 0.1.0-preview.13` 从 [97bf5dd](https://github.com/dusdong/Du.Identity.Client/commit/97bf5dddaf0f7b74e1d816ac42ad47b5a0cf1aa5) 的 Git 归档构建。使用 .NET SDK 10.0.405、独立缓存、已有公开依赖的本地源和 `eng/PackArchive.targets`，按原有归一化脚本冻结。包 SHA-256 为 `30b1221c208065d29e5dc8d98f78f4cb1036d0555f8bcb1b9304584195db8237`，程序集 SHA-256 为 `9356c2c43ac009c608ea8aeff45250fa6591685e4d438c3e00873dbc7d29eb60`。[配套样例](https://github.com/dusdong/Du.Identity.Client/blob/2fa4f259c3bcbbfb0cf63bcaa7e7c711d25dcca2/samples/DesktopClient/README.md) 精确锁定该包。此前 .12 只是工作树临时验证，不是交付输入。
 
 新增公开配置 `RevocationEndpoint` 和适配器方法 `RevokeRefreshTokenAsync`。仅用于本机开发验证。原受测桌面 .5、机器 SDK 和消费者采用记录不变。未发布到公共源。
+
+## 桌面受控交接
+
+2026-12-30，Workspace 在本机 macOS ARM64 独立接收 **Du.Identity.Client.Desktop 0.1.0-preview.14**，完成离线锁定安装、合成回环和拒绝验证。原样例与仅附采集器的应用分别构建，只有后者核实了七个进程的实载。范围限本批内部验收，未进入 main 或 Workspace 固定组合，未推荐、发布或由消费者采用。
+
+**获取与失效。** 仅本轮获准的同机 Workspace 接收端可按包 ID、版本向 Client 维护者取得只读交接目录。本阶段收口、用户撤回、`2026-12-31T05:51:04Z` 三者最早发生时授权即失效。每次使用前须复核。失效后停止新操作、停用已有副本并保全原件及回执。再次接收须另获授权。禁止外发、转交、重打、重新归一化或替换。机器同号包、历史桌面 .5 和 .13 均保留各自用途。
+
+### 固定来源与原件
+
+| 输入 | 固定提交及内容 |
+| --- | --- |
+| 打包 | [`fbfdba510591e7b2ba8aa2ad534985e9555270ea`](https://github.com/dusdong/Du.Identity.Client/commit/fbfdba510591e7b2ba8aa2ad534985e9555270ea) · [随包说明](https://github.com/dusdong/Du.Identity.Client/blob/fbfdba510591e7b2ba8aa2ad534985e9555270ea/src/Du.Identity.Client.Desktop/README.md) |
+| 样例 | [`af6baa227aef0ff7c88b221c2a1fa746f133ad9b`](https://github.com/dusdong/Du.Identity.Client/commit/af6baa227aef0ff7c88b221c2a1fa746f133ad9b) · [原样例和安装说明](https://github.com/dusdong/Du.Identity.Client/blob/af6baa227aef0ff7c88b221c2a1fa746f133ad9b/samples/DesktopClient/README.md#在仓库外安装同版原包) |
+
+交接时 GitHub 专题 `codex/secure-desktop-sample-transport` 回读为样例提交，其直接父提交为打包提交。默认分支 `main` 仍为 `94ca26a25ca4eac6f904bb4c83503c84dba56acc`。相对该基线，打包提交涉及 23 个文件，样例提交累计 25 个。两提交之间仅修改顶层说明、样例说明、项目和锁，六个样例 C# 文件及 SDK 输入不变。打包提交中的样例工程仍引用 .13，须使用上表样例提交。后续仅补交付记录，不改变受测提交。Workspace 如登记本批输入，`deliveryRecord` 应显式设为 `development/sdk-delivery.md`。
+
+.NET SDK 10.0.405 从打包提交的 Git 归档离线生成 Release、net10.0 未签名包并归一化各一次。核对 nuspec 的 Git 来源、提交和 MIT 许可，README 与 LICENSE 均和归档原字节一致。依赖 Microsoft.AspNetCore.App 10 共享框架、Duende.IdentityModel.OidcClient 7.1.0 和 System.IdentityModel.Tokens.Jwt 8.22.0。
+
+| 交接文件或资产 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| original.sha256（14 项） | 1560 | `eb30f71818ac3177d419e9e99622f0fa2b20413e733181b66a354db719df50fc` |
+| MANIFEST.md | 9360 | `0c78d905082f5a76cb5349b22fbd13a35e933ed898ff76cd4b5da5aba0e0fae7` |
+| NuGet.Config | 1244 | `234a9adf7ad1974ef601a6e49604d30800132a20bb0c9d290a7f8184e7c0be3d` |
+| samples.tar | 81920 | `cccf5708c0e0a2f4c23847ebf1fe32cd7298e91face3bccc7c1b974ae2584a2f` |
+| Du.Identity.Client.Desktop.0.1.0-preview.14.nupkg | 83476 | `9eda8cbbfde34b3f76f1acfc8fc1556e005bcc628ad881bcf6b13a2d8be223aa` |
+| lib/net10.0/Du.Identity.Client.Desktop.dll | 69632 | `f70709d2c69a2690ef50bc140a3cd48807d40d6d26d59cf26a3b1b79ac160d55` |
+| 包内 README.md | 9022 | `34175c26e038057de9fc8307296f68464feac2cbe97f1b4bd717f92713753c63` |
+| 包内 LICENSE | 1092 | `74815636c5dbd45dae4e6f439b06d9837c1a39fa785511556de81e46318da0a7` |
+| 样例 DesktopClient.csproj | 490 | `84b53bf51b8e04afdabb89d942ac46d10b65813e7c528385d112c4d2a2b68984` |
+| 样例 README.md | 15358 | `1e92ee1941044e67caf3cc6cd0cd210cfdee42bfe0e21bd016b7c15edb4ffeff` |
+| 样例 packages.lock.json | 3581 | `e6d2a9c0aaa1ff41d8c2d9cf117c83a64183a35e5a0fe9e2d490ead8ec4c6486` |
+
+先从交接目录以外确认上表 `original.sha256` 摘要，再核清单、14 项文件及目录全集。按随包说明解出 `samples/DesktopClient` 的九个普通文件，逐件与 MANIFEST.md 核对。只用 `./feed` 中的本版 SDK 和 `./public` 中经过来源核对的十个公开包。项目精确引用 `[0.1.0-preview.14]`，锁内桌面包的 NuGet 内容 SHA-512 为 `Ugfnt1VFI/e6cQ0aFMee9bIsNN1Pir/L2I4eP0hEW0kZKMxjaqASczklDgw35TcgPqhN/n5dmoBinz2mRh8q7A==`。拒绝额外来源、异字节、错锁、项目替包或实载不符。
+
+### 迁移与验证边界
+
+相较 .13，须预先核准独立同源 HTTPS 撤销端点并与发现逐字比对。缺失或错配会阻止登录、重验、切换和刷新或恢复。两种模式均须由受控 macOS 父进程独立传入本人决定、实例、登记、截止时间和只读公开叶管道。PortableLocal 格式 2 不自动迁移。换版、材料漂移、交换未决或退出未知时停用并保全原状态，另获准后准备新实例、新配置与新 profile，显式重登。禁止以旧凭据或备份恢复已撤销登录。
+
+[打包与独立复核记录](../../openspec/changes/secure-desktop-sample-transport/verification.md#桌面原包与同机独立接收)列明实际命令、应用摘要差异、七组实载、九项拒绝、取消与资源终态。未核外部接收、配置与回调观测、Workspace 受限接线、Chrome 正常 TLS、C3 完整组合或 C5 业务现场。
 
 ## 新项目机器开发版
 
