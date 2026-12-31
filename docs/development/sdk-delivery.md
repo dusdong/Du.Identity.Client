@@ -12,12 +12,12 @@ Client 负责 SDK API、包、测试和公共样例。Du.Identity.Workspace 统�
 
 ### 桌面来源与核验
 
-本地具名分支 `codex/qualify-desktop-business-delivery` 可达以下提交，尚未推送或进入默认分支。SDK 及六个样例源文件的运行行为、依赖和公开 API 不变。
+提供方验收时，以下提交仅在本地专题 `codex/qualify-desktop-business-delivery` 可达，尚未推送或进入默认分支。Workspace 独立接收前须从 Client 远端 `main` 核实打包和样例提交均可达，再核对最新有效候选、同版原件和本次授权。SDK 及六个样例源文件的运行行为、依赖和公开 API 不变。
 
 - 打包提交 `7576680b1262efe487afcaeec3f302441b9bbf50`。从该提交归档的 11 件输入以 .NET SDK 10.0.405 生成 Release、net10.0 未签名包，MIT，Microsoft.AspNetCore.App 10，直接依赖 Duende.IdentityModel.OidcClient 7.1.0 和 System.IdentityModel.Tokens.Jwt 8.22.0。
 - 样例提交 `f100d9149bd4d63288d08ae6c4ee10e05b9adde6`。只用该提交的九文件归档和完整锁，禁止取打包提交中的旧样例。项目精确引用 `[0.1.0-preview.15]`，NuGet 内容 SHA-512 为 `H58YyPiP+aUh/QZ8RJRi4AjAZ2QQtZugzRpP2pkm6cFkZWtmP24H1T6FpAfuc/6JaGp5td/jCGjLaMaOsq2ipg==`。
 
-在交接目录以外核对下表首项，再核清单的 14 件与目录全集。按 MANIFEST.md 核打包输入、包内资产、九个样例文件和十个公开依赖。只允许 feed 和 public 两个本地源。缺件、额外路径、链接、来源或摘要不符即停止。命令、拒绝路径和终态见[提供方验证](../../openspec/changes/qualify-desktop-business-delivery/verification.md)。
+在交接目录以外核对下表首项，再核清单的 14 件与目录全集。按 MANIFEST.md 核打包输入、包内资产、九个样例文件和十个公开依赖。只允许 feed 和 public 两个本地源。缺件、额外路径、链接、来源或摘要不符即停止。命令、拒绝路径和终态见[提供方验证](../../openspec/changes/archive/2026-12-31-qualify-desktop-business-delivery/verification.md)。
 
 | 文件或资产 | 字节 | SHA-256 |
 | --- | ---: | --- |

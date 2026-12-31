@@ -17,4 +17,4 @@
 
 ## Workflow follow-up
 
-- 稳定规范同步、归档、远端交付、Workspace 独立接收及现场按各自授权处理。
+- 已同步 `public-sdk-delivery` 稳定规范并归档本变更。远端交付、Workspace 独立接收及现场验证各按授权和回执核实。
