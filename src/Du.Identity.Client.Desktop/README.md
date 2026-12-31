@@ -1,14 +1,20 @@
-# Du.Identity.Client.Desktop 0.1.0-preview.14
+# Du.Identity.Client.Desktop 0.1.0-preview.15
 
-内部验证候选，仅限获准的本机 macOS ARM64 接收端离线安装和合成验证。目标 net10.0，许可 MIT（包内 LICENSE）。需要 Microsoft.AspNetCore.App 10 共享框架，直接依赖 Duende.IdentityModel.OidcClient 7.1.0 和 System.IdentityModel.Tokens.Jwt 8.22.0。机器 SDK 是不同包，不能混用。
+内部候选，适用于 macOS ARM64 Development 本机和独立客体的离线安装与受控合成业务联调。目标 net10.0，许可 MIT（包内 LICENSE）。需要 Microsoft.AspNetCore.App 10 共享框架，直接依赖 Duende.IdentityModel.OidcClient 7.1.0 和 System.IdentityModel.Tokens.Jwt 8.22.0。机器 SDK 是不同包，不能混用。
+
+## 适用条件
+
+- 本机与独立客体分别核准。每次只在获准环境内用合成身份访问本人批准的 `https://localhost:<端口>/`，不得跨机连接、转交包或移植会话。禁止使用真实用户数据或用于 Production。
+- 取件、现场运行和真实系统浏览器资格分别核实。本说明不授予权限。授权缺失、过期、撤回或范围不符时停止对应操作，停用已有副本并保全原件、状态与回执。
+- 浏览器联调须另获准使用专用资料。由本人在该资料内逐实例核准本次公开叶，使用正常 TLS，禁止个人资料、系统信任写入或证书错误豁免。结束、取消或中断时在原资料内撤回，核重启后重新拒绝、系统信任未变和进程释放。无法核清时停止后续联调并保留首因。
 
 ## 独立取得与安装
 
 向 Client 维护者按上述包 ID 和版本取得本批受限交接目录。独立确认批准的接收端、用途、有效期、撤回状态及清单预期摘要。无授权、到期、撤回、来源不明、缺件或任一核对失败时停止，保留原件，不转发、不重打。
 
-1. 从独立确认的交付记录核对 `original.sha256` 的 SHA-256，再按该清单核对交接文件。按 `MANIFEST.md` 核对打包和样例提交、包内 nuspec、README、LICENSE、DLL 和原包摘要。
+1. 从独立确认的交付记录核对 `original.sha256` 的 SHA-256，再按该清单核对交接文件。按 `MANIFEST.md` 核对打包提交、样例提交、包内 nuspec、README、LICENSE、DLL 和原包摘要。
 2. `NuGet.Config` 只允许两个本地源。`feed/` 仅提供本版桌面包，`public/` 由获准人员按本批记录从已核缓存另备 10 个公开依赖包。逐件核对版本、来源和文件摘要。锁中的 NuGet 内容摘要与整包 SHA-256 分别核对，禁止联网补件。
-3. `samples.tar` 仅含 `samples/DesktopClient/` 下的九个普通文件。核对归档目录、文件名与摘要，拒绝额外路径和链接。解到独立可写目录，保留原件。确认 `DesktopClient.csproj` 仅精确引用桌面包 `[0.1.0-preview.14]`，保留完整 `packages.lock.json`。不得导入源码测试目标、使用项目引用或改锁。
+3. 以清单指定的同版样例提交为准，禁止直接使用打包提交所带的旧样例。交接缺少同版样例或锁时停止。`samples.tar` 仅含 `samples/DesktopClient/` 下的九个普通文件。核对归档目录、文件名与摘要，拒绝额外路径和链接。解到独立可写目录，保留原件。确认 `DesktopClient.csproj` 仅精确引用桌面包 `[0.1.0-preview.15]`，保留完整 `packages.lock.json`。不得导入源码测试目标、使用项目引用或改锁。
 
 在无相关检出和上级构建配置的独立目录，使用 .NET SDK 10.0.405。将 `ROOT` 设为交接根绝对路径，`WORK` 设为另一处新建的私有空目录绝对路径，`EXPECTED_SHA256` 设为独立取得的 `original.sha256` 预期摘要（小写十六进制）。先执行校验，核对以上各项后再执行构建。
 
@@ -23,7 +29,7 @@ tar -tvf samples.tar || exit 1
 cd "${WORK:?}" || exit 1
 export HOME="$WORK" DOTNET_CLI_HOME="$WORK/cli" NUGET_PACKAGES="$WORK/packages"
 export DOTNET_GENERATE_ASPNET_CERTIFICATE=false DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1
-export DOTNET_CLI_TELEMETRY_OPTOUT=1
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 NUGET_CERT_REVOCATION_MODE=offline
 printf '%s\n' '{"sdk":{"version":"10.0.405","rollForward":"disable"}}' > global.json || exit 1
 test "$(dotnet --version)" = 10.0.405 || exit 1
 tar -xf "$ROOT/samples.tar" || exit 1
@@ -38,7 +44,7 @@ dotnet bin/Release/net10.0/DesktopClient.dll --help
 
 ## 升级前检查
 
-相较桌面 .13，公开 API 不变，发现校验收紧。事先登记独立的同源 HTTPS 撤销地址 `RevocationEndpoint`，逐字核对发现中的 `revocation_endpoint`。缺字段、显式 null、异源、HTTP、查询串或同源错路径均拒绝。不要从发现回填配置。
+本版调整交付用途，公开 API、依赖、配置、发现校验和存储格式与桌面 .14 一致。事先登记独立的同源 HTTPS 撤销地址 `RevocationEndpoint`，逐字核对发现中的 `revocation_endpoint`。缺字段、显式 null、异源、HTTP、查询串或同源错路径均拒绝。不要从发现回填配置。
 
 | 操作 | 发现不符时的结果 |
 | --- | --- |
@@ -50,7 +56,7 @@ dotnet bin/Release/net10.0/DesktopClient.dll --help
 
 ## 使用 DesktopClient 样例
 
-按同版样例目录中的 `README.md` 准备公开配置和回环登记。受控 macOS 父进程须先核实本人决定、实例、目标、登记字节和公开叶，再直接启动并保持运行。子进程参数为 `dotnet bin/Release/net10.0/DesktopClient.dll <公开配置 JSON> --instance <实例 UUID> --decision <决定 UUID>`。可附 `--browser-launcher <绝对可执行路径>`。
+按同版样例目录中的 `README.md` 准备公开配置和回环登记。受控 macOS 父进程须先核实本人决定、实例、目标、登记字节和公开叶，再直接启动并保持运行。子进程参数为 `dotnet bin/Release/net10.0/DesktopClient.dll <公开配置 JSON> --instance <实例 UUID> --decision <决定 UUID>`。真实浏览器联调必须追加 `--browser-launcher <绝对可执行路径>`。由受控启动器从标准输入读取一行地址，仅在上述专用浏览器上下文中打开并等到回调完成，不记录地址和查询参数。不得回退到个人默认浏览器。
 
 - 父进程仅在子进程环境传入独立批准 `DU_DESKTOP_APPROVAL` 和只读匿名管道描述符 `DU_DESKTOP_LEAF_FD`。截止时间须含完整日期、时间和显式 `Z` 或 `±HH:mm` 偏移。管道只写入一张已核的公开 DER 后关闭写端。后台逐连接验证本机目标和叶证书。浏览器独立使用正常 TLS。不得从业务配置或网络取锚、修改系统信任或记录批准材料。
 - 看到 `ready` 后从标准输入逐行发送 `status`、`exit`，首次空会话应返回 `session=empty` 并正常退出。获准交互时使用 `login`、`refresh`、`logout`。默认浏览器超时 120 秒。Ctrl+C 可取消当前操作，取消退出码为 130。普通 `exit` 不等于注销。
