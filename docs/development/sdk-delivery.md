@@ -2,6 +2,37 @@
 
 Client 负责 SDK API、包、测试和公共样例。Du.Identity.Workspace 统筹公共需求、兼容、推荐与受控分发。Du.Identity 负责服务协议，消费者负责业务准入和实际采用。源修订和固定组合见[路线图](../product/roadmap.md)，历史原件和交付范围见 [Workspace 治理专题发行清单](https://github.com/dusdong/Du.Identity.Workspace/blob/ccc9409ad5adf875b3b5ea0b0e2d9990732b0971/docs/operations/identity-product-release.md)。协议及运行边界见 [Du.Identity 治理专题 ADR 0012](https://github.com/dusdong/Du.Identity/blob/6949000ae8caea1ea6554b207a1dea53d7b1a2f8/docs/decisions/0012-du-identity-product-delivery-responsibilities.md)。
 
+## 桌面合成业务候选
+
+2026-12-31，**Du.Identity.Client.Desktop 0.1.0-preview.15** 完成 Client 维护端在本机 macOS ARM64 的私有离线验收。已核原样例安装、附加观测进程实载和原包样例测试。Workspace 独立接收与 C3、独立客体、真实系统浏览器资格、受限接线、S02 业务和清理待另验。未推荐、发布或确认消费者采用。与机器同号包分别管理。
+
+**授权与失效。** 本次仅授权提供方本轮离线验收，验收结束或撤回时即失效。停止使用已有副本，保全原件与回执。再次取用须按包 ID、版本向 Client 维护者申请，另核接收端、用途、期限、撤回状态及独立清单摘要。未经授权不得取用、转交或运行。禁止重打、再归一化或替换。
+
+[随包说明](../../src/Du.Identity.Client.Desktop/README.md)与[同版样例](../../samples/DesktopClient/README.md)覆盖 macOS ARM64 Development 本机与独立客体的受控合成业务联调。每个环境分别核准，只连接环境内本人批准的 localhost 实例。浏览器联调另核资格、受控启动器、专用资料、正常 TLS、本人逐实例决定与撤回，禁止系统信任写入和错误豁免。换版、材料漂移、交换未决或退出未知时停用并保全原状态，重新获准后新建实例、登记与 profile，显式重登，不迁移旧资料或重放旧凭据。
+
+### 桌面来源与核验
+
+本地具名分支 `codex/qualify-desktop-business-delivery` 可达以下提交，尚未推送或进入默认分支。SDK 及六个样例源文件的运行行为、依赖和公开 API 不变。
+
+- 打包提交 `7576680b1262efe487afcaeec3f302441b9bbf50`。从该提交归档的 11 件输入以 .NET SDK 10.0.405 生成 Release、net10.0 未签名包，MIT，Microsoft.AspNetCore.App 10，直接依赖 Duende.IdentityModel.OidcClient 7.1.0 和 System.IdentityModel.Tokens.Jwt 8.22.0。
+- 样例提交 `f100d9149bd4d63288d08ae6c4ee10e05b9adde6`。只用该提交的九文件归档和完整锁，禁止取打包提交中的旧样例。项目精确引用 `[0.1.0-preview.15]`，NuGet 内容 SHA-512 为 `H58YyPiP+aUh/QZ8RJRi4AjAZ2QQtZugzRpP2pkm6cFkZWtmP24H1T6FpAfuc/6JaGp5td/jCGjLaMaOsq2ipg==`。
+
+在交接目录以外核对下表首项，再核清单的 14 件与目录全集。按 MANIFEST.md 核打包输入、包内资产、九个样例文件和十个公开依赖。只允许 feed 和 public 两个本地源。缺件、额外路径、链接、来源或摘要不符即停止。命令、拒绝路径和终态见[提供方验证](../../openspec/changes/qualify-desktop-business-delivery/verification.md)。
+
+| 文件或资产 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| original.sha256 | 1560 | `29d44e13112ca0730408b623fdc65ad67e86f9d61a85d1c49bd46e4128a13636` |
+| MANIFEST.md | 7899 | `5d8668106d1ef7b83bd87ba494d2f21644b37d4980a9c68633c9bfcb8f5778a0` |
+| NuGet.Config | 922 | `c5b39b23797c09b5f2df76e6de43c948240e02cf5a84a50be9c4ee7c58438089` |
+| samples.tar | 92160 | `23ba20e0ab977e242f464e800993376836639b917e2a1b297f934d4bc5f5ab78` |
+| feed/Du.Identity.Client.Desktop.0.1.0-preview.15.nupkg | 84774 | `391bfb07d388185cb6a2e59700c913d8e0b15b25ca3c1926b2ee59e66fdb4678` |
+| lib/net10.0/Du.Identity.Client.Desktop.dll | 69632 | `1b44f7aaab18111d570e3e3d644d04cac0cadbfabe5974b3472f21c4d3825b72` |
+| README.md | 10320 | `09b717a397cf5e95270f817b65c220a2a4eb7289812444e585b47ef9d3084a53` |
+| LICENSE | 1092 | `74815636c5dbd45dae4e6f439b06d9837c1a39fa785511556de81e46318da0a7` |
+| samples/DesktopClient/DesktopClient.csproj | 490 | `7d4b4a1087f57cca353cce17263a9f72c0cb0ec04c6643e015786b19c2a3524b` |
+| samples/DesktopClient/README.md | 16403 | `8db5ff668840f5d1b11a00cd14a7d386bcb2657896753c87433f15860719e586` |
+| samples/DesktopClient/packages.lock.json | 3581 | `1a970ceba26c7974fc76837eff63f0f5ec622b704747dfb56679a68f71a2b702` |
+
 ## 统一机器候选
 
 2026-12-30，Client 已冻结 **Du.Identity.Client 0.1.0-preview.15**，完成提供方维护端在本机 macOS ARM64 的离线验收。机器版本与 Workspace 交付编号独立。本次未向外分发，未验 Workspace 独立接收、组合或消费者采用，未作推荐或发布决定。
