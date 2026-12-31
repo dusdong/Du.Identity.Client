@@ -1,13 +1,19 @@
-# DesktopClient 独立 Console · 0.1.0-preview.14
+# DesktopClient 独立 Console · 0.1.0-preview.15
 
-本样例精确引用 `Du.Identity.Client.Desktop [0.1.0-preview.14]`，仅供获准的本机 macOS ARM64 接收端离线安装和合成验证。目标为 net10.0，需要 .NET SDK 10.0.405 和 Microsoft.AspNetCore.App 10 共享框架。桌面包使用 MIT 许可。本人批准后，样例以系统浏览器完成 Code/S256 登录，后台仅连接批准的本机 HTTPS 实例。服务须登记 DesktopPublic、精确回调、刷新与撤销。登录、重验、切换、刷新和恢复都要求发现中的撤销地址与登记逐字一致。缺失或不一致时，停止本次操作。单独撤销会重新发现并独立报告结果。
+本样例精确引用 `Du.Identity.Client.Desktop [0.1.0-preview.15]`，适用于 macOS ARM64 Development 本机和独立客体的离线安装与受控合成业务联调。目标为 net10.0，需要 .NET SDK 10.0.405 和 Microsoft.AspNetCore.App 10 共享框架。桌面包使用 MIT 许可。本人批准后，样例以系统浏览器完成 Code/S256 登录，后台仅连接批准的本机 HTTPS 实例。服务须登记 DesktopPublic、精确回调、刷新与撤销。登录、重验、切换、刷新和恢复都要求发现中的撤销地址与登记逐字一致。缺失或不一致时，停止本次操作。单独撤销会重新发现并独立报告结果。
+
+## 使用范围
+
+- 本机与独立客体分别核准。仅限合成身份与该环境内本人批准的 localhost 实例，禁止使用真实用户数据、转交副本、移植会话或用于 Production。
+- 取件、现场运行和真实系统浏览器资格分别核实。此说明不授予权限，离线结果不能证明浏览器或业务通过。授权缺失、到期、撤回或范围不符时停止对应操作，停用已有副本并保全原件、状态与回执。
+- 浏览器联调须另获准使用专用资料。由本人在该资料内逐实例核准本次公开叶，以正常 TLS 连接。禁止使用个人资料、写入系统信任或豁免证书错误。结束、取消或中断时在原资料内撤回，核重启后重新拒绝、系统信任未变和进程释放。无法核清时停止后续联调并保留首因。
 
 ## 在仓库外安装同版原包
 
 向 Client 维护者取得本批交接根目录。独立确认接收端、用途、期限、撤回状态和 `original.sha256` 的预期 SHA-256。无授权、过期、已撤回、缺件或任一核对不符时停止，保留原件。不得外发、重打、换包、改锁或联网补件。机器包与桌面包即使同号也不能混用。
 
-1. 将 `ROOT` 设为交接根绝对路径，`EXPECTED_SHA256` 设为独立确认的清单摘要（小写十六进制）。先核对清单及原件，再按 `MANIFEST.md` 核对打包和样例来源、包内 README、LICENSE 及资产。
-2. `feed/` 仅含 `Du.Identity.Client.Desktop.0.1.0-preview.14.nupkg`，83476 字节，SHA-256 为 `9eda8cbbfde34b3f76f1acfc8fc1556e005bcc628ad881bcf6b13a2d8be223aa`。包内 nuspec 对应打包提交 `fbfdba510591e7b2ba8aa2ad534985e9555270ea`。另核 `public/` 十个公开依赖的来源、版本与整包摘要。只用交接根的 `NuGet.Config`，两处本地源按包 ID 映射。
+1. 将 `ROOT` 设为交接根绝对路径，`EXPECTED_SHA256` 设为独立确认的清单摘要（小写十六进制）。先核对清单及原件，再按 `MANIFEST.md` 核对打包提交、样例提交、包内 README、LICENSE 及资产。只用清单指定的同版样例提交，禁止使用打包提交中的旧样例。
+2. `feed/` 仅含 `Du.Identity.Client.Desktop.0.1.0-preview.15.nupkg`，84774 字节，SHA-256 为 `391bfb07d388185cb6a2e59700c913d8e0b15b25ca3c1926b2ee59e66fdb4678`。包内 nuspec 对应打包提交 `7576680b1262efe487afcaeec3f302441b9bbf50`。另核 `public/` 十个公开依赖的来源、版本与整包摘要。只用交接根的 `NuGet.Config`，两处本地源按包 ID 映射。
 3. `samples.tar` 在 `samples/DesktopClient/` 下仅有九个普通文件，分别为 `DesktopClient.csproj`、`packages.lock.json`、`README.md`、`Program.cs`、`DesktopConsole.cs`、`DesktopTls.cs`、`PortableFileProtection.cs`、`PortableSession.cs` 和 `PortableSessionStorage.cs`。核对归档清单，拒绝额外路径、重复文件和链接。
 
 ```sh
@@ -34,13 +40,13 @@ dotnet build DesktopClient.csproj -c Release --no-restore --disable-build-server
 dotnet bin/Release/net10.0/DesktopClient.dll --help
 ```
 
-核对项目仅精确引用上述桌面包。将 `obj/project.assets.json` 中 11 个包的版本和 NuGet 内容摘要与完整锁逐项比对，确认无项目引用。核对缓存内 `.nupkg.metadata` 的来源及原包字节。编译和运行均须使用包内 `lib/net10.0/Du.Identity.Client.Desktop.dll`，与 `bin/Release/net10.0/` 下同名文件的 SHA-256 都应为 `f70709d2c69a2690ef50bc140a3cd48807d40d6d26d59cf26a3b1b79ac160d55`。`--help` 只检查入口，进程实际加载的 SDK、浏览器资格与业务结果须独立核对。
+核对项目仅精确引用上述桌面包。将 `obj/project.assets.json` 中 11 个包的版本和 NuGet 内容摘要与完整锁逐项比对，确认无项目引用。核对缓存内 `.nupkg.metadata` 的来源及原包字节。编译和运行均须使用包内 `lib/net10.0/Du.Identity.Client.Desktop.dll`，与 `bin/Release/net10.0/` 下同名文件的 SHA-256 都应为 `1b44f7aaab18111d570e3e3d644d04cac0cadbfabe5974b3472f21c4d3825b72`。`--help` 只检查入口，进程实际加载的 SDK、浏览器资格与业务结果须独立核对。
 
 ## 配置与受控启动
 
 启动方先核实本人决定、实例归属、当前版本、Host 身份、有效期限、回环登记与本次公开叶原件。它直接创建子进程，保持运行并单独交付以下输入。子进程核对父 PID、当前有效 UID 和启动意图。PID、UID 和环境值本身不能证明用户已批准，授权与父进程可信性由受控启动方负责。不要把批准值写入业务 JSON、全局环境或日志。
 
-- 在上述安装目录运行 `dotnet bin/Release/net10.0/DesktopClient.dll <公开配置 JSON> --instance <实例 UUID> --decision <本人决定 UUID> [--browser-launcher <绝对可执行路径>]`。两个 UUID 均使用非空 D 格式。标准输入留给逐行命令。
+- 在上述安装目录运行 `dotnet bin/Release/net10.0/DesktopClient.dll <公开配置 JSON> --instance <实例 UUID> --decision <本人决定 UUID>`。真实浏览器联调须追加下述启动器参数。两个 UUID 均使用非空 D 格式。标准输入留给逐行命令。
 - 子进程环境 `DU_DESKTOP_APPROVAL` 是独立 JSON 对象，含整数 `ParentPid` 和 `OwnerUid`、布尔值 `Approved`（必须为 true）、含完整日期、时间及显式 `Z` 或 `±HH:mm` 偏移的 ISO 8601 截止时间 `ExpiresAt`、规范的 `Issuer` 和对象 `Binding`。后者含 `InstanceId`、`DecisionId`、`RegistrationSha256` 和 `LeafSha256`。两个摘要分别对应已核准的原始配置文件字节与单张公开 DER，格式为 64 位小写十六进制。不得从待校验配置、浏览器或网络取信任锚。
 - 启动方创建匿名管道，只让子进程继承大于 2 的只读端，将其十进制描述符放在 `DU_DESKTOP_LEAF_FD`。启动后立即写入一张公开 DER（最多 16384 字节）并关闭写端。读取须在五秒内完成。样例关闭读端，并在调用启动器前移除这两个环境值。输入缺失、错属、未批准、过期或平台不支持时拒绝启动。
 - 每次后台请求新建至 `127.0.0.1` 指定端口的连接，TLS 名称为 `localhost`。仅信本次自签 RSA/SHA-256 叶，要求显式 `CA=false`、仅 Server Authentication 用途、匹配的 DNS SAN、有效期限与精确 DER。先验证链与名称，交给 HTTP 层前再核对当前连接的实际叶和授权时限。禁用代理、跳转、Cookie、连接复用、TLS 恢复和系统根回退。浏览器独立执行正常 TLS 校验，不能继承后台例外。
@@ -62,7 +68,7 @@ dotnet bin/Release/net10.0/DesktopClient.dll --help
 }
 ```
 
-需要指定独立浏览器会话时，可以额外传入 `--browser-launcher <绝对可执行路径>`。启动器从标准输入读取一行地址，由它在专用图形浏览器中打开并保持该会话直至回调完成，随后退出 0。浏览器启动失败时返回非零退出码。启动器应遵循浏览器正常 TLS 校验，地址及查询参数须始终留在会话内存和本次专用浏览器上下文中。
+真实系统浏览器联调必须传入 `--browser-launcher <绝对可执行路径>`。启动器从标准输入读取一行地址，由它在专用图形浏览器中打开并保持该会话直至回调完成，随后退出 0。浏览器启动失败时返回非零退出码。不得回退到个人默认浏览器。启动器须遵循浏览器正常 TLS 校验，地址及查询参数须始终留在会话内存和本次专用浏览器上下文中。
 
 | 命令 | 结果 |
 | --- | --- |
@@ -117,7 +123,7 @@ PortableLocal 使用相同的批准输入和公开 OIDC 配置。只用于新安
 
 交换标记提交前中断且原提交仍有效时，可以按原条件恢复。标记已提交但结果未知时保留 `ExchangePending`，兑换后取消或提交失败时可能进入 `Reauthenticate`。这两种状态都禁止重放旧刷新凭据。读取目标失败时不删除未知材料。持久撤销成功而材料清理失败时，重开应读空。刷新撤销未确认和浏览器取消分别处置。
 
-仅在同一获准版本、实例、决定、登记、原始材料和提交状态可核时重开。旧格式与新格式不互读，不自动迁移。换版、换叶、换实例、登记漂移、交换未决或退出未知时，保全原资料并停用，另获准后新建实例和配置，显式重登。不得覆盖原登记或从备份复活已撤销的会话。
+仅在同一获准版本、实例、决定、登记、原始材料、代次和提交状态可核时重开。本版保留 PortableLocal 格式 2，不自动迁移历史状态。换版、换叶、换实例、登记漂移、交换未决或退出未知时，保全原资料并停用，另获准后新建实例、配置和 profile，显式重登。不得覆盖原登记、重放旧凭据或从备份恢复已撤销的会话。
 
 ## 仓内样例测试
 
